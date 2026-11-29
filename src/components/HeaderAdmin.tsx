@@ -27,6 +27,12 @@ export const HeaderAdmin = () => {
                     {usuario?.rol ?? 'ADMIN'}
                 </span>
                 <button
+                    onClick={() => navigate('/mi-perfil')}
+                    className='cursor-pointer text-sm text-white border border-white/40 rounded px-3 py-1 hover:bg-white hover:text-black transition'
+                >
+                    Mi perfil
+                </button>
+                <button
                     onClick={handleLogout}
                     className='cursor-pointer text-sm text-white border border-white/40 rounded px-3 py-1 hover:bg-white hover:text-black transition'
                 >

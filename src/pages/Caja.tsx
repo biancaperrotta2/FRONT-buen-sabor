@@ -84,15 +84,23 @@ export const Caja = () => {
           <h1 className="text-lg font-bold">EL BUEN SABOR — Caja</h1>
           {usuario && <p className="text-sm text-amber-100">Hola, {usuario.nombre}</p>}
         </div>
-        <button
-          onClick={() => {
-            logout();
-            navigate("/loginemail");
-          }}
-          className="text-sm border border-white rounded-md px-3 py-1 hover:bg-white hover:text-amber-700 transition"
-        >
-          Cerrar sesión
-        </button>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => navigate("/mi-perfil")}
+            className="text-sm border border-white rounded-md px-3 py-1 hover:bg-white hover:text-amber-700 transition"
+          >
+            Mi perfil
+          </button>
+          <button
+            onClick={() => {
+              logout();
+              navigate("/loginemail");
+            }}
+            className="text-sm border border-white rounded-md px-3 py-1 hover:bg-white hover:text-amber-700 transition"
+          >
+            Cerrar sesión
+          </button>
+        </div>
       </header>
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">

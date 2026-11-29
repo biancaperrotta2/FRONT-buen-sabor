@@ -27,6 +27,8 @@ import Reportes from "./pages/Reportes";
 import Facturas from "./pages/Facturas";
 import { ProductosProvider } from "./context/ProductosContext";
 import ProtectedRoute from "./components/ProtectedRoute";
+import MisDirecciones from "./pages/MisDirecciones";
+import MiPerfil from "./pages/MiPerfil";
 
 export const AppRoutes = () => {
   return (
@@ -51,6 +53,11 @@ export const AppRoutes = () => {
             <Route path="/pago/error" element={<Aprobado />} />
             <Route path="/mis-pedidos"
                   element={<ProtectedRoute><MisPedidos /></ProtectedRoute>} />
+            <Route path="/mis-direcciones"
+                  element={<ProtectedRoute roles={["CLIENTE"]}><MisDirecciones /></ProtectedRoute>} />
+            {/* Cualquier usuario logueado: cliente (historia #6) o empleado (historia #31). */}
+            <Route path="/mi-perfil"
+                  element={<ProtectedRoute><MiPerfil /></ProtectedRoute>} />
             <Route path="/repartidor"
                   element={<ProtectedRoute roles={["REPARTIDOR", "ADMIN"]}><Repartidor /></ProtectedRoute>} />
             <Route path="/cocina"

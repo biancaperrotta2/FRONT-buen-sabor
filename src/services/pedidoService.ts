@@ -3,12 +3,21 @@ import { apiFetchJson } from "../api/client";
 export type TipoEnvioApi = "DELIVERY" | "TAKE_AWAY";
 export type FormaPagoApi = "EFECTIVO" | "MERCADO_PAGO" | "CRIPTO";
 
+// Una dirección guardada del cliente ("Mis direcciones", carrito). latitud/longitud = punto que
+// marcó en el mapa (null en direcciones cargadas antes de existir el mapa).
 export interface Domicilio {
   id: number;
   alias: string | null;
   calle: string;
   numero: string;
+  piso: string | null;
+  departamento: string | null;
+  localidad: string | null;
+  idCiudad: number | null;
   ciudad: string;
+  aclaraciones: string | null;
+  latitud: number | null;
+  longitud: number | null;
   costoEnvio: number;
 }
 
@@ -19,15 +28,18 @@ export interface Ciudad {
   costoEnvio: number;
 }
 
+// Lo que pide el formulario de dirección (figuras 14 y 15).
 export interface NuevoDomicilio {
   calle: string;
   numero: string;
-  cp?: string;
   piso?: string;
   nroDepto?: string;
   idCiudad: number;
+  localidad?: string;
   aclaraciones?: string;
-  alias?: string;
+  alias: string;
+  latitud: number;
+  longitud: number;
 }
 
 export function misDomicilios(): Promise<Domicilio[]> {
@@ -39,6 +51,17 @@ export function agregarDomicilio(data: NuevoDomicilio): Promise<Domicilio> {
     method: "POST",
     body: JSON.stringify(data),
   });
+}
+
+export function editarDomicilio(id: number, data: NuevoDomicilio): Promise<Domicilio> {
+  return apiFetchJson<Domicilio>(`/clientes/me/domicilios/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(data),
+  });
+}
+
+export function eliminarDomicilio(id: number): Promise<void> {
+  return apiFetchJson<void>(`/clientes/me/domicilios/${id}`, { method: "DELETE" });
 }
 
 export function listarCiudades(): Promise<Ciudad[]> {

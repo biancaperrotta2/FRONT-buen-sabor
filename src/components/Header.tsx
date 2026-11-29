@@ -113,6 +113,26 @@ const Header = () => {
                   >
                     Mis órdenes
                   </button>
+                  {usuario.rol === "CLIENTE" && (
+                    <button
+                      onClick={() => {
+                        navigate("/mis-direcciones");
+                        setMenuUsuarioVisible(false);
+                      }}
+                      className="w-full text-left px-4 py-2 text-white hover:bg-gray-700 transition"
+                    >
+                      Mis direcciones
+                    </button>
+                  )}
+                  <button
+                    onClick={() => {
+                      navigate("/mi-perfil");
+                      setMenuUsuarioVisible(false);
+                    }}
+                    className="w-full text-left px-4 py-2 text-white hover:bg-gray-700 transition"
+                  >
+                    Mi perfil
+                  </button>
                   <button
                     onClick={() => {
                       logout();

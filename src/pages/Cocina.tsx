@@ -44,6 +44,12 @@ export const Cocina = () => {
             Semielaborados
           </button>
           <button
+            onClick={() => navigate("/mi-perfil")}
+            className="text-sm border border-white rounded-md px-3 py-1 hover:bg-white hover:text-amber-700 transition"
+          >
+            Mi perfil
+          </button>
+          <button
             onClick={() => {
               logout();
               navigate("/loginemail");

@@ -28,6 +28,9 @@ export interface PedidoGestion {
   gastosEnvio: number | null;
   descuento: number | null;
   direccionEnvio: string | null;
+  // Punto marcado en el mapa al cargar la dirección (null en pedidos viejos o retiro en el local).
+  latitudEntrega: number | null;
+  longitudEntrega: number | null;
   cliente: { nombre: string; email: string | null; telefono: string | null } | null;
   repartidor: { nombre: string; telefono: string | null } | null;
   historial: { estado: EstadoPedidoApi; fecha: string; usuario: string }[];

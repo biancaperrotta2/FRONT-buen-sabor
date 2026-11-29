@@ -256,7 +256,12 @@ const DialogoOrden = ({ idPedido, modo, onClose, onActualizado }: Props) => {
                           {pedido.direccionEnvio && (
                             <iframe
                               title={`Mapa de ${pedido.direccionEnvio}`}
-                              src={`https://www.google.com/maps?q=${encodeURIComponent(`${pedido.direccionEnvio}, Mendoza, Argentina`)}&output=embed`}
+                              src={`https://www.google.com/maps?q=${encodeURIComponent(
+                                // El punto que marcó el cliente si lo hay; si no, la dirección escrita.
+                                pedido.latitudEntrega != null && pedido.longitudEntrega != null
+                                  ? `${pedido.latitudEntrega},${pedido.longitudEntrega}`
+                                  : `${pedido.direccionEnvio}, Mendoza, Argentina`
+                              )}&output=embed`}
                               className="w-full h-48 rounded border-0"
                               loading="lazy"
                             />
