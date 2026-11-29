@@ -6,6 +6,8 @@ import { Modal } from "../components/Modal";
 import { FormularioEmpleado } from "../components/FormularioEmpleado";
 import EncabezadoOrdenable from "../components/EncabezadoOrdenable";
 import Paginador from "../components/Paginador";
+import BotonExportarExcel from "../components/BotonExportarExcel";
+import { descargarExcel, traerTodas } from "../utils/excel";
 import { mensajeDeError } from "../api/client";
 import { useTablaServidor } from "../hooks/useTablaServidor";
 import {
@@ -27,6 +29,7 @@ const CARGO_LABEL: Record<string, string> = {
 export const Empleados = () => {
   const {
     busqueda,
+    busquedaAplicada,
     setBusqueda,
     pagina,
     setPagina,
@@ -38,6 +41,24 @@ export const Empleados = () => {
     error: errorCarga,
     recargar,
   } = useTablaServidor<Empleado>(listarEmpleados);
+
+  // Todas las filas que coinciden con la búsqueda y el orden actuales, no solo esta página.
+  const exportarExcel = async () => {
+    const todos = await traerTodas(listarEmpleados, { busqueda: busquedaAplicada, ordenarPor, direccion });
+    descargarExcel(
+      "empleados",
+      [
+        { titulo: "Nombre", valor: (e) => e.nombre, ancho: 18 },
+        { titulo: "Apellido", valor: (e) => e.apellido, ancho: 18 },
+        { titulo: "Email", valor: (e) => e.email, ancho: 32 },
+        { titulo: "Teléfono", valor: (e) => e.telefono, ancho: 18 },
+        { titulo: "Rol", valor: (e) => CARGO_LABEL[e.cargo] ?? e.cargo, ancho: 14 },
+        { titulo: "Estado", valor: (e) => (e.activo ? "Activo" : "Inactivo"), ancho: 10 },
+      ],
+      todos,
+      "Empleados"
+    );
+  };
 
   const [error, setError] = useState<string | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -179,6 +200,10 @@ export const Empleados = () => {
                 onCambiarPagina={setPagina}
               />
             )}
+            {/* "Exportar a Excel" en la esquina inferior izquierda de la tabla (enunciado). */}
+            <div className="px-6 py-3 border-t">
+              <BotonExportarExcel exportar={exportarExcel} deshabilitado={!datos || datos.totalElementos === 0} />
+            </div>
           </div>
         </main>
       </div>

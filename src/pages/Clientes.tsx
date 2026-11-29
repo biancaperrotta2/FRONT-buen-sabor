@@ -4,6 +4,8 @@ import SideBar from "../components/SideBar";
 import { Modal } from "../components/Modal";
 import EncabezadoOrdenable from "../components/EncabezadoOrdenable";
 import Paginador from "../components/Paginador";
+import BotonExportarExcel from "../components/BotonExportarExcel";
+import { descargarExcel, traerTodas, type ColumnaExcel } from "../utils/excel";
 import { mensajeDeError } from "../api/client";
 import { useTablaServidor } from "../hooks/useTablaServidor";
 import {
@@ -46,9 +48,24 @@ const formatearFecha = (fecha: string) => {
   return `${dia}/${mes}/${anio}`;
 };
 
+
+// Columnas del Excel de Clientes: las de la tabla más lo que gastó (pedidos entregados).
+const entregados = (c: Cliente) => c.pedidos.filter((p) => p.estadoPedido === "ENTREGADO");
+const COLUMNAS_EXCEL_CLIENTES: ColumnaExcel<Cliente>[] = [
+  { titulo: "Nombre", valor: (c) => c.nombre, ancho: 18 },
+  { titulo: "Apellido", valor: (c) => c.apellido, ancho: 18 },
+  { titulo: "Email", valor: (c) => c.email, ancho: 32 },
+  { titulo: "Teléfono", valor: (c) => c.telefono, ancho: 18 },
+  { titulo: "Pedidos", valor: (c) => c.pedidos.length, ancho: 10 },
+  { titulo: "Pedidos entregados", valor: (c) => entregados(c).length, ancho: 18 },
+  { titulo: "Total gastado ($)", valor: (c) => entregados(c).reduce((suma, p) => suma + (p.total ?? 0), 0), ancho: 18 },
+  { titulo: "Estado", valor: (c) => (c.activo ? "Activo" : "Inactivo"), ancho: 10 },
+];
+
 export const Clientes = () => {
   const {
     busqueda,
+    busquedaAplicada,
     setBusqueda,
     pagina,
     setPagina,
@@ -60,6 +77,12 @@ export const Clientes = () => {
     error: errorCarga,
     recargar,
   } = useTablaServidor<Cliente>(listarClientes);
+
+  // Todas las filas que coinciden con la búsqueda y el orden actuales, no solo esta página.
+  const exportarExcel = async () => {
+    const todos = await traerTodas(listarClientes, { busqueda: busquedaAplicada, ordenarPor, direccion });
+    descargarExcel("clientes", COLUMNAS_EXCEL_CLIENTES, todos, "Clientes");
+  };
 
   const [error, setError] = useState<string | null>(null);
   const [expandido, setExpandido] = useState<number | null>(null);
@@ -248,6 +271,10 @@ export const Clientes = () => {
                 onCambiarPagina={setPagina}
               />
             )}
+            {/* "Exportar a Excel" en la esquina inferior izquierda de la tabla (enunciado). */}
+            <div className="px-6 py-3 border-t">
+              <BotonExportarExcel exportar={exportarExcel} deshabilitado={!datos || datos.totalElementos === 0} />
+            </div>
           </div>
         </main>
       </div>

@@ -61,6 +61,8 @@ export function useTablaServidor<T>(
 
   return {
     busqueda,
+    // La búsqueda ya aplicada (después del debounce): la que usa "Exportar a Excel".
+    busquedaAplicada,
     setBusqueda: setBusquedaInput,
     pagina,
     setPagina,

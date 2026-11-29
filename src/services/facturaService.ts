@@ -1,3 +1,4 @@
+import type { EstadoPagoApi, FormaPagoApi } from "./pedidoService";
 import { apiFetch, apiFetchJson } from "../api/client";
 import { construirQueryTabla, type PageResponse, type ParametrosTabla } from "./paginacion";
 
@@ -15,6 +16,9 @@ export interface Factura {
   fecha: string;
   total: number;
   numeroFactura: string;
+  // No se ven en la tabla; van al Excel.
+  formaPago: FormaPagoApi | null;
+  estadoPago: EstadoPagoApi | null;
 }
 
 export function listarFacturas(params: ParametrosTabla): Promise<PageResponse<Factura>> {

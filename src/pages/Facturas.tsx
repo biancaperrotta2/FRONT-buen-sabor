@@ -3,6 +3,26 @@ import HeaderAdmin from "../components/HeaderAdmin";
 import SideBar from "../components/SideBar";
 import EncabezadoOrdenable from "../components/EncabezadoOrdenable";
 import Paginador from "../components/Paginador";
+import BotonExportarExcel from "../components/BotonExportarExcel";
+import { descargarExcel, fechaExcel, traerTodas, type ColumnaExcel } from "../utils/excel";
+import { nombreFormaPago } from "../utils/formaPago";
+
+// Columnas del Excel de Facturas: las de la tabla más forma y estado de pago.
+const ESTADO_PAGO: Record<string, string> = {
+  PENDIENTE: "Pendiente",
+  PAGADO: "Pagado",
+  RECHAZADO: "Rechazado",
+  REINTEGRADO: "Reintegrado",
+};
+const COLUMNAS_EXCEL_FACTURAS: ColumnaExcel<Factura>[] = [
+  { titulo: "N° Factura", valor: (f) => f.numeroFactura, ancho: 16 },
+  { titulo: "Pedido", valor: (f) => f.idPedido, ancho: 10 },
+  { titulo: "Cliente", valor: (f) => f.nombreCliente ?? "", ancho: 28 },
+  { titulo: "Fecha", valor: (f) => fechaExcel(f.fecha), ancho: 12 },
+  { titulo: "Total ($)", valor: (f) => f.total, ancho: 14 },
+  { titulo: "Forma de pago", valor: (f) => (f.formaPago ? nombreFormaPago(f.formaPago) : ""), ancho: 18 },
+  { titulo: "Estado del pago", valor: (f) => (f.estadoPago ? ESTADO_PAGO[f.estadoPago] ?? f.estadoPago : ""), ancho: 16 },
+];
 import { ApiError } from "../api/client";
 import { useTablaServidor } from "../hooks/useTablaServidor";
 import { abrirFacturaPdf, listarFacturas, type Factura } from "../services/facturaService";
@@ -10,6 +30,7 @@ import { abrirFacturaPdf, listarFacturas, type Factura } from "../services/factu
 export const Facturas = () => {
   const {
     busqueda,
+    busquedaAplicada,
     setBusqueda,
     pagina,
     setPagina,
@@ -20,6 +41,12 @@ export const Facturas = () => {
     cargando,
     error,
   } = useTablaServidor<Factura>(listarFacturas);
+
+  // Todas las filas que coinciden con la búsqueda y el orden actuales, no solo esta página.
+  const exportarExcel = async () => {
+    const todas = await traerTodas(listarFacturas, { busqueda: busquedaAplicada, ordenarPor, direccion });
+    descargarExcel("facturas", COLUMNAS_EXCEL_FACTURAS, todas, "Facturas");
+  };
 
   const [abriendo, setAbriendo] = useState<number | null>(null);
   const [errorPdf, setErrorPdf] = useState<string | null>(null);
@@ -114,6 +141,10 @@ export const Facturas = () => {
                 onCambiarPagina={setPagina}
               />
             )}
+            {/* "Exportar a Excel" en la esquina inferior izquierda de la tabla (enunciado). */}
+            <div className="px-6 py-3 border-t">
+              <BotonExportarExcel exportar={exportarExcel} deshabilitado={!datos || datos.totalElementos === 0} />
+            </div>
           </div>
         </main>
       </div>
