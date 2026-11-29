@@ -3,6 +3,11 @@ import { ArticuloInsumo } from "../classes/ArticuloInsumoClass";
 import { Categoria, type TipoCategoria } from "../classes/CategoriaClass";
 import { UnidadMedida } from "../classes/UnidadMedidaClass";
 
+// Desactivar / Activar desde la tabla de Insumos (baja lógica).
+export function cambiarActivoInsumo(id: number, activar: boolean): Promise<void> {
+  return apiFetchJson<void>(`/insumos/${id}/${activar ? "activar" : "desactivar"}`, { method: "PATCH" });
+}
+
 interface InsumoMenuApi {
   id: number;
   denominacion: string;

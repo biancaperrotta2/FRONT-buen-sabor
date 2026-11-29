@@ -120,17 +120,18 @@ export const Promociones = () => {
       try {
         const query = `busqueda=${encodeURIComponent(busquedaItem)}&page=0&size=6`;
         const [productos, insumos] = await Promise.all([
-          apiFetchJson<{ contenido: { id: number; denominacion: string; precioVenta: number }[] }>(
+          apiFetchJson<{ contenido: { id: number; denominacion: string; precioVenta: number; activo?: boolean }[] }>(
             `/articulo-manufacturado/admin?${query}`
           ),
-          apiFetchJson<{ contenido: { id: number; denominacion: string; precioVenta: number }[] }>(
+          apiFetchJson<{ contenido: { id: number; denominacion: string; precioVenta: number; activo?: boolean }[] }>(
             `/insumos/all?${query}`
           ),
         ]);
         if (cancelado) return;
         setResultadosItem([
-          ...productos.contenido.map((p) => ({ ...p, tipo: "Producto" as const })),
-          ...insumos.contenido.map((i) => ({ ...i, tipo: "Insumo" as const })),
+          // Los desactivados no se ofrecen para armar combos.
+          ...productos.contenido.filter((p) => p.activo !== false).map((p) => ({ ...p, tipo: "Producto" as const })),
+          ...insumos.contenido.filter((i) => i.activo !== false).map((i) => ({ ...i, tipo: "Insumo" as const })),
         ]);
       } catch {
         if (!cancelado) setResultadosItem([]);

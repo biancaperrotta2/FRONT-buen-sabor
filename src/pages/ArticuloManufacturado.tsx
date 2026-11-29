@@ -20,6 +20,8 @@ import { listarProductosAdmin } from "../services/productoService";
 import type { ArticuloManufacturado as ArticuloManufacturadoModel } from "../classes/ArticuloManufacturadoClass";
 import { DetalleProductoAdmin } from "../components/DetalleArticuloAdmin";
 import IndicadorDisponibilidad from "../components/IndicadorDisponibilidad";
+import BotonActivacion from "../components/BotonActivacion";
+import { cambiarActivoProducto } from "../services/productoService";
 
 // Ítem candidato a ingrediente: solo insumos y semielaborados pueden formar parte de la
 // receta de un producto (nunca otro plato final ni una promoción — lo valida el backend en
@@ -101,15 +103,16 @@ export const ArticuloManufacturados = () => {
       try {
         const query = `busqueda=${encodeURIComponent(busquedaIngrediente)}&page=0&size=6`;
         const [insumos, semielaborados] = await Promise.all([
-          apiFetchJson<{ contenido: { id: number; denominacion: string }[] }>(`/insumos/all?${query}`),
-          apiFetchJson<{ id: number; denominacion: string }[]>(`/articulo-manufacturado/semielaborados`),
+          apiFetchJson<{ contenido: { id: number; denominacion: string; activo?: boolean }[] }>(`/insumos/all?${query}`),
+          apiFetchJson<{ id: number; denominacion: string; activo?: boolean }[]>(`/articulo-manufacturado/semielaborados`),
         ]);
         if (cancelado) return;
         const textoBusqueda = busquedaIngrediente.trim().toLowerCase();
         setResultadosIngrediente([
-          ...insumos.contenido.map((i) => ({ ...i, esSemielaborado: false })),
+          // Los desactivados no se ofrecen para recetas nuevas (las que ya los usan siguen igual).
+          ...insumos.contenido.filter((i) => i.activo !== false).map((i) => ({ ...i, esSemielaborado: false })),
           ...semielaborados
-            .filter((s) => s.denominacion.toLowerCase().includes(textoBusqueda))
+            .filter((s) => s.activo !== false && s.denominacion.toLowerCase().includes(textoBusqueda))
             .map((s) => ({ ...s, esSemielaborado: true })),
         ]);
       } catch {
@@ -343,19 +346,20 @@ export const ArticuloManufacturados = () => {
                   <EncabezadoOrdenable campo="precioVenta" etiqueta="Precio" ordenarPor={ordenarPor} direccion={direccion} onClick={alClickearColumna} />
                   <th className="px-4 py-3 text-left">Tiempo (min)</th>
                   <th className="px-4 py-3 text-left">Disponibilidad</th>
+                  <th className="px-4 py-3 text-left">Estado</th>
                   <th className="px-4 py-3 text-left">Acciones</th>
                 </tr>
               </thead>
               <tbody>
                 {cargando && (
                   <tr>
-                    <td colSpan={7} className="text-center p-4 text-gray-500">
+                    <td colSpan={8} className="text-center p-4 text-gray-500">
                       Cargando...
                     </td>
                   </tr>
                 )}
                 {productos.map((articulo) => (
-                  <tr key={articulo.id} className="border-b">
+                  <tr key={articulo.id} className={`border-b ${articulo.activo === false ? "bg-gray-50 text-gray-500" : ""}`}>
                     <td className="px-4 py-2">
                       {urlDeImagen(articulo.imagen) ? (
                         <img
@@ -376,6 +380,11 @@ export const ArticuloManufacturados = () => {
                       {/* Color del peor ingrediente de la receta; sin receta no controla stock. */}
                       <IndicadorDisponibilidad nivel={articulo.nivelStock} sinReceta />
                     </td>
+                    <td className="px-4 py-2">
+                      <span className={`text-xs font-semibold px-2 py-1 rounded-full ${articulo.activo !== false ? "bg-green-100 text-green-800" : "bg-gray-200 text-gray-600"}`}>
+                        {articulo.activo !== false ? "Activo" : "Inactivo"}
+                      </span>
+                    </td>
                     <td className="px-4 py-2 flex gap-2">
                       <button
                         className="cursor-pointer bg-gray-600 hover:bg-gray-700 text-white px-3 py-2 rounded whitespace-nowrap"
@@ -389,6 +398,12 @@ export const ArticuloManufacturados = () => {
                       >
                         Editar
                       </button>
+                      <BotonActivacion
+                        nombre={articulo.denominacion}
+                        activo={articulo.activo !== false}
+                        cambiar={(activar) => cambiarActivoProducto(articulo.id!, activar)}
+                        onListo={recargar}
+                      />
                       <button
                         className="cursor-pointer bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded"
                         onClick={() => handleEliminar(articulo.id)}
@@ -400,7 +415,7 @@ export const ArticuloManufacturados = () => {
                 ))}
                 {!cargando && productos.length === 0 && (
                   <tr>
-                    <td colSpan={7} className="text-center p-4 text-gray-500">
+                    <td colSpan={8} className="text-center p-4 text-gray-500">
                       No hay productos que coincidan con la búsqueda.
                     </td>
                   </tr>

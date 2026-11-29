@@ -147,7 +147,8 @@ export const Semielaborados = () => {
         const r = await apiFetchJson<{ contenido: InsumoBuscado[] }>(
           `/insumos/all?busqueda=${encodeURIComponent(busquedaInsumo)}&page=0&size=8`
         );
-        if (!cancelado) setResultadosInsumo(r.contenido);
+        // Los insumos desactivados no se ofrecen para recetas nuevas.
+        if (!cancelado) setResultadosInsumo(r.contenido.filter((i) => (i as { activo?: boolean }).activo !== false));
       } catch {
         if (!cancelado) setResultadosInsumo([]);
       } finally {

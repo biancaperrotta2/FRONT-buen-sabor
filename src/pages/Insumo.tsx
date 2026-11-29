@@ -17,6 +17,8 @@ import { subirImagen } from "../services/imagenService";
 import { DetalleInsumoAdmin } from "../components/DetalleArticuloAdmin";
 import { AnadirExistenciaDesdeFila } from "../components/ExistenciasInsumo";
 import IndicadorDisponibilidad from "../components/IndicadorDisponibilidad";
+import BotonActivacion from "../components/BotonActivacion";
+import { cambiarActivoInsumo } from "../services/insumoService";
 
 interface UsoInsumo {
   recetas: { idProducto: number; producto: string; cantidad: number }[];
@@ -260,26 +262,27 @@ export const Insumos = () => {
                   <th className="px-4 py-3 text-left">Unidad de Medida</th>
                   <th className="px-4 py-3 text-left">Categoría</th>
                   <th className="px-4 py-3 text-left">Disponibilidad</th>
+                  <th className="px-4 py-3 text-left">Estado</th>
                   <th className="px-4 py-3 text-left">Acciones</th>
                 </tr>
               </thead>
               <tbody>
                 {cargandoInsumos && (
                   <tr>
-                    <td colSpan={11} className="px-4 py-6 text-gray-500">
+                    <td colSpan={12} className="px-4 py-6 text-gray-500">
                       Cargando...
                     </td>
                   </tr>
                 )}
                 {!cargandoInsumos && insumos.length === 0 && (
                   <tr>
-                    <td colSpan={11} className="px-4 py-6 text-gray-500">
+                    <td colSpan={12} className="px-4 py-6 text-gray-500">
                       No hay insumos que coincidan con la búsqueda.
                     </td>
                   </tr>
                 )}
                 {insumos.map((insumo) => (
-                  <tr key={insumo.id} className="border-b">
+                  <tr key={insumo.id} className={`border-b ${insumo.activo === false ? "bg-gray-50 text-gray-500" : ""}`}>
                     <td className="px-4 py-2">{insumo.denominacion}</td>
                     <td className="px-4 py-2">
                       ${insumo.precioCompra.toFixed(2)}
@@ -311,6 +314,11 @@ export const Insumos = () => {
                     <td className="px-4 py-2">
                       <IndicadorDisponibilidad nivel={insumo.nivelStock} />
                     </td>
+                    <td className="px-4 py-2">
+                      <span className={`text-xs font-semibold px-2 py-1 rounded-full ${insumo.activo !== false ? "bg-green-100 text-green-800" : "bg-gray-200 text-gray-600"}`}>
+                        {insumo.activo !== false ? "Activo" : "Inactivo"}
+                      </span>
+                    </td>
                     <td className="px-4 py-2 flex gap-2">
                       <button
                         className="cursor-pointer bg-gray-600 hover:bg-gray-700 text-white px-3 py-2 rounded whitespace-nowrap"
@@ -330,6 +338,12 @@ export const Insumos = () => {
                       >
                         Editar
                       </button>
+                      <BotonActivacion
+                        nombre={insumo.denominacion}
+                        activo={insumo.activo !== false}
+                        cambiar={(activar) => cambiarActivoInsumo(insumo.id!, activar)}
+                        onListo={fetchInsumos}
+                      />
                       <button
                         className="cursor-pointer bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded"
                         onClick={() => handleEliminar(insumo.id!)}
