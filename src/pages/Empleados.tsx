@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import HeaderAdmin from "../components/HeaderAdmin";
 import SideBar from "../components/SideBar";
 import { Boton } from "../components/Boton";
@@ -7,6 +7,8 @@ import { FormularioEmpleado } from "../components/FormularioEmpleado";
 import EncabezadoOrdenable from "../components/EncabezadoOrdenable";
 import Paginador from "../components/Paginador";
 import BotonExportarExcel from "../components/BotonExportarExcel";
+import DialogoEditarEmpleado from "../components/DialogoEditarEmpleado";
+import SnackBar from "../components/SnackBar";
 import { descargarExcel, traerTodas } from "../utils/excel";
 import { mensajeDeError } from "../api/client";
 import { useTablaServidor } from "../hooks/useTablaServidor";
@@ -65,6 +67,10 @@ export const Empleados = () => {
   const [empleadoADesactivar, setEmpleadoADesactivar] = useState<Empleado | null>(null);
 
   const [empleadoAReactivar, setEmpleadoAReactivar] = useState<Empleado | null>(null);
+  // Diálogo "Editar Empleado" (figura 46) y su aviso.
+  const [empleadoAEditar, setEmpleadoAEditar] = useState<Empleado | null>(null);
+  const [snack, setSnack] = useState<string | null>(null);
+  const cerrarSnack = useCallback(() => setSnack(null), []);
 
   const confirmarDesactivar = async () => {
     if (!empleadoADesactivar) return;
@@ -169,7 +175,13 @@ export const Empleados = () => {
                         {emp.activo ? "Activo" : "Inactivo"}
                       </span>
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <button
+                        className="cursor-pointer rounded-md px-6 py-2 mr-2 text-white bg-blue-500 hover:bg-blue-600"
+                        onClick={() => setEmpleadoAEditar(emp)}
+                      >
+                        Editar
+                      </button>
                       {emp.activo ? (
                         <button
                           className="cursor-pointer rounded-md px-6 py-2 text-white bg-red-500 hover:bg-red-300"
@@ -207,6 +219,19 @@ export const Empleados = () => {
           </div>
         </main>
       </div>
+
+      {empleadoAEditar && (
+        <DialogoEditarEmpleado
+          empleado={empleadoAEditar}
+          onClose={() => setEmpleadoAEditar(null)}
+          onListo={(mensaje) => {
+            setEmpleadoAEditar(null);
+            setSnack(mensaje);
+            recargar();
+          }}
+        />
+      )}
+      <SnackBar mensaje={snack} onCerrar={cerrarSnack} />
 
       <Modal
         isOpen={isModalOpen}

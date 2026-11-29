@@ -34,6 +34,11 @@ export function crearEmpleado(data: NuevoEmpleado): Promise<unknown> {
   });
 }
 
+// Diálogo "Editar Empleado" (historia #17): cargo, email y teléfono.
+export function editarEmpleado(id: number, datos: { email: string; telefono: string; rol: RolApi }): Promise<unknown> {
+  return apiFetchJson(`/empleados/${id}`, { method: "PUT", body: JSON.stringify(datos) });
+}
+
 export function desactivarEmpleado(id: number): Promise<void> {
   return apiFetchJson<void>(`/empleados/${id}`, { method: "DELETE" });
 }
