@@ -16,6 +16,7 @@ import { convertirCantidad, factorDeUnidad } from "../utils/unidades";
 import { subirImagen } from "../services/imagenService";
 import { DetalleInsumoAdmin } from "../components/DetalleArticuloAdmin";
 import { AnadirExistenciaDesdeFila } from "../components/ExistenciasInsumo";
+import IndicadorDisponibilidad from "../components/IndicadorDisponibilidad";
 
 interface UsoInsumo {
   recetas: { idProducto: number; producto: string; cantidad: number }[];
@@ -258,20 +259,21 @@ export const Insumos = () => {
                   <th className="px-4 py-3 text-left">Para Elaborar</th>
                   <th className="px-4 py-3 text-left">Unidad de Medida</th>
                   <th className="px-4 py-3 text-left">Categoría</th>
+                  <th className="px-4 py-3 text-left">Disponibilidad</th>
                   <th className="px-4 py-3 text-left">Acciones</th>
                 </tr>
               </thead>
               <tbody>
                 {cargandoInsumos && (
                   <tr>
-                    <td colSpan={10} className="px-4 py-6 text-gray-500">
+                    <td colSpan={11} className="px-4 py-6 text-gray-500">
                       Cargando...
                     </td>
                   </tr>
                 )}
                 {!cargandoInsumos && insumos.length === 0 && (
                   <tr>
-                    <td colSpan={10} className="px-4 py-6 text-gray-500">
+                    <td colSpan={11} className="px-4 py-6 text-gray-500">
                       No hay insumos que coincidan con la búsqueda.
                     </td>
                   </tr>
@@ -305,6 +307,9 @@ export const Insumos = () => {
                     </td>
                     <td className="px-4 py-2">
                       {insumo.categoria?.denominacion || "-"}
+                    </td>
+                    <td className="px-4 py-2">
+                      <IndicadorDisponibilidad nivel={insumo.nivelStock} />
                     </td>
                     <td className="px-4 py-2 flex gap-2">
                       <button

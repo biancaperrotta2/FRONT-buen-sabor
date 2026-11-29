@@ -11,6 +11,7 @@ import {
 import { factorDeUnidad, unidadBase } from "../utils/unidades";
 import { urlDeImagen } from "../utils/imagen";
 import { SeccionExistenciasInsumo } from "./ExistenciasInsumo";
+import { NIVEL_STOCK } from "./IndicadorDisponibilidad";
 
 const pesos = (monto: number | null | undefined) =>
   monto == null ? "—" : `$${monto.toLocaleString("es-AR", { maximumFractionDigits: 2 })}`;
@@ -19,12 +20,6 @@ const fechaHora = (iso: string | null) =>
   iso
     ? new Date(iso).toLocaleString("es-AR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })
     : "Sin registro";
-
-const ESTADO_STOCK = {
-  SUFICIENTE: { texto: "Stock suficiente", color: "bg-green-500" },
-  ULTIMAS: { texto: "Últimas unidades", color: "bg-amber-500" },
-  AGOTADO: { texto: "Agotado", color: "bg-red-500" },
-} as const;
 
 // ---------- piezas comunes (encabezado con foto y tarjetas de la figura) ----------
 
@@ -159,7 +154,7 @@ export const DetalleProductoAdmin = ({ id, onClose, onEditar }: { id: number; on
             nombre={p.denominacion}
             imagen={p.imagenes?.[0]?.url ?? null}
             etiquetas={etiquetasDe(p.categoria)}
-            estado={p.disponible === false ? { texto: "Sin stock", color: "bg-red-500" } : { texto: "Stock suficiente", color: "bg-green-500" }}
+            estado={p.nivelStock ? NIVEL_STOCK[p.nivelStock] : { texto: "Sin receta", color: "bg-gray-300" }}
             textoEditar="Editar"
             onEditar={onEditar}
           />
@@ -238,7 +233,7 @@ export const DetalleInsumoAdmin = ({
             nombre={i.denominacion}
             imagen={i.imagenUrl}
             etiquetas={etiquetasDe(i.categoria)}
-            estado={i.nivelStock ? ESTADO_STOCK[i.nivelStock] : null}
+            estado={i.nivelStock ? NIVEL_STOCK[i.nivelStock] : null}
             textoEditar="Editar insumo"
             onEditar={onEditar}
           />

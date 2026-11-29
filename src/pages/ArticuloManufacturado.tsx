@@ -19,6 +19,7 @@ import { useTablaServidor } from "../hooks/useTablaServidor";
 import { listarProductosAdmin } from "../services/productoService";
 import type { ArticuloManufacturado as ArticuloManufacturadoModel } from "../classes/ArticuloManufacturadoClass";
 import { DetalleProductoAdmin } from "../components/DetalleArticuloAdmin";
+import IndicadorDisponibilidad from "../components/IndicadorDisponibilidad";
 
 // Ítem candidato a ingrediente: solo insumos y semielaborados pueden formar parte de la
 // receta de un producto (nunca otro plato final ni una promoción — lo valida el backend en
@@ -341,13 +342,14 @@ export const ArticuloManufacturados = () => {
                   <th className="px-4 py-3 text-left">Descripción</th>
                   <EncabezadoOrdenable campo="precioVenta" etiqueta="Precio" ordenarPor={ordenarPor} direccion={direccion} onClick={alClickearColumna} />
                   <th className="px-4 py-3 text-left">Tiempo (min)</th>
+                  <th className="px-4 py-3 text-left">Disponibilidad</th>
                   <th className="px-4 py-3 text-left">Acciones</th>
                 </tr>
               </thead>
               <tbody>
                 {cargando && (
                   <tr>
-                    <td colSpan={6} className="text-center p-4 text-gray-500">
+                    <td colSpan={7} className="text-center p-4 text-gray-500">
                       Cargando...
                     </td>
                   </tr>
@@ -370,6 +372,10 @@ export const ArticuloManufacturados = () => {
                     <td className="px-4 py-2">{articulo.descripcion}</td>
                     <td className="px-4 py-2">${articulo.precioVenta}</td>
                     <td className="px-4 py-2">{articulo.tiempoEstimado}</td>
+                    <td className="px-4 py-2">
+                      {/* Color del peor ingrediente de la receta; sin receta no controla stock. */}
+                      <IndicadorDisponibilidad nivel={articulo.nivelStock} sinReceta />
+                    </td>
                     <td className="px-4 py-2 flex gap-2">
                       <button
                         className="cursor-pointer bg-gray-600 hover:bg-gray-700 text-white px-3 py-2 rounded whitespace-nowrap"
@@ -394,7 +400,7 @@ export const ArticuloManufacturados = () => {
                 ))}
                 {!cargando && productos.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="text-center p-4 text-gray-500">
+                    <td colSpan={7} className="text-center p-4 text-gray-500">
                       No hay productos que coincidan con la búsqueda.
                     </td>
                   </tr>

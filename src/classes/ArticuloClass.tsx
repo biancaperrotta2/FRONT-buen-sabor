@@ -1,5 +1,6 @@
 import { UnidadMedida } from "./UnidadMedidaClass";
 import { Categoria } from "./CategoriaClass";
+import type { NivelStock } from "../components/IndicadorDisponibilidad";
 
 export abstract class Articulo {
   id?: number;
@@ -11,6 +12,8 @@ export abstract class Articulo {
   imagen: string;
   // Solo lo informa el menú público: false = sin stock para vender 1 (tarjeta "Sin stock").
   disponible: boolean = true;
+  // Tablas de admin: color de disponibilidad (null en un producto sin receta).
+  nivelStock: NivelStock | null = null;
 
   constructor(
     denominacion: string,

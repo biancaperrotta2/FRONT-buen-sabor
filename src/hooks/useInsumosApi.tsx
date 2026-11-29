@@ -8,7 +8,7 @@ import { useTablaServidor } from "./useTablaServidor";
 import { construirQueryTabla, type PageResponse, type ParametrosTabla } from "../services/paginacion";
 
 function instanciarInsumo(item: any): ArticuloInsumo {
-    return new ArticuloInsumo(
+    const insumo = new ArticuloInsumo(
         item.denominacion,
         item.precioVenta,
         item.unidadMedida,
@@ -23,6 +23,8 @@ function instanciarInsumo(item: any): ArticuloInsumo {
         item.margen,
         item.stockMinimo
     );
+    insumo.nivelStock = item.nivelStock ?? null;
+    return insumo;
 }
 
 async function fetchInsumosPagina(params: ParametrosTabla): Promise<PageResponse<ArticuloInsumo>> {

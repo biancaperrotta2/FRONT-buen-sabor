@@ -26,6 +26,8 @@ export interface ProductoDetalle {
   }[];
   disponible: boolean | null;
   fechaModificacion: string | null;
+  // Color del peor ingrediente; null = sin receta.
+  nivelStock: "SUFICIENTE" | "ULTIMAS" | "AGOTADO" | null;
 }
 
 // GET /insumos/{id}: lo que usa el diálogo "Detalle insumo" (figura 66).

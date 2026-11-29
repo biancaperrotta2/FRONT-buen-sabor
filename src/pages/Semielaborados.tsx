@@ -6,6 +6,7 @@ import { Boton } from "../components/Boton";
 import EncabezadoOrdenable from "../components/EncabezadoOrdenable";
 import Paginador from "../components/Paginador";
 import InputNumerico from "../components/InputNumerico";
+import IndicadorDisponibilidad from "../components/IndicadorDisponibilidad";
 import { apiFetchJson, mensajeDeError } from "../api/client";
 import { urlDeImagen } from "../utils/imagen";
 import { factorDeUnidad } from "../utils/unidades";
@@ -38,11 +39,6 @@ const UNIDADES: { valor: UnidadSemielaborado; etiqueta: string; abreviatura: str
   { valor: "UNIDAD", etiqueta: "Unidad", abreviatura: "un" },
 ];
 
-const NIVEL: Record<NivelStock, { texto: string; color: string }> = {
-  SUFICIENTE: { texto: "Stock suficiente", color: "bg-green-500" },
-  ULTIMAS: { texto: "Últimas unidades", color: "bg-yellow-400" },
-  AGOTADO: { texto: "Agotado o insuficiente", color: "bg-red-500" },
-};
 
 const ESTADO_LOTE: Record<EstadoLote, { texto: string; clase: string }> = {
   VIGENTE: { texto: "Vigente", clase: "bg-green-100 text-green-800" },
@@ -471,10 +467,7 @@ export const Semielaborados = () => {
                       {fmt(s.stockActual, 3)} / {fmt(s.stockMinimo, 3)} / {fmt(s.stockMaximo, 3)} {s.unidadAbreviatura}
                     </td>
                     <td className="px-4 py-2">
-                      <span className="inline-flex items-center gap-2">
-                        <span className={`inline-block w-3 h-3 rounded-full ${NIVEL[s.nivelStock].color}`} aria-hidden />
-                        {NIVEL[s.nivelStock].texto}
-                      </span>
+                      <IndicadorDisponibilidad nivel={s.nivelStock} />
                     </td>
                     <td className="px-4 py-2 flex gap-2 flex-wrap">
                       <button className="cursor-pointer bg-gray-700 hover:bg-gray-800 text-white px-3 py-2 rounded" onClick={() => abrirDetalle(s.id)}>

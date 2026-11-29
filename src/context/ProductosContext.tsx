@@ -58,6 +58,7 @@ export const mapearBase = (item: any) => {
     item.id
   );
   producto.disponible = item.disponible ?? true;
+  producto.nivelStock = item.nivelStock ?? null;
   return producto;
 };
 
