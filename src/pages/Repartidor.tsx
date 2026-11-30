@@ -135,7 +135,7 @@ export const Repartidor = () => {
                 >
                   <div className="flex items-center justify-between mb-2">
                     <p className="font-semibold">Pedido #{pedido.id}</p>
-                    <span className="font-bold">${pedido.total.toLocaleString()}</span>
+                    <span className="font-bold">${pedido.total.toLocaleString("es-AR")}</span>
                   </div>
                   <p className="text-sm text-gray-600">{pedido.domicilioSnapshot}</p>
                   {pedido.aclaracionDomicilio && (
@@ -188,7 +188,7 @@ export const Repartidor = () => {
                 >
                   <div className="flex items-center justify-between mb-2">
                     <p className="font-semibold">Pedido #{pedido.id}</p>
-                    <span className="font-bold">${pedido.total.toLocaleString()}</span>
+                    <span className="font-bold">${pedido.total.toLocaleString("es-AR")}</span>
                   </div>
                   <p className="text-sm text-gray-600">{pedido.domicilioSnapshot}</p>
                   {pedido.aclaracionDomicilio && (

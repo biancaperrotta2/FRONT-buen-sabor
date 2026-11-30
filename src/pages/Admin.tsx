@@ -319,7 +319,7 @@ export const Admin = () => {
                     <p className="text-xs text-gray-500 uppercase">Órdenes</p>
                   </div>
                   <div>
-                    <p className="text-2xl font-bold">${resumen.totalIngresos.toLocaleString()}</p>
+                    <p className="text-2xl font-bold">${resumen.totalIngresos.toLocaleString("es-AR")}</p>
                     <p className="text-xs text-gray-500 uppercase">Ganancias</p>
                   </div>
                 </div>

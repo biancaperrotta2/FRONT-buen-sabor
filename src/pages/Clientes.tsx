@@ -247,7 +247,7 @@ export const Clientes = () => {
                                     </td>
                                     <td className="p-2">{ESTADO_PAGO_LABEL[pedido.estadoPago]}</td>
                                     <td className="p-2 text-right">
-                                      ${pedido.total.toLocaleString()}
+                                      ${pedido.total.toLocaleString("es-AR")}
                                     </td>
                                   </tr>
                                 ))}

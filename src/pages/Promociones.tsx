@@ -549,7 +549,7 @@ export const Promociones = () => {
                     className="border px-2 py-1 rounded"
                   />
                   <span className="text-xs text-gray-500">
-                    Precio de lista (suma de los ítems): ${precioDeLista.toLocaleString()}
+                    Precio de lista (suma de los ítems): ${precioDeLista.toLocaleString("es-AR")}
                   </span>
                 </div>
               </div>
@@ -612,7 +612,7 @@ export const Promociones = () => {
                             />
                           </td>
                           <td className="py-1 text-right">
-                            ${(d.precioUnitario * (d.cantidad === "" ? 0 : d.cantidad)).toLocaleString()}
+                            ${(d.precioUnitario * (d.cantidad === "" ? 0 : d.cantidad)).toLocaleString("es-AR")}
                           </td>
                           <td className="py-1 text-right">
                             <button

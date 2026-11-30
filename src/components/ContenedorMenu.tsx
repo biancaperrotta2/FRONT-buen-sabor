@@ -235,7 +235,7 @@ const ContenedorMenu = () => {
             type="search"
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
-            placeholder="Por ejemplo, pizza, hamburguesa..."
+            placeholder="Por ejemplo, hamburguesa, papas, cerveza..."
             aria-label="Buscar por producto, categoría o palabra clave"
             className="flex-1 min-w-0 border border-gray-300 rounded-md px-3 py-2 text-sm text-black focus:outline-none focus:border-amber-700"
           />

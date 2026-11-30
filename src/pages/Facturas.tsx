@@ -117,7 +117,7 @@ export const Facturas = () => {
                     <td className="px-6 py-4">#{f.idPedido}</td>
                     <td className="px-6 py-4">{f.nombreCliente ?? `Cliente #${f.idCliente}`}</td>
                     <td className="px-6 py-4">{f.fecha}</td>
-                    <td className="px-6 py-4">${f.total.toLocaleString()}</td>
+                    <td className="px-6 py-4">${f.total.toLocaleString("es-AR")}</td>
                     <td className="px-6 py-4">
                       <button
                         className="cursor-pointer rounded-md px-6 py-2 text-white bg-blue-500 hover:bg-blue-300 disabled:opacity-60"

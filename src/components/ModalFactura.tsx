@@ -197,7 +197,7 @@ export const ModalFactura = ({ onClose }: Props) => {
               Pedido #{pedidoCreado.id} creado — completá el pago
             </h2>
             <p className="text-sm text-gray-600 mb-4">
-              Total: ${pedidoCreado.total.toLocaleString()}
+              Total: ${pedidoCreado.total.toLocaleString("es-AR")}
             </p>
             <MercadoPagoCheckout preferenceId={preferenciaPago.preferenceId} />
           </>

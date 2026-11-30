@@ -163,7 +163,7 @@ export const Reportes = () => {
                     {ingresos.map((i) => (
                       <tr key={i.periodo} className="border-b last:border-0">
                         <td className="py-2">{i.periodo}</td>
-                        <td className="py-2 text-right">${i.total.toLocaleString()}</td>
+                        <td className="py-2 text-right">${i.total.toLocaleString("es-AR")}</td>
                       </tr>
                     ))}
                   </tbody>
