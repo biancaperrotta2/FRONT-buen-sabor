@@ -222,7 +222,7 @@ const ContenedorMenu = () => {
         <h2 className="text-2xl text-gray-700">
           Encontrá las mejores ofertas <span className="font-semibold">en Mendoza</span>
         </h2>
-        <p className="text-sm text-gray-500 mb-3">Lista de nuestras hamburguesas, pizzas, promociones y bebidas...</p>
+        <p className="text-sm text-gray-500 mb-3">Nuestras hamburguesas, acompañamientos, combos y bebidas.</p>
         <form
           role="search"
           onSubmit={(e) => {

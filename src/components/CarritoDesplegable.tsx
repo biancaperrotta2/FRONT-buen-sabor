@@ -88,7 +88,7 @@ const CarritoDesplegable = () => {
     }`;
 
   return (
-    <div className="fixed right-6 top-20 bg-gray-50 rounded-xl p-6 w-[340px] max-w-[calc(100vw-2rem)] h-[560px] shadow-lg text-black z-50 flex flex-col">
+    <div className="fixed right-6 top-20 bg-gray-50 rounded-xl p-6 w-[340px] max-w-[calc(100vw-2rem)] h-[560px] max-h-[calc(100vh-6rem)] shadow-lg text-black z-50 flex flex-col">
       {/* Fuera de la rama vacío/con-productos: crear el pedido vacía el carrito, y si el
           modal viviera adentro de esa rama se desmontaría a mitad de la confirmación. */}
       {showFactura && <ModalFactura onClose={() => setShowFactura(false)} />}
