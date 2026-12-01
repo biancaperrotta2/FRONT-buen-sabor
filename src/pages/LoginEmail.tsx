@@ -3,30 +3,37 @@ import { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { ApiError } from "../api/client";
-import { panelDelRol, rutaInicioSegunRol } from "../utils/rutasPorRol";
+import { panelDelRol } from "../utils/rutasPorRol";
+import { validarContrasenaIngreso, validarEmail } from "../utils/validaciones";
+import CampoFormulario from "../components/CampoFormulario";
+import { useTrasIngreso } from "../hooks/useTrasIngreso";
 
+// Ingreso con email y contraseña (historia #5, figura 8). Lo usan clientes y empleados: el
+// empleado va a su panel, el cliente ve "¡Bienvenido!" para elegir la dirección de envío.
 const LoginEmail: FC = () => {
   const navigate = useNavigate();
   const { usuario, cargando: cargandoSesion, login, loginConFirebase } = useAuth();
+  const { trasIngresar, elementos } = useTrasIngreso();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [tocados, setTocados] = useState({ email: false, password: false });
   const [error, setError] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
 
-  // El local es de cara al cliente; un empleado que se loguea acá va directo a su propio
-  // panel en vez de a la tienda.
-  const redirigirSegunRol = (usuario: { rol: string }) => {
-    navigate(rutaInicioSegunRol(usuario.rol));
-  };
+  const errores = { email: validarEmail(email), password: validarContrasenaIngreso(password) };
+  const valido = !errores.email && !errores.password;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!valido) {
+      setTocados({ email: true, password: true });
+      return;
+    }
     setError(null);
     setCargando(true);
     try {
-      const usuario = await login(email, password);
-      redirigirSegunRol(usuario);
+      trasIngresar(await login(email.trim(), password));
     } catch (err) {
       // 403 = credenciales correctas pero cuenta desactivada: no hay nada que reintentar.
       if (err instanceof ApiError && err.status === 403) {
@@ -34,17 +41,16 @@ const LoginEmail: FC = () => {
         setCargando(false);
         return;
       }
-      // Si el login normal falla, puede ser un usuario que reseteó su
-      // contraseña con Firebase (esa contraseña ya no está en nuestra base):
-      // se reintenta por ese camino antes de mostrar el error final.
+      // Si el login normal falla, puede ser un usuario que reseteó su contraseña con Firebase
+      // (esa contraseña ya no está en nuestra base): se reintenta por ese camino antes de
+      // mostrar el error final.
       try {
-        const usuario = await loginConFirebase(email, password);
-        redirigirSegunRol(usuario);
+        trasIngresar(await loginConFirebase(email.trim(), password));
       } catch {
         if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
-          setError("Usuario o contraseña incorrectos.");
+          setError("No pudimos iniciar sesión: el email o la contraseña son incorrectos.");
         } else {
-          setError("No se pudo iniciar sesión. Intentá de nuevo.");
+          setError("No pudimos iniciar sesión: hubo un problema de conexión con el servidor. Intentá de nuevo más tarde.");
         }
       }
     } finally {
@@ -60,17 +66,11 @@ const LoginEmail: FC = () => {
     <div className="flex min-h-screen">
       {/* Imagen lado izquierdo */}
       <div className="w-1/2 hidden lg:flex relative">
-        <img
-          src="assets/img/burgerRegistro.jpg"
-          alt="Hamburguesa"
-          className="w-full h-full object-cover"
-        />
+        <img src="assets/img/burgerRegistro.jpg" alt="Hamburguesa" className="w-full h-full object-cover" />
         <div className="absolute inset-0 bg-black/50 z-10" />
         <div className="absolute text-white text-center px-6 z-20 m-auto top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
           <h1 className="text-3xl font-bold tracking-wide">EL BUEN SABOR</h1>
-          <p className="text-xl font-semibold mt-2 tracking-wider">
-            CASERO & DELICIOSO
-          </p>
+          <p className="text-xl font-semibold mt-2 tracking-wider">CASERO & DELICIOSO</p>
         </div>
       </div>
 
@@ -80,68 +80,66 @@ const LoginEmail: FC = () => {
           <h2 className="text-2xl font-bold text-gray-900 leading-snug">
             ¡Qué alegría verte <br /> de nuevo por aquí!
           </h2>
-          <p className="text-sm text-gray-600">
-            Ingresá tus datos y disfrutá de beneficios infinitos
-          </p>
+          <p className="text-sm text-gray-600">Ingresá tus datos y disfrutá de beneficios infinitos</p>
 
-          <form className="space-y-4" onSubmit={handleSubmit}>
-            <input
+          <form className="space-y-4" onSubmit={handleSubmit} noValidate>
+            <CampoFormulario
+              etiqueta="Email"
               type="email"
-              placeholder="Email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              className="w-full border-b border-gray-300 py-2 focus:outline-none focus:border-gray-500 text-sm"
+              autoComplete="email"
+              placeholder="nombre@correo.com"
+              valor={email}
+              onCambio={setEmail}
+              error={errores.email}
+              tocado={tocados.email}
+              onTocar={() => setTocados((t) => ({ ...t, email: true }))}
             />
-            <input
+            <CampoFormulario
+              etiqueta="Contraseña"
               type="password"
-              placeholder="Contraseña"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              className="w-full border-b border-gray-300 py-2 focus:outline-none focus:border-gray-500 text-sm"
+              autoComplete="current-password"
+              valor={password}
+              onCambio={setPassword}
+              error={errores.password}
+              tocado={tocados.password}
+              onTocar={() => setTocados((t) => ({ ...t, password: true }))}
             />
 
-            {error && <p className="text-sm text-red-600">{error}</p>}
+            {error && (
+              <p role="alert" className="rounded-md bg-red-50 border border-red-300 text-red-700 text-sm px-3 py-2">
+                {error}
+              </p>
+            )}
 
             <button
               type="submit"
-              disabled={cargando}
-              className="w-full bg-[#d6aa7b] text-white font-medium py-2 rounded-md hover:bg-[#c69a69] transition disabled:opacity-60"
+              disabled={!valido || cargando}
+              className="w-full bg-[#d6aa7b] text-white font-medium py-2 rounded-md hover:bg-[#c69a69] transition disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {cargando ? "Ingresando..." : "Continuar"}
+              {cargando ? "Ingresando..." : "Ingresar"}
             </button>
           </form>
 
           <div className="text-sm text-center pt-2 space-y-2">
             <p>
-              <a
-                href="#"
-                onClick={(e) => {
-                  e.preventDefault();
-                  navigate("/recuperarcontrasena", { state: { email } });
-                }}
+              <button
+                type="button"
+                onClick={() => navigate("/recuperarcontrasena", { state: { email } })}
                 className="text-blue-600 hover:underline"
               >
-                ¿Has olvidado la contraseña?
-              </a>
+                Olvidé mi contraseña
+              </button>
             </p>
             <p>
               ¿No tenés cuenta?{" "}
-              <a
-                href="#"
-                onClick={(e) => {
-                  e.preventDefault();
-                  navigate("/registro");
-                }}
-                className="text-blue-600 hover:underline"
-              >
+              <button type="button" onClick={() => navigate("/registro")} className="text-blue-600 hover:underline">
                 Registrate
-              </a>
+              </button>
             </p>
           </div>
         </div>
       </div>
+      {elementos}
     </div>
   );
 };

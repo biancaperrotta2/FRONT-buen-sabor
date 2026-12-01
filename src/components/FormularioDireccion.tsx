@@ -18,10 +18,18 @@ export const FormularioDireccion = ({
   inicial,
   onClose,
   onGuardado,
+  titulo,
+  textoGuardar = "Guardar",
+  mostrarCancelar = true,
 }: {
   inicial: Domicilio | null;
   onClose: () => void;
   onGuardado: (domicilio: Domicilio) => void;
+  // Después del registro (historia #4, figura 7) se usa como "Agregá una dirección de envío" con
+  // el botón "¡Empezar a comprar!" y sin "Cancelar" (se cierra con la X).
+  titulo?: string;
+  textoGuardar?: string;
+  mostrarCancelar?: boolean;
 }) => {
   const [ciudades, setCiudades] = useState<Ciudad[]>([]);
   const [calle, setCalle] = useState(inicial?.calle ?? "");
@@ -153,7 +161,7 @@ export const FormularioDireccion = ({
       >
         <div className="flex items-center justify-between px-6 pt-5 pb-3">
           <h2 id="titulo-form-direccion" className="text-lg font-semibold text-gray-800">
-            {inicial ? "Editar dirección" : "Agregar dirección"}
+            {titulo ?? (inicial ? "Editar dirección" : "Agregar dirección")}
           </h2>
           <button type="button" onClick={onClose} aria-label="Cerrar" className="text-gray-600 hover:text-black">
             <MdClose className="text-2xl" />
@@ -288,20 +296,22 @@ export const FormularioDireccion = ({
 
           {!valido && (
             <p className="text-xs text-gray-500">
-              Para guardar falta: {Object.values(errores).filter((e): e is string => e !== null).join(" · ")}
+              Falta completar: {Object.values(errores).filter((e): e is string => e !== null).join(" · ")}
             </p>
           )}
 
           <div className="flex justify-end gap-2 pt-1">
-            <button type="button" onClick={onClose} className="border border-gray-400 rounded-md px-4 py-1.5 text-sm hover:bg-gray-100">
-              Cancelar
-            </button>
+            {mostrarCancelar && (
+              <button type="button" onClick={onClose} className="border border-gray-400 rounded-md px-4 py-1.5 text-sm hover:bg-gray-100">
+                Cancelar
+              </button>
+            )}
             <button
               type="submit"
               disabled={!valido || guardando}
               className="bg-gray-700 hover:bg-gray-800 text-white rounded-md px-4 py-1.5 text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {guardando ? "Guardando..." : "Guardar"}
+              {guardando ? "Guardando..." : textoGuardar}
             </button>
           </div>
         </div>
