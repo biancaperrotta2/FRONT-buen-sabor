@@ -3,6 +3,7 @@ import CarritoDesplegable from "../components/CarritoDesplegable";
 import { useState, useRef, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useCarrito } from "../context/CarritoContext";
+import { irASeccion } from "../utils/secciones";
 
 const Header = () => {
   const navigate = useNavigate();
@@ -11,31 +12,6 @@ const Header = () => {
   const { carritoAbierto: mostrarCarrito, setCarritoAbierto: setMostrarCarrito } = useCarrito();
   const [menuUsuarioVisible, setMenuUsuarioVisible] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
-
-  const scrollToSection = (id: string) => {
-    const section = document.getElementById(id);
-    if (section) {
-      section.scrollIntoView({ behavior: "smooth" });
-    }
-  };
-
-  const handleNosotrosClick = () => {
-    if (location.pathname === "/") {
-      scrollToSection("nosotros");
-    } else {
-      navigate("/", { replace: false });
-      setTimeout(() => scrollToSection("nosotros"), 100);
-    }
-  };
-
-  const handleContactoClick = () => {
-    if (location.pathname === "/") {
-      scrollToSection("footer");
-    } else {
-      navigate("/", { replace: false });
-      setTimeout(() => scrollToSection("footer"), 100);
-    }
-  };
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -54,14 +30,14 @@ const Header = () => {
   return (
     <header className="fixed top-0 left-0 w-full z-50 flex justify-between items-center h-30 px-6 bg-black/70 backdrop-blur-md">
       <div
-        onClick={() => navigate("/")}
+        onClick={() => navigate(usuario ? "/menupage" : "/")}
         className="text-white text-2xl md:text-3xl font-bold tracking-wide hover:scale-105 transition-transform duration-300 cursor-pointer"
       >
         EL BUEN SABOR
       </div>
 
       <div className="flex gap-10 text-white font-semibold tracking-widest text-sm md:text-base lg:text-lg items-end">
-        <span onClick={handleNosotrosClick} className="relative group cursor-pointer">
+        <span onClick={() => irASeccion(navigate, location.pathname, "nosotros")} className="relative group cursor-pointer">
           NOSOTROS
           <span className="absolute left-0 bottom-0 bg-white h-0.5 w-full scale-x-0 transform origin-center transition-all duration-300 ease-in-out group-hover:scale-x-100"></span>
         </span>
@@ -69,7 +45,7 @@ const Header = () => {
           BURGERS
           <span className="absolute left-0 bottom-0 bg-white h-0.5 w-full scale-x-0 transform origin-center transition-all duration-300 ease-in-out group-hover:scale-x-100"></span>
         </span>
-        <span onClick={handleContactoClick} className="relative group cursor-pointer">
+        <span onClick={() => irASeccion(navigate, location.pathname, "donde-estamos")} className="relative group cursor-pointer">
           CONTACTO
           <span className="absolute left-0 bottom-0 bg-white h-0.5 w-full scale-x-0 transform origin-center transition-all duration-300 ease-in-out group-hover:scale-x-100"></span>
         </span>
@@ -135,8 +111,9 @@ const Header = () => {
                   </button>
                   <button
                     onClick={() => {
-                      logout();
+                      logout("/");
                       setMenuUsuarioVisible(false);
+                      navigate("/");
                     }}
                     className="w-full text-left px-4 py-2 text-white hover:bg-gray-700 transition"
                   >
@@ -162,7 +139,7 @@ const Header = () => {
               onClick={() => navigate("/registro")}
               className="px-4 py-1 text-sm font-medium text-white border border-white rounded-md hover:bg-white hover:text-black transition"
             >
-              Registrar
+              Registrate
             </button>
             <button
               onClick={() => navigate("/login")}

@@ -7,7 +7,7 @@ export const HeaderAdmin = () => {
     const { usuario, logout } = useAuth()
 
     const handleLogout = () => {
-        logout()
+        logout('/')
         navigate('/')
     }
 

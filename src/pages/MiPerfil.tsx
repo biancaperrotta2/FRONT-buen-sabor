@@ -83,7 +83,7 @@ const MiPerfil = () => {
               </button>
               <button
                 onClick={() => {
-                  logout();
+                  logout("/loginemail");
                   navigate("/loginemail");
                 }}
                 className="text-sm border border-white/40 rounded px-3 py-1 hover:bg-white hover:text-black transition"

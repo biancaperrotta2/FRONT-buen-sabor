@@ -93,7 +93,7 @@ export const Caja = () => {
           </button>
           <button
             onClick={() => {
-              logout();
+              logout("/loginemail");
               navigate("/loginemail");
             }}
             className="text-sm border border-white rounded-md px-3 py-1 hover:bg-white hover:text-amber-700 transition"

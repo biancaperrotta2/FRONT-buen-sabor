@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import SnackBar from "../components/SnackBar";
 import HeaderAdmin from "../components/HeaderAdmin";
 import SideBar from "../components/SideBar";
 import { Boton } from "../components/Boton";
@@ -80,6 +81,10 @@ export const Categorias = () => {
     }
     recargar();
   };
+
+  // Snack bar al guardar (enunciado: "Se ha guardado con éxito" / "Ha ocurrido un error, y no se pudo guardar").
+  const [avisoGuardado, setAvisoGuardado] = useState<string | null>(null);
+  const cerrarAvisoGuardado = useCallback(() => setAvisoGuardado(null), []);
 
   const cancelarEliminar = () => {
     setCategoriaAEliminar(null);
@@ -232,8 +237,10 @@ export const Categorias = () => {
           onClose={handleCerrarModal}
           modoEdicion={modoEdicion}
           categoriaEnEdicion={categoriaEnEdicion}
+          onResultado={(ok) => setAvisoGuardado(ok ? "Se ha guardado con éxito" : "Ha ocurrido un error, y no se pudo guardar")}
         />
       </Modal>
+      <SnackBar mensaje={avisoGuardado} onCerrar={cerrarAvisoGuardado} />
     </div>
   );
 };

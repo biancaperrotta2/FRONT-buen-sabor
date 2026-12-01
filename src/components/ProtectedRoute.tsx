@@ -13,7 +13,7 @@ interface Props {
 type Verificacion = "verificando" | "permitido" | "denegado";
 
 export const ProtectedRoute = ({ children, roles }: Props) => {
-  const { usuario, cargando, logout } = useAuth();
+  const { usuario, cargando, logout, destinoTrasLogout } = useAuth();
   const [verificacion, setVerificacion] = useState<Verificacion>("verificando");
   const logoutRef = useRef(logout);
   logoutRef.current = logout;
@@ -41,7 +41,7 @@ export const ProtectedRoute = ({ children, roles }: Props) => {
   }, [rolesClave, usuario]);
 
   if (cargando) return null;
-  if (!usuario) return <Navigate to="/login" replace />;
+  if (!usuario) return <Navigate to={destinoTrasLogout ?? "/login"} replace />;
   if (!rolesClave) return <>{children}</>;
   if (verificacion === "verificando") return null;
   if (verificacion === "denegado") return <Navigate to="/" replace />;

@@ -7,6 +7,7 @@ import {
   isTokenValido,
   setToken as guardarToken,
 } from "../api/client";
+import { useLocation } from "react-router-dom";
 import { iniciarSesionConFirebase } from "../services/authFirebaseService";
 
 interface Usuario {
@@ -24,7 +25,10 @@ interface AuthContextProps {
   login: (email: string, password: string) => Promise<Usuario>;
   loginConFirebase: (email: string, password: string) => Promise<Usuario>;
   loginConGoogle: (idToken: string) => Promise<Usuario>;
-  logout: () => void;
+  // destino: a dónde mandar si la página actual es protegida (ProtectedRoute lo usa en vez de
+  // /login, así "Cerrar sesión" no termina en el login por la carrera con el navigate).
+  logout: (destino?: string) => void;
+  destinoTrasLogout: string | null;
 }
 
 const AuthContext = createContext<AuthContextProps | undefined>(undefined);
@@ -32,6 +36,14 @@ const AuthContext = createContext<AuthContextProps | undefined>(undefined);
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [usuario, setUsuario] = useState<Usuario | null>(null);
   const [cargando, setCargando] = useState(true);
+  const [destinoTrasLogout, setDestinoTrasLogout] = useState<string | null>(null);
+
+  // El destino solo vale para la página donde se cerró la sesión: al cambiar de ruta se olvida,
+  // así entrar después a una ruta protegida sin sesión sigue llevando al login.
+  const { pathname } = useLocation();
+  useEffect(() => {
+    setDestinoTrasLogout(null);
+  }, [pathname]);
 
   useEffect(() => {
     const token = getToken();
@@ -87,13 +99,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return usuarioLogueado;
   };
 
-  const logout = () => {
+  const logout = (destino?: string) => {
     clearToken();
+    setDestinoTrasLogout(destino ?? null);
     setUsuario(null);
   };
 
   return (
-    <AuthContext.Provider value={{ usuario, cargando, login, loginConFirebase, loginConGoogle, logout }}>
+    <AuthContext.Provider value={{ usuario, cargando, login, loginConFirebase, loginConGoogle, logout, destinoTrasLogout }}>
       {children}
     </AuthContext.Provider>
   );

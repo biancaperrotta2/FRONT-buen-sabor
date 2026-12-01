@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
+import SnackBar from "../components/SnackBar";
 import HeaderAdmin from "../components/HeaderAdmin";
 import SideBar from "../components/SideBar";
 import Modal from "../components/Modal";
@@ -118,6 +119,9 @@ export const Semielaborados = () => {
   const [editandoId, setEditandoId] = useState<number | null>(null);
   const [form, setForm] = useState<FormSemi>(FORM_INICIAL);
   const [errorForm, setErrorForm] = useState<string | null>(null);
+  // Snack bar al guardar (enunciado: "Se ha guardado con éxito" / "Ha ocurrido un error, y no se pudo guardar").
+  const [avisoGuardado, setAvisoGuardado] = useState<string | null>(null);
+  const cerrarAvisoGuardado = useCallback(() => setAvisoGuardado(null), []);
   const [guardando, setGuardando] = useState(false);
   const [archivoNuevo, setArchivoNuevo] = useState<File | null>(null);
   const [vistaPrevia, setVistaPrevia] = useState<string | null>(null);
@@ -285,8 +289,10 @@ export const Semielaborados = () => {
       else await crearSemielaborado(datosReq);
       setMostrarForm(false);
       recargar();
+      setAvisoGuardado("Se ha guardado con éxito");
     } catch (e) {
       setErrorForm(mensajeDeError(e));
+      setAvisoGuardado("Ha ocurrido un error, y no se pudo guardar");
     } finally {
       setGuardando(false);
     }
@@ -745,6 +751,7 @@ export const Semielaborados = () => {
           </Modal>
         </main>
       </div>
+      <SnackBar mensaje={avisoGuardado} onCerrar={cerrarAvisoGuardado} />
     </div>
   );
 };

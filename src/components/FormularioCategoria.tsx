@@ -9,9 +9,11 @@ interface Props {
     onClose: () => void
     modoEdicion: boolean
     categoriaEnEdicion: Categoria | null
+    // Resultado del guardado, para el snack bar de la página.
+    onResultado?: (ok: boolean) => void
     }
 
-    export const FormularioCategorias: React.FC<Props> = ({ onClose, modoEdicion, categoriaEnEdicion }) => {
+    export const FormularioCategorias: React.FC<Props> = ({ onClose, modoEdicion, categoriaEnEdicion, onResultado }) => {
         const { categorias, agregarCategoria, editarCategoria } = useCategoria()
 
 
@@ -54,8 +56,10 @@ interface Props {
                 await agregarCategoria(categoriaDto)
             }
             onClose()
+            onResultado?.(true)
             } catch (err) {
             setError(mensajeDeError(err))
+            onResultado?.(false)
             }
         }
 

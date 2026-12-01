@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
+import SnackBar from "../components/SnackBar";
 import HeaderAdmin from "../components/HeaderAdmin";
 import SideBar from "../components/SideBar";
 import { Boton } from "../components/Boton";
@@ -73,6 +74,9 @@ export const Insumos = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modoEdicion, setModoEdicion] = useState(false);
   const [errorGuardado, setErrorGuardado] = useState<string | null>(null);
+  // Snack bar al guardar (enunciado: "Se ha guardado con éxito" / "Ha ocurrido un error, y no se pudo guardar").
+  const [avisoGuardado, setAvisoGuardado] = useState<string | null>(null);
+  const cerrarAvisoGuardado = useCallback(() => setAvisoGuardado(null), []);
   const [confirmacionUnidad, setConfirmacionUnidad] = useState<ConfirmacionUnidad | null>(null);
   const fotoSubidaRef = useRef<{ archivo: File; url: string } | null>(null);
   const [insumoEnEdicion, setInsumoEnEdicion] = useState<ArticuloInsumo | null>(
@@ -161,8 +165,10 @@ export const Insumos = () => {
         await agregarInsumo(insumoDto);
       }
       handleCerrarModal();
+      setAvisoGuardado("Se ha guardado con éxito");
     } catch (error) {
       setErrorGuardado(mensajeDeError(error));
+      setAvisoGuardado("Ha ocurrido un error, y no se pudo guardar");
     }
   };
 
@@ -478,6 +484,7 @@ export const Insumos = () => {
           }}
         />
       )}
+      <SnackBar mensaje={avisoGuardado} onCerrar={cerrarAvisoGuardado} />
     </div>
   );
 };
