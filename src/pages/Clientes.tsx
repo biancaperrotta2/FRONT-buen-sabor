@@ -1,4 +1,4 @@
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import HeaderAdmin from "../components/HeaderAdmin";
 import SideBar from "../components/SideBar";
 import { Modal } from "../components/Modal";
@@ -14,40 +14,7 @@ import {
   listarClientes,
   type Cliente,
 } from "../services/clienteService";
-import type { EstadoPagoApi, EstadoPedidoApi } from "../services/pedidoService";
-
-const ESTADO_LABEL: Record<EstadoPedidoApi, string> = {
-  PENDIENTE: "Pendiente",
-  EN_PROCESO: "En preparación",
-  DEMORADO: "Demorado",
-  PREPARADO: "Listo",
-  EN_CAMINO: "En camino",
-  ENTREGADO: "Entregado",
-  CANCELADO: "Cancelado",
-};
-
-const ESTADO_COLOR: Record<EstadoPedidoApi, string> = {
-  PENDIENTE: "bg-gray-200 text-gray-800",
-  EN_PROCESO: "bg-blue-100 text-blue-800",
-  DEMORADO: "bg-yellow-100 text-yellow-800",
-  PREPARADO: "bg-purple-100 text-purple-800",
-  EN_CAMINO: "bg-indigo-100 text-indigo-800",
-  ENTREGADO: "bg-green-100 text-green-800",
-  CANCELADO: "bg-red-100 text-red-800",
-};
-
-const ESTADO_PAGO_LABEL: Record<EstadoPagoApi, string> = {
-  PENDIENTE: "Pago pendiente",
-  PAGADO: "Pagado",
-  RECHAZADO: "Pago rechazado",
-  REINTEGRADO: "Pago reintegrado",
-};
-
-const formatearFecha = (fecha: string) => {
-  const [anio, mes, dia] = fecha.split("-");
-  return `${dia}/${mes}/${anio}`;
-};
-
+import DialogoCliente from "../components/DialogoCliente";
 
 // Columnas del Excel de Clientes: las de la tabla más lo que gastó (pedidos entregados).
 const entregados = (c: Cliente) => c.pedidos.filter((p) => p.estadoPedido === "ENTREGADO");
@@ -85,7 +52,8 @@ export const Clientes = () => {
   };
 
   const [error, setError] = useState<string | null>(null);
-  const [expandido, setExpandido] = useState<number | null>(null);
+  // Diálogo Cliente (historia #12): se abre con "Ver detalle" o con clic en la fila.
+  const [clienteAbierto, setClienteAbierto] = useState<Cliente | null>(null);
   const [clienteADesactivar, setClienteADesactivar] = useState<Cliente | null>(null);
 
   const [clienteAReactivar, setClienteAReactivar] = useState<Cliente | null>(null);
@@ -168,8 +136,12 @@ export const Clientes = () => {
                   </tr>
                 )}
                 {clientes.map((cliente) => (
-                  <Fragment key={cliente.id}>
-                    <tr className="border-b hover:bg-gray-50">
+                  <tr
+                    key={cliente.id}
+                    className="border-b hover:bg-gray-50 cursor-pointer"
+                    onClick={() => setClienteAbierto(cliente)}
+                    title="Ver el detalle del cliente"
+                  >
                       <td className="px-6 py-4 font-medium">
                         {cliente.nombre} {cliente.apellido}
                       </td>
@@ -191,73 +163,37 @@ export const Clientes = () => {
                         <div className="flex justify-center gap-2">
                           <button
                             className="cursor-pointer rounded-md px-4 py-2 text-white bg-blue-500 hover:bg-blue-300"
-                            onClick={() =>
-                              setExpandido((prev) => (prev === cliente.id ? null : cliente.id))
-                            }
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setClienteAbierto(cliente);
+                            }}
                           >
-                            {expandido === cliente.id ? "Ocultar pedidos" : "Ver pedidos"}
+                            Ver detalle
                           </button>
                           {cliente.activo ? (
                             <button
                               className="cursor-pointer rounded-md px-4 py-2 text-white bg-red-500 hover:bg-red-300"
-                              onClick={() => setClienteADesactivar(cliente)}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setClienteADesactivar(cliente);
+                              }}
                             >
                               Desactivar
                             </button>
                           ) : (
                             <button
                               className="cursor-pointer rounded-md px-4 py-2 text-white bg-green-600 hover:bg-green-500"
-                              onClick={() => setClienteAReactivar(cliente)}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setClienteAReactivar(cliente);
+                              }}
                             >
                               Reactivar
                             </button>
                           )}
                         </div>
                       </td>
-                    </tr>
-                    {expandido === cliente.id && (
-                      <tr className="border-b bg-gray-50">
-                        <td colSpan={6} className="px-6 py-4 text-left">
-                          {cliente.pedidos.length === 0 ? (
-                            <p className="text-gray-500 text-sm">
-                              Este cliente todavía no hizo ningún pedido.
-                            </p>
-                          ) : (
-                            <table className="w-full border border-gray-200 bg-white">
-                              <thead>
-                                <tr className="bg-gray-100">
-                                  <th className="text-left p-2">Pedido</th>
-                                  <th className="text-left p-2">Fecha</th>
-                                  <th className="text-left p-2">Estado</th>
-                                  <th className="text-left p-2">Pago</th>
-                                  <th className="text-right p-2">Total</th>
-                                </tr>
-                              </thead>
-                              <tbody>
-                                {cliente.pedidos.map((pedido) => (
-                                  <tr key={pedido.id} className="border-t">
-                                    <td className="p-2">#{pedido.id}</td>
-                                    <td className="p-2">{formatearFecha(pedido.fechaPedido)}</td>
-                                    <td className="p-2">
-                                      <span
-                                        className={`text-xs font-semibold px-2 py-1 rounded-full ${ESTADO_COLOR[pedido.estadoPedido]}`}
-                                      >
-                                        {ESTADO_LABEL[pedido.estadoPedido]}
-                                      </span>
-                                    </td>
-                                    <td className="p-2">{ESTADO_PAGO_LABEL[pedido.estadoPago]}</td>
-                                    <td className="p-2 text-right">
-                                      ${pedido.total.toLocaleString("es-AR")}
-                                    </td>
-                                  </tr>
-                                ))}
-                              </tbody>
-                            </table>
-                          )}
-                        </td>
-                      </tr>
-                    )}
-                  </Fragment>
+                  </tr>
                 ))}
               </tbody>
             </table>
@@ -278,6 +214,8 @@ export const Clientes = () => {
           </div>
         </main>
       </div>
+
+      {clienteAbierto && <DialogoCliente cliente={clienteAbierto} onClose={() => setClienteAbierto(null)} />}
 
       <Modal
         isOpen={clienteADesactivar !== null}
