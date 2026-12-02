@@ -106,7 +106,7 @@ export const Semielaborados = () => {
   // es solo del admin (enunciado #23).
   const esAdmin = usuario?.rol === "ADMIN";
   const { categorias } = useCategoria();
-  const categoriasInsumo = categorias.filter((c) => c.tipo === "INSUMO" && !c.categoriaPadre);
+  const categoriasInsumo = categorias.filter((c) => c.tipo === "SEMIELABORADO" && !c.categoriaPadre);
 
   const {
     busqueda, setBusqueda, pagina, setPagina, ordenarPor, direccion, alClickearColumna,

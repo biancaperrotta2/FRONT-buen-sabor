@@ -1,15 +1,48 @@
 import { apiFetchJson } from "../api/client";
-import { Categoria } from "../classes/CategoriaClass";
+import type { TipoCategoria } from "../classes/CategoriaClass";
 import { construirQueryTabla, type PageResponse, type ParametrosTabla } from "./paginacion";
 
-// Para la tabla de admin (búsqueda + paginado + orden). No confundir con /categoria/all,
-// que sigue trayendo la lista completa sin paginar (la usan los <select> de categoría
-// de los formularios de Insumo/Categoría/Producto).
-export async function listarCategoriasAdmin(params: ParametrosTabla): Promise<PageResponse<Categoria>> {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const respuesta = await apiFetchJson<PageResponse<any>>(`/categoria/admin?${construirQueryTabla(params)}`);
-  return {
-    ...respuesta,
-    contenido: respuesta.contenido.map((c) => new Categoria(c.denominacion, c.categoriaPadre, c.id, c.tipo)),
-  };
+// Fila de la tabla Categorías (historia #29): la categoría principal con sus subcategorías y
+// cuántos artículos tiene (ella y sus subcategorías).
+export interface SubcategoriaAdmin {
+  id: number;
+  denominacion: string;
+  cantidadArticulos: number;
+}
+
+export interface CategoriaAdmin {
+  id: number;
+  denominacion: string;
+  tipo: TipoCategoria;
+  publico: boolean;
+  imagenUrl: string | null;
+  cantidadArticulos: number;
+  subcategorias: SubcategoriaAdmin[];
+}
+
+export interface CategoriaRequestApi {
+  denominacion: string;
+  idCategoriaPadre: number | null;
+  tipo?: TipoCategoria | null;
+  publico?: boolean | null;
+  imagenUrl?: string | null;
+}
+
+// Para la tabla de admin (búsqueda + filtro por tipo + paginado + orden). No confundir con
+// /categoria/all, que trae la lista completa sin paginar para los <select> de los formularios.
+export function listarCategoriasAdmin(params: ParametrosTabla, tipo: TipoCategoria | null): Promise<PageResponse<CategoriaAdmin>> {
+  const filtro = tipo ? `&tipo=${tipo}` : "";
+  return apiFetchJson<PageResponse<CategoriaAdmin>>(`/categoria/admin?${construirQueryTabla(params)}${filtro}`);
+}
+
+export function crearCategoria(datos: CategoriaRequestApi): Promise<{ id: number }> {
+  return apiFetchJson(`/categoria/crear`, { method: "POST", body: JSON.stringify(datos) });
+}
+
+export function actualizarCategoria(id: number, datos: CategoriaRequestApi): Promise<{ id: number }> {
+  return apiFetchJson(`/categoria/${id}`, { method: "PUT", body: JSON.stringify(datos) });
+}
+
+export function eliminarCategoria(id: number): Promise<void> {
+  return apiFetchJson(`/categoria/${id}`, { method: "DELETE" });
 }

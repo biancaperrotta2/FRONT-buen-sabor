@@ -10,7 +10,7 @@ export function useCategoriasApi() {
         try {
         const data = await apiFetchJson<any[]>('/categoria/all');
         const categoriasFormateadas = data.map((c: any) =>
-            new Categoria(c.denominacion, c.categoriaPadre, c.id, c.tipo)
+            new Categoria(c.denominacion, c.categoriaPadre, c.id, c.tipo, c.imagenUrl ?? null)
         );
         setCategorias(categoriasFormateadas);
         } catch (error) {

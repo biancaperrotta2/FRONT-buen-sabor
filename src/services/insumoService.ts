@@ -13,7 +13,7 @@ interface InsumoMenuApi {
   denominacion: string;
   precioVenta: number;
   imagenUrl: string | null;
-  categoria: { id: number; denominacion: string; tipo: TipoCategoria } | null;
+  categoria: { id: number; denominacion: string; tipo: TipoCategoria; categoriaPadre?: { id?: number; denominacion: string } | null } | null;
   disponible?: boolean;
 }
 
@@ -27,7 +27,7 @@ export async function listarInsumosVendibles(): Promise<ArticuloInsumo[]> {
       i.precioVenta,
       new UnidadMedida("Unidad"),
       i.categoria
-        ? new Categoria(i.categoria.denominacion, null, i.categoria.id, i.categoria.tipo)
+        ? new Categoria(i.categoria.denominacion, i.categoria.categoriaPadre ?? null, i.categoria.id, i.categoria.tipo)
         : new Categoria("", null),
       0,
       0,

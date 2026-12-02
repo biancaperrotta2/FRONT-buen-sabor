@@ -89,12 +89,20 @@ const ContenedorMenu = () => {
   // Árbol de categorías: id -> {nombre, padre}. Las que vienen en el artículo pero no en la
   // lista general (ej. desactivadas) se toman como raíz con su propio nombre.
   const arbol = useMemo(() => {
-    const mapa = new Map<number, { nombre: string; padreId: number | null }>();
+    const mapa = new Map<number, { nombre: string; padreId: number | null; icono: string | null }>();
     categorias.forEach((c) => {
-      if (c.id != null) mapa.set(c.id, { nombre: c.denominacion, padreId: c.categoriaPadre?.id ?? null });
+      if (c.id != null) mapa.set(c.id, { nombre: c.denominacion, padreId: c.categoriaPadre?.id ?? null, icono: c.imagenUrl ?? null });
+    });
+    // /categoria/all trae solo las principales: las subcategorías se completan con lo que dice cada
+    // artículo de su categoría y su padre (si no, una subcategoría aparecía como categoría principal).
+    articulos.forEach((a) => {
+      const cat = esPromocion(a) ? undefined : a.categoria;
+      if (cat?.id != null && !mapa.has(cat.id)) {
+        mapa.set(cat.id, { nombre: cat.denominacion, padreId: cat.categoriaPadre?.id ?? null, icono: null });
+      }
     });
     return mapa;
-  }, [categorias]);
+  }, [categorias, articulos]);
 
   // Cadena de categorías de un artículo, de la raíz a la suya: [raíz, sub, ...].
   const cadenaDe = (a: ArticuloMenu): number[] => {
@@ -308,8 +316,9 @@ const ContenedorMenu = () => {
               type="button"
               aria-pressed={raizSeleccionada === id}
               onClick={() => elegir({ tipo: "categoria", raizId: id, subId: null })}
-              className={estiloChip(raizSeleccionada === id)}
+              className={`${estiloChip(raizSeleccionada === id)} inline-flex items-center gap-1.5`}
             >
+              {arbol.get(id)?.icono && <img src={arbol.get(id)!.icono!} alt="" className="w-5 h-5 rounded-full object-cover" />}
               {nombre}
             </button>
           ))}
