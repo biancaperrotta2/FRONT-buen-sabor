@@ -37,6 +37,17 @@ const Header = () => {
       </div>
 
       <div className="flex gap-10 text-white font-semibold tracking-widest text-sm md:text-base lg:text-lg items-end">
+        {/* Con sesión el logo va al catálogo (enunciado); INICIO lleva siempre a la página de inicio. */}
+        <span
+          onClick={() => {
+            if (location.pathname === "/") window.scrollTo({ top: 0, behavior: "smooth" });
+            else navigate("/");
+          }}
+          className="relative group cursor-pointer"
+        >
+          INICIO
+          <span className="absolute left-0 bottom-0 bg-white h-0.5 w-full scale-x-0 transform origin-center transition-all duration-300 ease-in-out group-hover:scale-x-100"></span>
+        </span>
         <span onClick={() => irASeccion(navigate, location.pathname, "nosotros")} className="relative group cursor-pointer">
           NOSOTROS
           <span className="absolute left-0 bottom-0 bg-white h-0.5 w-full scale-x-0 transform origin-center transition-all duration-300 ease-in-out group-hover:scale-x-100"></span>
