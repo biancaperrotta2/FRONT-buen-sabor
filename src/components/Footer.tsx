@@ -1,5 +1,4 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
 import { CONTACTO, irASeccion, type SeccionInicio } from "../utils/secciones";
 
 const SECCIONES: { id: SeccionInicio; texto: string }[] = [
@@ -11,7 +10,6 @@ const SECCIONES: { id: SeccionInicio; texto: string }[] = [
 export const Footer = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { usuario } = useAuth();
 
   return (
     <footer>
@@ -20,7 +18,7 @@ export const Footer = () => {
         <div className="flex flex-col gap-4 justify-center items-center ">
           <button
             type="button"
-            onClick={() => navigate(usuario ? "/menupage" : "/")}
+            onClick={() => navigate("/")}
             className="text-xl font-medium tracking-wider text-white hover:scale-110 hover:font-bold transform transition-all duration-300 cursor-pointer"
           >
             EL BUEN SABOR BURGER´S

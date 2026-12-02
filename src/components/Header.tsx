@@ -30,24 +30,13 @@ const Header = () => {
   return (
     <header className="fixed top-0 left-0 w-full z-50 flex justify-between items-center h-30 px-6 bg-black/70 backdrop-blur-md">
       <div
-        onClick={() => navigate(usuario ? "/menupage" : "/")}
+        onClick={() => navigate("/")}
         className="text-white text-2xl md:text-3xl font-bold tracking-wide hover:scale-105 transition-transform duration-300 cursor-pointer"
       >
         EL BUEN SABOR
       </div>
 
       <div className="flex gap-10 text-white font-semibold tracking-widest text-sm md:text-base lg:text-lg items-end">
-        {/* Con sesión el logo va al catálogo (enunciado); INICIO lleva siempre a la página de inicio. */}
-        <span
-          onClick={() => {
-            if (location.pathname === "/") window.scrollTo({ top: 0, behavior: "smooth" });
-            else navigate("/");
-          }}
-          className="relative group cursor-pointer"
-        >
-          INICIO
-          <span className="absolute left-0 bottom-0 bg-white h-0.5 w-full scale-x-0 transform origin-center transition-all duration-300 ease-in-out group-hover:scale-x-100"></span>
-        </span>
         <span onClick={() => irASeccion(navigate, location.pathname, "nosotros")} className="relative group cursor-pointer">
           NOSOTROS
           <span className="absolute left-0 bottom-0 bg-white h-0.5 w-full scale-x-0 transform origin-center transition-all duration-300 ease-in-out group-hover:scale-x-100"></span>
