@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { ApiError } from "../api/client";
-import { esPagoOnline, nombreFormaPago } from "../utils/formaPago";
 import {
   confirmarCobroEfectivo,
   marcarEntregado,
@@ -11,11 +10,144 @@ import {
   tomarPedido,
   type PedidoEntrega,
 } from "../services/pedidoService";
+import { useTablaLocal } from "../hooks/useTablaLocal";
+import EncabezadoOrdenable from "../components/EncabezadoOrdenable";
+import Paginador from "../components/Paginador";
+import SnackBar from "../components/SnackBar";
+import DialogoEntrega, { textoCobro } from "../components/DialogoEntrega";
 
 const INTERVALO_ACTUALIZACION_MS = 15000;
 
-const formatearHora = (hora: string) => hora.slice(0, 5);
+// Búsqueda: número de orden, dirección, aclaración o cliente. Orden por columna.
+const coincide = (p: PedidoEntrega, q: string) =>
+  String(p.id).includes(q) ||
+  p.domicilioSnapshot.toLowerCase().includes(q) ||
+  (p.aclaracionDomicilio ?? "").toLowerCase().includes(q) ||
+  (p.nombreCliente ?? "").toLowerCase().includes(q);
+const VALOR_ORDEN: Record<string, (p: PedidoEntrega) => string | number> = {
+  id: (p) => p.id,
+  direccion: (p) => p.domicilioSnapshot,
+  hora: (p) => p.horaEstimadaFinalizacion,
+  cobro: (p) => (p.formaPago === "EFECTIVO" && p.estadoPago !== "PAGADO" ? p.total : 0),
+};
 
+// Tabla de entregas (figura 31): Orden, Dirección, Hora de entrega, Cobro y Acciones, con
+// "Buscar...", orden de 3 estados por columna y paginado.
+const TablaEntregas = ({
+  titulo,
+  filas,
+  cargando,
+  vacio,
+  acciones,
+}: {
+  titulo: string;
+  filas: PedidoEntrega[];
+  cargando: boolean;
+  vacio: string;
+  acciones: (p: PedidoEntrega) => ReactNode;
+}) => {
+  const t = useTablaLocal(filas, { coincide, valorOrden: VALOR_ORDEN, tamanio: 8 });
+  const encabezado = (campo: string, etiqueta: string) => (
+    <EncabezadoOrdenable campo={campo} etiqueta={etiqueta} ordenarPor={t.ordenarPor} direccion={t.direccion} onClick={t.alClickearColumna} />
+  );
+
+  return (
+    <section className="rounded-lg shadow bg-white overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b">
+        <h2 className="text-lg font-semibold">
+          {titulo} <span className="text-sm font-normal text-gray-500">({filas.length})</span>
+        </h2>
+        <input
+          type="search"
+          placeholder="Buscar..."
+          aria-label={`Buscar en ${titulo}`}
+          value={t.busqueda}
+          onChange={(e) => t.setBusqueda(e.target.value)}
+          className="w-full sm:w-64 border rounded-md px-3 py-1.5 text-sm"
+        />
+      </div>
+      {/* En el celular, una tarjeta por orden (la tabla obligaría a deslizar para llegar a los botones). */}
+      <ul className="sm:hidden divide-y">
+        {t.visibles.length === 0 ? (
+          <li className="px-4 py-6 text-center text-sm text-gray-500">
+            {cargando && filas.length === 0 ? "Cargando..." : filas.length === 0 ? vacio : "No hay órdenes que coincidan con la búsqueda."}
+          </li>
+        ) : (
+          t.visibles.map((p) => (
+            <li key={p.id} className="px-4 py-3 text-sm">
+              <div className="flex justify-between font-medium">
+                <span>Orden #{p.id}</span>
+                <span>{p.horaEstimadaFinalizacion.slice(0, 5)} hs</span>
+              </div>
+              <p>{p.domicilioSnapshot}</p>
+              {p.aclaracionDomicilio && <p className="text-xs text-gray-500">{p.aclaracionDomicilio}</p>}
+              <p className={`mb-2 ${p.formaPago === "EFECTIVO" && p.estadoPago !== "PAGADO" ? "text-amber-800 font-medium" : "text-gray-600"}`}>
+                {textoCobro(p)}
+              </p>
+              <div className="flex flex-wrap gap-2">{acciones(p)}</div>
+            </li>
+          ))
+        )}
+      </ul>
+      <div className="hidden sm:block overflow-x-auto">
+        <table className="min-w-full text-sm text-left">
+          <thead className="bg-gray-100 text-gray-700">
+            <tr>
+              {encabezado("id", "Orden")}
+              {encabezado("direccion", "Dirección")}
+              {encabezado("hora", "Hora de entrega")}
+              {encabezado("cobro", "Cobro")}
+              <th className="px-6 py-3">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {cargando && filas.length === 0 ? (
+              <tr>
+                <td colSpan={5} className="px-6 py-6 text-center text-gray-500">
+                  Cargando...
+                </td>
+              </tr>
+            ) : t.visibles.length === 0 ? (
+              <tr>
+                <td colSpan={5} className="px-6 py-6 text-center text-gray-500">
+                  {filas.length === 0 ? vacio : "No hay órdenes que coincidan con la búsqueda."}
+                </td>
+              </tr>
+            ) : (
+              t.visibles.map((p) => (
+                <tr key={p.id} className="border-b last:border-b-0">
+                  <td className="px-6 py-3 font-medium">#{p.id}</td>
+                  <td className="px-6 py-3">
+                    {p.domicilioSnapshot}
+                    {p.aclaracionDomicilio && <span className="block text-xs text-gray-500">{p.aclaracionDomicilio}</span>}
+                  </td>
+                  <td className="px-6 py-3">{p.horaEstimadaFinalizacion.slice(0, 5)}</td>
+                  <td
+                    className={`px-6 py-3 ${p.formaPago === "EFECTIVO" && p.estadoPago !== "PAGADO" ? "text-amber-800 font-medium" : "text-gray-600"}`}
+                  >
+                    {textoCobro(p)}
+                  </td>
+                  <td className="px-6 py-3">
+                    <div className="flex flex-wrap gap-2">{acciones(p)}</div>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+      <Paginador
+        pagina={t.pagina}
+        totalPaginas={t.totalPaginas}
+        totalElementos={t.totalElementos}
+        tamanio={t.tamanio}
+        onCambiarPagina={t.setPagina}
+      />
+    </section>
+  );
+};
+
+// Página Entregas del repartidor (historia #2, figura 31).
 export const Repartidor = () => {
   const navigate = useNavigate();
   const { usuario, logout } = useAuth();
@@ -25,12 +157,18 @@ export const Repartidor = () => {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [procesando, setProcesando] = useState<number | null>(null);
+  const [detalle, setDetalle] = useState<PedidoEntrega | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
+  const cerrarAviso = useCallback(() => setAviso(null), []);
+
+  // El admin también entra a esta página, pero "mis entregas" es solo del repartidor.
+  const esRepartidor = usuario?.rol === "REPARTIDOR";
 
   const cargar = useCallback(async () => {
     try {
       const [listaDisponibles, listaEntregas] = await Promise.all([
         pedidosDisponiblesEnvio(),
-        misEntregas(),
+        esRepartidor ? misEntregas() : Promise.resolve([]),
       ]);
       setDisponibles(listaDisponibles);
       setEntregas(listaEntregas);
@@ -40,7 +178,7 @@ export const Repartidor = () => {
     } finally {
       setCargando(false);
     }
-  }, []);
+  }, [esRepartidor]);
 
   useEffect(() => {
     cargar();
@@ -48,52 +186,40 @@ export const Repartidor = () => {
     return () => clearInterval(intervalo);
   }, [cargar]);
 
-  const handleTomar = async (id: number) => {
+  const ejecutar = async (id: number, accion: () => Promise<unknown>, exito: string, falla: string) => {
     setProcesando(id);
+    setError(null);
     try {
-      await tomarPedido(id);
-      await cargar();
+      await accion();
+      setAviso(exito);
     } catch (e) {
-      setError(
-        e instanceof ApiError
-          ? e.message
-          : "No pudimos asignarte este pedido. Puede que otro repartidor ya lo haya tomado."
-      );
-      await cargar();
+      setError(e instanceof ApiError ? e.message : falla);
     } finally {
+      await cargar();
       setProcesando(null);
     }
   };
 
-  const handleEntregar = async (id: number) => {
-    setProcesando(id);
-    try {
-      await marcarEntregado(id);
-      await cargar();
-    } catch (e) {
-      setError(e instanceof ApiError ? e.message : "No pudimos marcar el pedido como entregado.");
-    } finally {
-      setProcesando(null);
-    }
-  };
-
-  const handleConfirmarCobro = async (id: number) => {
-    setProcesando(id);
-    try {
-      await confirmarCobroEfectivo(id);
-      await cargar();
-    } catch (e) {
-      setError(e instanceof ApiError ? e.message : "No pudimos confirmar el cobro.");
-    } finally {
-      setProcesando(null);
-    }
-  };
+  const botonDetalle = (p: PedidoEntrega) => (
+    <button onClick={() => setDetalle(p)} className="border border-gray-500 rounded-md px-3 py-1.5 text-xs font-semibold hover:bg-gray-100">
+      Ver detalle
+    </button>
+  );
+  const botonPrincipal = (p: PedidoEntrega, texto: string, onClick: () => void) => (
+    <button
+      onClick={onClick}
+      disabled={procesando === p.id}
+      className="bg-amber-700 hover:bg-amber-800 text-white rounded-md px-3 py-1.5 text-xs font-semibold disabled:opacity-60"
+    >
+      {procesando === p.id ? "Procesando..." : texto}
+    </button>
+  );
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-100">
       <header className="bg-amber-700 text-white px-6 py-4 flex items-center justify-between">
         <div>
-          <h1 className="text-lg font-bold">EL BUEN SABOR — Repartidor</h1>
+          <h1 className="text-lg font-bold">EL BUEN SABOR — Entregas</h1>
           {usuario && <p className="text-sm text-amber-100">Hola, {usuario.nombre}</p>}
         </div>
         <div className="flex items-center gap-3">
@@ -115,102 +241,54 @@ export const Repartidor = () => {
         </div>
       </header>
 
-      <div className="max-w-2xl mx-auto px-6 py-8 space-y-10">
-        {error && (
-          <p className="text-red-600 text-sm bg-red-50 border border-red-200 rounded-md p-3">
-            {error}
-          </p>
+      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+        {error && <p className="text-red-600 text-sm bg-red-50 border border-red-200 rounded-md p-3">{error}</p>}
+
+        {esRepartidor && (
+        <TablaEntregas
+          titulo="Mis entregas en curso"
+          filas={entregas}
+          cargando={cargando}
+          vacio="No tenés entregas en curso."
+          acciones={(p) => (
+            <>
+              {botonDetalle(p)}
+              {/* Un efectivo se cobra antes de marcarlo entregado (si no, desaparece de la lista sin cobrar). */}
+              {p.formaPago === "EFECTIVO" && p.estadoPago !== "PAGADO"
+                ? botonPrincipal(p, "Confirmar cobro", () =>
+                    ejecutar(p.id, () => confirmarCobroEfectivo(p.id), `Se confirmó el cobro de la orden #${p.id}`, "No pudimos confirmar el cobro.")
+                  )
+                : botonPrincipal(p, "Marcar entregado", () =>
+                    ejecutar(p.id, () => marcarEntregado(p.id), `La orden #${p.id} quedó entregada`, "No pudimos marcar el pedido como entregado.")
+                  )}
+            </>
+          )}
+        />
         )}
 
-        <section>
-          <h2 className="text-lg font-semibold mb-3">Mis entregas en curso</h2>
-          {entregas.length === 0 ? (
-            <p className="text-sm text-gray-500">No tenés entregas en curso.</p>
-          ) : (
-            <div className="space-y-3">
-              {entregas.map((pedido) => (
-                <div
-                  key={pedido.id}
-                  className="bg-white rounded-lg shadow-sm border border-gray-200 p-4"
-                >
-                  <div className="flex items-center justify-between mb-2">
-                    <p className="font-semibold">Pedido #{pedido.id}</p>
-                    <span className="font-bold">${pedido.total.toLocaleString("es-AR")}</span>
-                  </div>
-                  <p className="text-sm text-gray-600">{pedido.domicilioSnapshot}</p>
-                  {pedido.aclaracionDomicilio && (
-                    <p className="text-sm text-gray-500">{pedido.aclaracionDomicilio}</p>
-                  )}
-                  <p className="text-sm text-gray-500 mb-3">
-                    {esPagoOnline(pedido.formaPago)
-                      ? `Ya pagado con ${nombreFormaPago(pedido.formaPago)}`
-                      : pedido.estadoPago === "PAGADO"
-                        ? "Cobrado ✓"
-                        : "Falta cobrar en efectivo"}{" "}
-                    · Estimado {formatearHora(pedido.horaEstimadaFinalizacion)}
-                  </p>
-
-                  {pedido.formaPago === "EFECTIVO" && pedido.estadoPago !== "PAGADO" ? (
-                    <button
-                      onClick={() => handleConfirmarCobro(pedido.id)}
-                      disabled={procesando === pedido.id}
-                      className="w-full bg-amber-700 hover:bg-amber-800 text-white font-semibold py-2 rounded-md disabled:opacity-60"
-                    >
-                      {procesando === pedido.id ? "Procesando..." : "CONFIRMAR COBRO"}
-                    </button>
-                  ) : (
-                    <button
-                      onClick={() => handleEntregar(pedido.id)}
-                      disabled={procesando === pedido.id}
-                      className="w-full bg-amber-700 hover:bg-amber-800 text-white font-semibold py-2 rounded-md disabled:opacity-60"
-                    >
-                      {procesando === pedido.id ? "Procesando..." : "MARCAR ENTREGADO"}
-                    </button>
-                  )}
-                </div>
-              ))}
-            </div>
+        <TablaEntregas
+          titulo="Entregas disponibles"
+          filas={disponibles}
+          cargando={cargando}
+          vacio="No hay pedidos esperando reparto por ahora."
+          acciones={(p) => (
+            <>
+              {botonDetalle(p)}
+              {botonPrincipal(p, "Tomar pedido", () =>
+                ejecutar(
+                  p.id,
+                  () => tomarPedido(p.id),
+                  `Tomaste la orden #${p.id}: está en tus entregas en curso`,
+                  "No pudimos asignarte este pedido. Puede que otro repartidor ya lo haya tomado."
+                )
+              )}
+            </>
           )}
-        </section>
+        />
+      </main>
 
-        <section>
-          <h2 className="text-lg font-semibold mb-3">Pedidos disponibles</h2>
-          {cargando ? (
-            <p className="text-sm text-gray-500">Cargando...</p>
-          ) : disponibles.length === 0 ? (
-            <p className="text-sm text-gray-500">No hay pedidos esperando reparto por ahora.</p>
-          ) : (
-            <div className="space-y-3">
-              {disponibles.map((pedido) => (
-                <div
-                  key={pedido.id}
-                  className="bg-white rounded-lg shadow-sm border border-gray-200 p-4"
-                >
-                  <div className="flex items-center justify-between mb-2">
-                    <p className="font-semibold">Pedido #{pedido.id}</p>
-                    <span className="font-bold">${pedido.total.toLocaleString("es-AR")}</span>
-                  </div>
-                  <p className="text-sm text-gray-600">{pedido.domicilioSnapshot}</p>
-                  {pedido.aclaracionDomicilio && (
-                    <p className="text-sm text-gray-500">{pedido.aclaracionDomicilio}</p>
-                  )}
-                  <p className="text-sm text-gray-500 mb-3">
-                    {pedido.formaPago === "EFECTIVO" ? "Cobrar en efectivo" : "Ya pagado"} · Estimado{" "}
-                    {formatearHora(pedido.horaEstimadaFinalizacion)}
-                  </p>
-                  <button
-                    onClick={() => handleTomar(pedido.id)}
-                    disabled={procesando === pedido.id}
-                    className="w-full bg-amber-700 hover:bg-amber-800 text-white font-semibold py-2 rounded-md disabled:opacity-60"
-                  >
-                    {procesando === pedido.id ? "Procesando..." : "TOMAR PEDIDO"}
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-      </div>
+      {detalle && <DialogoEntrega pedido={detalle} onClose={() => setDetalle(null)} />}
+      <SnackBar mensaje={aviso} onCerrar={cerrarAviso} />
     </div>
   );
 };

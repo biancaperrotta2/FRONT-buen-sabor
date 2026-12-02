@@ -246,6 +246,12 @@ export interface PedidoEntrega {
   formaPago: FormaPagoApi;
   estadoPago: EstadoPagoApi;
   horaEstimadaFinalizacion: string;
+  nombreCliente: string | null;
+  telefonoCliente: string | null;
+  // Punto marcado en el mapa (null en pedidos anteriores a las coordenadas).
+  latitud: number | null;
+  longitud: number | null;
+  items: ItemCocina[];
 }
 
 // Pool de pedidos PREPARADO + DELIVERY que ningún repartidor tomó todavía.
