@@ -12,6 +12,7 @@ import {
   type ItemCocina,
 } from "../services/pedidoService";
 import { obtenerGestion, obtenerVistaPreviaFactura, type PedidoGestion } from "../services/ordenesService";
+import { abrirFacturaPdf } from "../services/facturaService";
 import { esPagoOnline, nombrePasarela } from "../utils/formaPago";
 import { urlDeImagen } from "../utils/imagen";
 
@@ -44,6 +45,8 @@ interface Props {
   onClose: () => void;
   // Se llama después de cualquier cambio, para que la tabla se recargue.
   onActualizado: (mensaje: string) => void;
+  // Pestaña con la que abre (la página Facturas lo abre en "factura", figura 43).
+  pestaniaInicial?: "detalles" | "productos" | "factura";
 }
 
 const Seccion = ({ icono, titulo, children }: { icono: React.ReactNode; titulo: string; children: React.ReactNode }) => (
@@ -101,9 +104,10 @@ const FilaProducto = ({ item, nivel = 0 }: { item: ItemCocina & { imagenUrl?: st
 };
 
 // Diálogo de una orden (enunciado, historias #4 a #6 y #8 a #9, figuras 33 a 38).
-const DialogoOrden = ({ idPedido, modo, onClose, onActualizado }: Props) => {
+const DialogoOrden = ({ idPedido, modo, onClose, onActualizado, pestaniaInicial = "detalles" }: Props) => {
   const [pedido, setPedido] = useState<PedidoGestion | null>(null);
-  const [pestania, setPestania] = useState<Pestania>("detalles");
+  const [pestania, setPestania] = useState<Pestania>(pestaniaInicial);
+  const [errorPdf, setErrorPdf] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [procesando, setProcesando] = useState(false);
   const [estadoElegido, setEstadoElegido] = useState<EstadoPedidoApi | "">("");
@@ -496,7 +500,26 @@ const DialogoOrden = ({ idPedido, modo, onClose, onActualizado }: Props) => {
               ) : facturaHtml === "" ? (
                 <p className="text-sm text-red-600">No pudimos cargar la factura.</p>
               ) : (
-                <iframe title="Vista previa de la factura" srcDoc={facturaHtml} className="w-full h-[60vh] border border-gray-300 rounded-lg" />
+                <>
+                  <iframe title="Vista previa de la factura" srcDoc={facturaHtml} className="w-full h-[60vh] border border-gray-300 rounded-lg" />
+                  {errorPdf && <p role="alert" className="text-sm text-red-600 mt-2">{errorPdf}</p>}
+                  <div className="flex justify-end mt-3">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        setErrorPdf(null);
+                        try {
+                          await abrirFacturaPdf(pedido.idFactura!);
+                        } catch (e) {
+                          setErrorPdf(e instanceof ApiError ? e.message : "No pudimos abrir el PDF de la factura.");
+                        }
+                      }}
+                      className="bg-gray-700 hover:bg-gray-800 text-white rounded-md px-4 py-1.5 text-sm font-semibold"
+                    >
+                      Descargar PDF
+                    </button>
+                  </div>
+                </>
               )
             ) : (
               <p className="text-sm text-gray-600 border border-gray-300 rounded-lg p-4">

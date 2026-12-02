@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import HeaderAdmin from "../components/HeaderAdmin";
 import SideBar from "../components/SideBar";
 import EncabezadoOrdenable from "../components/EncabezadoOrdenable";
@@ -6,6 +6,14 @@ import Paginador from "../components/Paginador";
 import BotonExportarExcel from "../components/BotonExportarExcel";
 import { descargarExcel, fechaExcel, traerTodas, type ColumnaExcel } from "../utils/excel";
 import { nombreFormaPago } from "../utils/formaPago";
+import DialogoOrden from "../components/DialogoOrden";
+import SnackBar from "../components/SnackBar";
+
+// "2026-11-24" -> "24/11/2026"
+const formatearFecha = (fecha: string) => {
+  const [anio, mes, dia] = fecha.slice(0, 10).split("-");
+  return `${dia}/${mes}/${anio}`;
+};
 
 // Columnas del Excel de Facturas: las de la tabla más forma y estado de pago.
 const ESTADO_PAGO: Record<string, string> = {
@@ -23,9 +31,8 @@ const COLUMNAS_EXCEL_FACTURAS: ColumnaExcel<Factura>[] = [
   { titulo: "Forma de pago", valor: (f) => (f.formaPago ? nombreFormaPago(f.formaPago) : ""), ancho: 18 },
   { titulo: "Estado del pago", valor: (f) => (f.estadoPago ? ESTADO_PAGO[f.estadoPago] ?? f.estadoPago : ""), ancho: 16 },
 ];
-import { ApiError } from "../api/client";
 import { useTablaServidor } from "../hooks/useTablaServidor";
-import { abrirFacturaPdf, listarFacturas, type Factura } from "../services/facturaService";
+import { listarFacturas, type Factura } from "../services/facturaService";
 
 export const Facturas = () => {
   const {
@@ -40,6 +47,7 @@ export const Facturas = () => {
     datos,
     cargando,
     error,
+    recargar,
   } = useTablaServidor<Factura>(listarFacturas);
 
   // Todas las filas que coinciden con la búsqueda y el orden actuales, no solo esta página.
@@ -48,19 +56,11 @@ export const Facturas = () => {
     descargarExcel("facturas", COLUMNAS_EXCEL_FACTURAS, todas, "Facturas");
   };
 
-  const [abriendo, setAbriendo] = useState<number | null>(null);
-  const [errorPdf, setErrorPdf] = useState<string | null>(null);
-
-  const handleVerPdf = async (idFactura: number) => {
-    setAbriendo(idFactura);
-    try {
-      await abrirFacturaPdf(idFactura);
-    } catch (e) {
-      setErrorPdf(e instanceof ApiError ? e.message : "No pudimos abrir el PDF de la factura.");
-    } finally {
-      setAbriendo(null);
-    }
-  };
+  // Diálogo Factura (historia #14, figura 43): el diálogo de la orden abierto en la pestaña Factura.
+  // Se abre con "Ver factura" o con clic en la fila.
+  const [pedidoAbierto, setPedidoAbierto] = useState<number | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
+  const cerrarAviso = useCallback(() => setAviso(null), []);
 
   const facturas = datos?.contenido ?? [];
 
@@ -82,17 +82,17 @@ export const Facturas = () => {
             className="w-full max-w-sm mb-4 border rounded-md px-3 py-2 text-sm"
           />
 
-          {(error || errorPdf) && <p className="text-red-600 text-sm mb-4">{error ?? errorPdf}</p>}
+          {error && <p className="text-red-600 text-sm mb-4">{error}</p>}
 
           <div className="overflow-x-auto rounded-lg shadow bg-white">
             <table className="min-w-full text-sm text-center">
               <thead className="bg-gray-200 text-gray-700">
                 <tr>
                   <EncabezadoOrdenable campo="numeroComprobante" etiqueta="N° Factura" ordenarPor={ordenarPor} direccion={direccion} onClick={alClickearColumna} />
-                  <th className="px-6 py-3">Pedido</th>
-                  <th className="px-6 py-3">Cliente</th>
                   <EncabezadoOrdenable campo="fechaFacturacion" etiqueta="Fecha" ordenarPor={ordenarPor} direccion={direccion} onClick={alClickearColumna} />
-                  <EncabezadoOrdenable campo="totalVenta" etiqueta="Total" ordenarPor={ordenarPor} direccion={direccion} onClick={alClickearColumna} />
+                  <EncabezadoOrdenable campo="totalVenta" etiqueta="Monto" ordenarPor={ordenarPor} direccion={direccion} onClick={alClickearColumna} />
+                  <th className="px-6 py-3">N° Orden</th>
+                  <th className="px-6 py-3">Cliente</th>
                   <th className="px-6 py-3">Acciones</th>
                 </tr>
               </thead>
@@ -112,19 +112,26 @@ export const Facturas = () => {
                   </tr>
                 )}
                 {facturas.map((f) => (
-                  <tr key={f.idFactura} className="border-b hover:bg-gray-50">
+                  <tr
+                    key={f.idFactura}
+                    className="border-b hover:bg-gray-50 cursor-pointer"
+                    onClick={() => setPedidoAbierto(f.idPedido)}
+                    title="Ver la factura"
+                  >
                     <td className="px-6 py-4 font-medium">{f.numeroFactura}</td>
+                    <td className="px-6 py-4">{formatearFecha(f.fecha)}</td>
+                    <td className="px-6 py-4">${f.total.toLocaleString("es-AR")}</td>
                     <td className="px-6 py-4">#{f.idPedido}</td>
                     <td className="px-6 py-4">{f.nombreCliente ?? `Cliente #${f.idCliente}`}</td>
-                    <td className="px-6 py-4">{f.fecha}</td>
-                    <td className="px-6 py-4">${f.total.toLocaleString("es-AR")}</td>
                     <td className="px-6 py-4">
                       <button
-                        className="cursor-pointer rounded-md px-6 py-2 text-white bg-blue-500 hover:bg-blue-300 disabled:opacity-60"
-                        onClick={() => handleVerPdf(f.idFactura)}
-                        disabled={abriendo === f.idFactura}
+                        className="cursor-pointer rounded-md px-6 py-2 text-white bg-blue-500 hover:bg-blue-300"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setPedidoAbierto(f.idPedido);
+                        }}
                       >
-                        {abriendo === f.idFactura ? "Abriendo..." : "Ver PDF"}
+                        Ver factura
                       </button>
                     </td>
                   </tr>
@@ -148,6 +155,20 @@ export const Facturas = () => {
           </div>
         </main>
       </div>
+
+      {pedidoAbierto !== null && (
+        <DialogoOrden
+          idPedido={pedidoAbierto}
+          modo="caja"
+          pestaniaInicial="factura"
+          onClose={() => setPedidoAbierto(null)}
+          onActualizado={(mensaje) => {
+            setAviso(mensaje);
+            recargar();
+          }}
+        />
+      )}
+      <SnackBar mensaje={aviso} onCerrar={cerrarAviso} />
     </div>
   );
 };
