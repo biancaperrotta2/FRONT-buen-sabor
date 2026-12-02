@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from "react";
+import { useAuth } from "../context/AuthContext";
 import SnackBar from "../components/SnackBar";
 import HeaderAdmin from "../components/HeaderAdmin";
 import SideBar from "../components/SideBar";
@@ -51,6 +52,9 @@ export interface InsumoDto {
 }
 
 export const Insumos = () => {
+  // El cocinero usa esta pantalla, pero eliminar y cargar existencias es solo del admin (enunciado).
+  const { usuario } = useAuth();
+  const esAdmin = usuario?.rol === "ADMIN";
   const {
     insumos,
     datosPagina,
@@ -333,8 +337,10 @@ export const Insumos = () => {
                         Ver detalle
                       </button>
                       <button
-                        className="cursor-pointer bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded whitespace-nowrap"
+                        className="cursor-pointer bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
                         onClick={() => setExistenciaPara(insumo.id!)}
+                        disabled={!esAdmin}
+                        title={esAdmin ? undefined : "Solo el administrador puede cargar existencias"}
                       >
                         Añadir existencia
                       </button>
@@ -351,8 +357,10 @@ export const Insumos = () => {
                         onListo={fetchInsumos}
                       />
                       <button
-                        className="cursor-pointer bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded"
+                        className="cursor-pointer bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded disabled:opacity-50 disabled:cursor-not-allowed"
                         onClick={() => handleEliminar(insumo.id!)}
+                        disabled={!esAdmin}
+                        title={esAdmin ? undefined : "Solo el administrador puede eliminar insumos"}
                       >
                         Eliminar
                       </button>

@@ -1,5 +1,6 @@
 import type { FormEvent } from "react";
 import { useState } from "react";
+import { useAuth } from "../context/AuthContext";
 import { UnidadMedida } from "../classes/UnidadMedidaClass";
 import type { Categoria } from "../classes/CategoriaClass";
 import type { InsumoDto } from "../pages/Insumo";
@@ -108,6 +109,10 @@ export const FormularioInsumo = ({
     precioCompra === "" || precioVenta === "" || precioCompra === 0
       ? null
       : Math.round(((precioVenta - precioCompra) / precioCompra) * 10000) / 100;
+
+  // Crear unidades de medida nuevas es solo del admin; el cocinero elige entre las existentes.
+  const { usuario } = useAuth();
+  const esAdmin = usuario?.rol === "ADMIN";
 
   // Foto (mismo flujo que Productos): se elige acá y se sube recién al guardar.
   const [imagenUrl, setImagenUrl] = useState<string | null>(imagenUrlInicial);
@@ -512,7 +517,7 @@ export const FormularioInsumo = ({
               ))}
             </select>
 
-            {!modoEdicion && (
+            {!modoEdicion && esAdmin && (
               <button
                 type="button"
                 onClick={() => abrirModalUnidad(unidadMedida || undefined)}

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { useAuth } from "../context/AuthContext";
 import SnackBar from "../components/SnackBar";
 import HeaderAdmin from "../components/HeaderAdmin";
 import SideBar from "../components/SideBar";
@@ -58,6 +59,9 @@ const FORM_INICIAL: FormManufacturado = {
 };
 
 export const ArticuloManufacturados = () => {
+  // El cocinero añade, edita y activa/desactiva productos; eliminar es solo del admin.
+  const { usuario } = useAuth();
+  const esAdmin = usuario?.rol === "ADMIN";
   // Las mutaciones siguen viviendo en el contexto (comparten los endpoints con el catálogo
   // público); las filas de la tabla, en cambio, vienen del endpoint paginado dedicado al admin.
   const { agregarProducto, actualizarProducto, eliminarProducto } = useProductos();
@@ -411,8 +415,10 @@ export const ArticuloManufacturados = () => {
                         onListo={recargar}
                       />
                       <button
-                        className="cursor-pointer bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded"
+                        className="cursor-pointer bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded disabled:opacity-50 disabled:cursor-not-allowed"
                         onClick={() => handleEliminar(articulo.id)}
+                        disabled={!esAdmin}
+                        title={esAdmin ? undefined : "Solo el administrador puede eliminar productos"}
                       >
                         Eliminar
                       </button>

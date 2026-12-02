@@ -65,10 +65,10 @@ export const AppRoutes = () => {
             <Route path="/caja"
                   element={<ProtectedRoute roles={["CAJERO", "ADMIN"]}><Caja /></ProtectedRoute>} />
             <Route path="/categorias" element={<ProtectedRoute roles={["ADMIN"]}><Categorias /></ProtectedRoute>} />
-            <Route path="/insumos" element={<ProtectedRoute roles={["ADMIN"]}><Insumos /></ProtectedRoute>} />
+            <Route path="/insumos" element={<ProtectedRoute roles={["ADMIN", "COCINERO"]}><Insumos /></ProtectedRoute>} />
             <Route path="/productos" element={<Productos />} />
             <Route path="/semielaborados" element={<ProtectedRoute roles={["ADMIN", "COCINERO"]}><Semielaborados /></ProtectedRoute>} />
-            <Route path="/manufacturados" element={<ProtectedRoute roles={["ADMIN"]}><ArticuloManufacturados /></ProtectedRoute>} />
+            <Route path="/manufacturados" element={<ProtectedRoute roles={["ADMIN", "COCINERO"]}><ArticuloManufacturados /></ProtectedRoute>} />
             <Route path="/promociones" element={<ProtectedRoute roles={["ADMIN"]}><Promociones /></ProtectedRoute>} />
             <Route path="/empleados" element={<ProtectedRoute roles={["ADMIN"]}><Empleados /></ProtectedRoute>} />
             <Route path="/clientes" element={<ProtectedRoute roles={["ADMIN"]}><Clientes /></ProtectedRoute>} />

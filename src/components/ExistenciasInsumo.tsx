@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useAuth } from "../context/AuthContext";
 import { createPortal } from "react-dom";
 import { MdClose, MdDeleteOutline, MdEdit } from "react-icons/md";
 import { mensajeDeError } from "../api/client";
@@ -45,6 +46,9 @@ export const SeccionExistenciasInsumo = ({
   // El stock y el precio de costo del insumo cambian: el detalle y la tabla se recargan.
   onCambio: () => void;
 }) => {
+  // El cocinero ve las existencias pero no las carga, corrige ni borra (enunciado: solo el admin).
+  const { usuario } = useAuth();
+  const esAdmin = usuario?.rol === "ADMIN";
   const [filas, setFilas] = useState<ExistenciaInsumo[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pagina, setPagina] = useState(0);
@@ -96,7 +100,9 @@ export const SeccionExistenciasInsumo = ({
         <h3 className="text-2xl text-gray-700">Existencias</h3>
         <button
           onClick={() => setEnFormulario("nueva")}
-          className="bg-gray-600 hover:bg-gray-700 text-white text-sm font-semibold px-5 py-2 rounded-full"
+          disabled={!esAdmin}
+          title={esAdmin ? undefined : "Solo el administrador puede cargar existencias"}
+          className="bg-gray-600 hover:bg-gray-700 text-white text-sm font-semibold px-5 py-2 rounded-full disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Añadir existencia
         </button>
@@ -141,6 +147,7 @@ export const SeccionExistenciasInsumo = ({
                       )}
                     </td>
                     <td className="px-3 py-2">
+                      {esAdmin ? (
                       <div className="flex gap-1">
                         <button
                           onClick={() => setEnFormulario(e)}
@@ -158,6 +165,9 @@ export const SeccionExistenciasInsumo = ({
                           <MdDeleteOutline aria-hidden="true" /> Borrar
                         </button>
                       </div>
+                      ) : (
+                        <span className="text-xs text-gray-400">—</span>
+                      )}
                     </td>
                   </tr>
                 ))}
