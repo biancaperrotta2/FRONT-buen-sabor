@@ -1,5 +1,6 @@
-import type { FormEvent } from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import AsistentePasos from "./AsistentePasos";
+import SelectorImagen, { faltanteImagen, type EstadoImagen } from "./SelectorImagen";
 import { useAuth } from "../context/AuthContext";
 import { UnidadMedida } from "../classes/UnidadMedidaClass";
 import type { Categoria } from "../classes/CategoriaClass";
@@ -11,7 +12,6 @@ import type { CategoriaDto } from "../pages/Categorias";
 import InputNumerico from "./InputNumerico";
 import { convertirCantidad, factorDeUnidad } from "../utils/unidades";
 import { urlDeImagen } from "../utils/imagen";
-import { TAMANIO_MAXIMO_IMAGEN_MB, TIPOS_IMAGEN_PERMITIDOS } from "../services/imagenService";
 
 const CLASE_INPUT =
   "border border-gray-300 rounded-lg px-3 py-2 shadow-sm focus:outline-none focus:ring-2 focus:ring-green-400";
@@ -60,7 +60,7 @@ interface Props {
   setCategoria: (value: Categoria | null) => void;
   unidadesMedida: UnidadMedida[];
   categorias: Categoria[];
-  onSubmit: (insumo: InsumoDto) => void;
+  onSubmit: (insumo: InsumoDto) => void | Promise<void>;
   onCancel: () => void;
   // Foto que el insumo ya tiene (al editar); null si no tiene o es un alta.
   imagenUrlInicial: string | null;
@@ -126,22 +126,9 @@ export const FormularioInsumo = ({
     setArchivoFoto(null);
   };
 
-  const handleElegirFoto = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const archivo = e.target.files?.[0];
-    e.target.value = "";
-    if (!archivo) return;
-    if (!TIPOS_IMAGEN_PERMITIDOS.includes(archivo.type)) {
-      alert("La foto debe ser una imagen JPG, PNG o WEBP.");
-      return;
-    }
-    if (archivo.size > TAMANIO_MAXIMO_IMAGEN_MB * 1024 * 1024) {
-      alert(`La foto supera el máximo de ${TAMANIO_MAXIMO_IMAGEN_MB} MB.`);
-      return;
-    }
-    limpiarFotoElegida();
-    setArchivoFoto(archivo);
-    setVistaPrevia(URL.createObjectURL(archivo));
-  };
+  // Paso 2: si hay una imagen y no carga, no deja seguir.
+  const [estadoImagen, setEstadoImagen] = useState<EstadoImagen>(imagenUrlInicial ? "ok" : "sin-imagen");
+  const [guardando, setGuardando] = useState(false);
 
   const handleQuitarFoto = () => {
     limpiarFotoElegida();
@@ -157,9 +144,8 @@ export const FormularioInsumo = ({
     const tipoNuevo = valor ? "INSUMO" : "PRODUCTO";
     if (categoria && categoria.tipo !== tipoNuevo) {
       setCategoria(null);
-      setCategoriaActual(null);
+      setIdPrincipal("");
       setSubcategorias([]);
-      setHistorialCategorias([]);
     }
   };
 
@@ -174,16 +160,29 @@ export const FormularioInsumo = ({
   const listaUnidades = [...unidadesMedida, ...unidadesMedidasTemp];
 
   const { cargarSubcategorias } = useCategoria();
-  const [categoriaActual, setCategoriaActual] = useState<Categoria | null>(
-    null
-  );
+  const principales = categorias.filter((c) => !c.categoriaPadre && c.tipo === tipoCategoria);
+  // Al editar, la categoría guardada puede ser una subcategoría: su padre es la principal.
+  const [idPrincipal, setIdPrincipal] = useState<number | "">(categoria?.categoriaPadre?.id ?? categoria?.id ?? "");
   const [subcategorias, setSubcategorias] = useState<Categoria[]>([]);
-  const [historialCategorias, setHistorialCategorias] = useState<Categoria[]>(
-    []
-  );
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
+  useEffect(() => {
+    if (idPrincipal !== "") cargarSubcategorias(idPrincipal).then(setSubcategorias);
+    // Solo al abrir: después cada cambio de principal carga sus subcategorías.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const elegirPrincipal = async (id: number | "") => {
+    setIdPrincipal(id);
+    setSubcategorias([]);
+    setCategoria(principales.find((c) => c.id === id) ?? null);
+    if (id !== "") setSubcategorias(await cargarSubcategorias(id));
+  };
+
+  const elegirSubcategoria = (id: number | "") => {
+    setCategoria(subcategorias.find((c) => c.id === id) ?? principales.find((c) => c.id === idPrincipal) ?? null);
+  };
+
+  const handleSubmit = async () => {
 
     const precioVentaFinal =
       modoPrecio === "margen" ? precioVentaCalculado : precioVenta === "" ? null : precioVenta;
@@ -222,17 +221,13 @@ export const FormularioInsumo = ({
       archivoFoto,
     };
 
-    onSubmit(nuevoInsumo);
+    setGuardando(true);
+    try {
+      await onSubmit(nuevoInsumo);
+    } finally {
+      setGuardando(false);
+    }
   };
-  const seleccionarCategoria = async (categoria: Categoria) => {
-    setCategoria(categoria);
-    setCategoriaActual(categoria);
-    setHistorialCategorias((prev) => [...prev, categoria]);
-
-    const hijas = await cargarSubcategorias(categoria.id!);
-    setSubcategorias(hijas);
-  };
-
   const handleGuardarUnidad = (nuevaUnidad: UnidadMedida) => {
     setUnidadMedida(nuevaUnidad);
 
@@ -274,332 +269,231 @@ export const FormularioInsumo = ({
     setModalUnidadAbierto(true);
   };
 
-  const volverCategoriaAnterior = async () => {
-    const nuevoHistorial = [...historialCategorias];
-    nuevoHistorial.pop(); // Sacamos la actual
-    const anterior = nuevoHistorial[nuevoHistorial.length - 1] || null;
-
-    setHistorialCategorias(nuevoHistorial);
-    setCategoria(anterior);
-    setCategoriaActual(anterior);
-
-    if (anterior) {
-      const hijas = await cargarSubcategorias(anterior.id!);
-      setSubcategorias(hijas);
-    } else {
-      setSubcategorias([]);
-    }
-  };
-
   return (
     <div>
-      <form
-        onSubmit={handleSubmit}
-        className="max-w-3xl mx-auto px-4 py-6 bg-white rounded-2xl shadow-md space-y-6 overflow-y-auto"
-      >
-        {/* Grilla para inputs principales */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div className="flex flex-col gap-1">
-            <label className="text-sm font-medium text-gray-700">
-              Denominación
-            </label>
-            <input
-              type="text"
-              required
-              value={denominacion}
-              onChange={(e) => setDenominacion(e.target.value)}
-              className="border border-gray-300 rounded-lg px-3 py-2 shadow-sm focus:outline-none focus:ring-2 focus:ring-green-400"
-            />
-          </div>
-
-          <div className="flex flex-col gap-1">
-            <label className="text-sm font-medium text-gray-700">
-              Precio Compra
-            </label>
-            <InputNumerico
-              required
-              value={precioCompra}
-              onChange={setPrecioCompra}
-              className={CLASE_INPUT}
-            />
-          </div>
-
-          <div className="md:col-span-2 flex flex-col gap-3 rounded-lg border border-gray-200 p-4">
-            <span className="text-sm font-medium text-gray-700">
-              Precio de venta: definilo por una de estas dos opciones
-            </span>
-            <div className="flex gap-6 text-sm text-gray-700">
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="radio"
-                  name="modoPrecio"
-                  checked={modoPrecio === "margen"}
-                  onChange={() => setModoPrecio("margen")}
-                  className="accent-green-500"
-                />
-                Por margen de ganancia (%)
-              </label>
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="radio"
-                  name="modoPrecio"
-                  checked={modoPrecio === "precio"}
-                  onChange={() => setModoPrecio("precio")}
-                  className="accent-green-500"
-                />
-                Por precio de venta
-              </label>
-            </div>
-
-            {modoPrecio === "margen" ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div className="flex flex-col gap-1">
-                  <label className="text-sm font-medium text-gray-700">Margen (%)</label>
-                  <InputNumerico
-                    required
-                    value={margen}
-                    onChange={setMargen}
-                    className={CLASE_INPUT}
-                  />
+      <AsistentePasos
+        edicion={modoEdicion}
+        guardando={guardando}
+        onGuardar={handleSubmit}
+        pasos={[
+          {
+            titulo: "Información básica",
+            faltante: (!denominacion.trim()
+              ? "el título"
+              : precioCompra === ""
+                ? "el precio de compra"
+                : modoPrecio === "margen"
+                  ? margen === "" ? "el margen" : precioVentaCalculado !== null && precioVentaCalculado <= 0 ? "un precio de venta mayor a 0" : null
+                  : precioVenta === "" || precioVenta <= 0 ? "un precio de venta mayor a 0" : null) ??
+              (stockActual === "" || stockMinimo === "" || stockMaximo === ""
+                ? "los tres stocks"
+                : stockMinimo > stockMaximo
+                  ? "que el stock mínimo no supere al máximo"
+                  : !unidadMedida
+                    ? "la unidad de medida"
+                    : null),
+            contenido: (
+              <div className="space-y-4 text-sm">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <label className="flex flex-col gap-1 md:col-span-2">
+                    <span className="text-xs text-gray-500">Título *</span>
+                    <input type="text" value={denominacion} onChange={(e) => setDenominacion(e.target.value)} className={CLASE_INPUT} />
+                  </label>
+                  <label className="flex flex-col gap-1">
+                    <span className="text-xs text-gray-500">Precio de compra *</span>
+                    <InputNumerico value={precioCompra} onChange={setPrecioCompra} className={CLASE_INPUT} />
+                  </label>
                 </div>
+
+                <div className="flex flex-col gap-3 rounded-lg border border-gray-200 p-3">
+                  <span className="text-xs text-gray-500">Precio de venta *: definilo por una de estas dos opciones</span>
+                  <div className="flex flex-wrap gap-6 text-gray-700">
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input type="radio" name="modoPrecio" checked={modoPrecio === "margen"} onChange={() => setModoPrecio("margen")} className="accent-green-500" />
+                      Por margen de ganancia (%)
+                    </label>
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input type="radio" name="modoPrecio" checked={modoPrecio === "precio"} onChange={() => setModoPrecio("precio")} className="accent-green-500" />
+                      Por precio de venta
+                    </label>
+                  </div>
+                  {modoPrecio === "margen" ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <label className="flex flex-col gap-1">
+                        <span className="text-xs text-gray-500">Margen (%)</span>
+                        <InputNumerico value={margen} onChange={setMargen} className={CLASE_INPUT} />
+                      </label>
+                      <div className="flex flex-col gap-1">
+                        <span className="text-xs text-gray-500">Precio de venta resultante</span>
+                        <span className="px-3 py-2 font-semibold">{precioVentaCalculado === null ? "—" : `$${precioVentaCalculado}`}</span>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <label className="flex flex-col gap-1">
+                        <span className="text-xs text-gray-500">Precio de venta</span>
+                        <InputNumerico value={precioVenta} onChange={setPrecioVenta} className={CLASE_INPUT} />
+                      </label>
+                      <div className="flex flex-col gap-1">
+                        <span className="text-xs text-gray-500">Margen resultante</span>
+                        <span className="px-3 py-2 font-semibold">{margenCalculado === null ? "—" : `${margenCalculado}%`}</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {[
+                    { label: "Stock actual *", value: stockActual, setter: setStockActual },
+                    { label: "Stock mínimo *", value: stockMinimo, setter: setStockMinimo },
+                    { label: "Stock máximo *", value: stockMaximo, setter: setStockMaximo },
+                  ].map(({ label, value, setter }) => (
+                    <label className="flex flex-col gap-1" key={label}>
+                      <span className="text-xs text-gray-500">{label}</span>
+                      <InputNumerico value={value} onChange={setter} className={CLASE_INPUT} />
+                    </label>
+                  ))}
+                </div>
+
                 <div className="flex flex-col gap-1">
-                  <span className="text-sm font-medium text-gray-700">Precio de venta resultante</span>
-                  <span className="px-3 py-2 text-gray-900 font-semibold">
-                    {precioVentaCalculado === null ? "—" : `$${precioVentaCalculado}`}
+                  <span className="text-xs text-gray-500">Unidad de medida *</span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <select
+                      value={unidadMedida?.denominacion || ""}
+                      onChange={(e) => {
+                        const selected = listaUnidades.find((u) => u.denominacion === e.target.value) || null;
+                        // Convierte el stock ya cargado a la nueva unidad (ej. 1.85 Kilos -> 1850
+                        // Gramos) para que siga representando la misma cantidad real. Si no se
+                        // reconoce alguna de las dos unidades, no se toca nada.
+                        const factorViejo = factorDe(unidadMedida);
+                        const factorNuevo = factorDe(selected);
+                        if (factorViejo !== null && factorNuevo !== null && factorViejo !== factorNuevo) {
+                          const convertir = (valor: number | "") => (valor === "" ? "" : convertirCantidad(valor, factorViejo, factorNuevo));
+                          setStockActual(convertir(stockActual));
+                          setStockMinimo(convertir(stockMinimo));
+                          setStockMaximo(convertir(stockMaximo));
+                        }
+                        setUnidadMedida(selected);
+                      }}
+                      className={CLASE_INPUT}
+                    >
+                      <option value="" disabled>
+                        Seleccioná una unidad
+                      </option>
+                      {listaUnidades.map((unidad) => (
+                        <option key={unidad.id} value={unidad.denominacion}>
+                          {unidad.denominacion}
+                        </option>
+                      ))}
+                    </select>
+                    {!modoEdicion && esAdmin && (
+                      <button type="button" onClick={() => abrirModalUnidad(unidadMedida || undefined)} className="px-3 py-1.5 bg-blue-500 text-white rounded hover:bg-blue-600">
+                        {unidadMedida ? "Editar" : "+ Añadir"}
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <label className="flex items-center gap-2">
+                  <input type="checkbox" checked={esParaElaborar} onChange={(e) => handleCambiarParaElaborar(e.target.checked)} className="accent-green-500 w-4 h-4" />
+                  ¿Es para elaborar?
+                  <span className="text-xs text-gray-500">
+                    {esParaElaborar ? "Se usa en recetas. No aparece en el menú." : "Se vende directo: aparece en el menú del cliente, en su categoría."}
                   </span>
-                </div>
+                </label>
               </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div className="flex flex-col gap-1">
-                  <label className="text-sm font-medium text-gray-700">Precio Venta</label>
-                  <InputNumerico
-                    required
-                    value={precioVenta}
-                    onChange={setPrecioVenta}
-                    className={CLASE_INPUT}
-                  />
-                </div>
-                <div className="flex flex-col gap-1">
-                  <span className="text-sm font-medium text-gray-700">Margen resultante</span>
-                  <span className="px-3 py-2 text-gray-900 font-semibold">
-                    {margenCalculado === null ? "—" : `${margenCalculado}%`}
-                  </span>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {[
-            {
-              label: "Stock Actual",
-              value: stockActual,
-              setter: setStockActual,
-            },
-            {
-              label: "Stock Mínimo",
-              value: stockMinimo,
-              setter: setStockMinimo,
-            },
-            {
-              label: "Stock Máximo",
-              value: stockMaximo,
-              setter: setStockMaximo,
-            },
-          ].map(({ label, value, setter }) => (
-            <div className="flex flex-col gap-1" key={label}>
-              <label className="text-sm font-medium text-gray-700">
-                {label}
-              </label>
-              <InputNumerico
-                required
-                value={value}
-                onChange={setter}
-                className={CLASE_INPUT}
-              />
-            </div>
-          ))}
-        </div>
-
-        {/* Checkbox separado */}
-        <div className="flex items-center gap-2">
-          <input
-            id="elaborar"
-            type="checkbox"
-            checked={esParaElaborar}
-            onChange={(e) => handleCambiarParaElaborar(e.target.checked)}
-            className="accent-green-500 w-4 h-4"
-          />
-          <label htmlFor="elaborar" className="text-sm text-gray-700">
-            ¿Es para elaborar?
-          </label>
-          <span className="text-xs text-gray-500">
-            {esParaElaborar
-              ? "Se usa en recetas. No aparece en el menú."
-              : "Se vende directo: aparece en el menú del cliente, en su categoría."}
-          </span>
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <label className="text-sm font-medium text-gray-700">Foto</label>
-          {fotoMostrada && (
-            <img
-              src={fotoMostrada}
-              alt="Vista previa de la foto"
-              className="h-32 w-full max-w-xs object-cover rounded border"
-            />
-          )}
-          <div className="flex gap-2">
-            <label className="cursor-pointer bg-blue-500 hover:bg-blue-600 text-white text-sm px-3 py-1 rounded">
-              {fotoMostrada ? "Cambiar foto" : "Elegir foto"}
-              <input
-                type="file"
-                accept={TIPOS_IMAGEN_PERMITIDOS.join(",")}
-                className="hidden"
-                onChange={handleElegirFoto}
-              />
-            </label>
-            {fotoMostrada && (
-              <button
-                type="button"
-                onClick={handleQuitarFoto}
-                className="cursor-pointer bg-red-500 hover:bg-red-600 text-white text-sm px-3 py-1 rounded"
-              >
-                Quitar foto
-              </button>
-            )}
-          </div>
-          <span className="text-xs text-gray-500">
-            JPG, PNG o WEBP, máximo {TAMANIO_MAXIMO_IMAGEN_MB} MB. Es opcional; se muestra en el menú si el insumo se vende directo.
-          </span>
-        </div>
-
-        {/* Grilla para selects */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="flex flex-col gap-1">
-            <label className="text-sm font-medium text-gray-700">
-              Unidad de Medida
-            </label>
-            <select
-              value={unidadMedida?.denominacion || ""}
-              onChange={(e) => {
-                const selected =
-                  listaUnidades.find(
-                    (u) => u.denominacion === e.target.value
-                  ) || null;
-
-                // Convierte el stock ya cargado a la nueva unidad (ej. 1.85 Kilos -> 1850
-                // Gramos) para que siga representando la misma cantidad real. Si no se
-                // reconoce alguna de las dos unidades, no se toca nada: mejor dejar el
-                // número como está que convertir mal.
-                const factorViejo = factorDe(unidadMedida);
-                const factorNuevo = factorDe(selected);
-                if (factorViejo !== null && factorNuevo !== null && factorViejo !== factorNuevo) {
-                  const convertir = (valor: number | "") =>
-                    valor === "" ? "" : convertirCantidad(valor, factorViejo, factorNuevo);
-                  setStockActual(convertir(stockActual));
-                  setStockMinimo(convertir(stockMinimo));
-                  setStockMaximo(convertir(stockMaximo));
-                }
-
-                setUnidadMedida(selected);
-              }}
-              required
-              className="border border-gray-300 rounded-lg px-3 py-2 shadow-sm focus:outline-none focus:ring-2 focus:ring-green-400"
-            >
-              <option value="" disabled>
-                Seleccione una unidad
-              </option>
-              {listaUnidades.map((unidad) => (
-                <option key={unidad.id} value={unidad.denominacion}>
-                  {unidad.denominacion}
-                </option>
-              ))}
-            </select>
-
-            {!modoEdicion && esAdmin && (
-              <button
-                type="button"
-                onClick={() => abrirModalUnidad(unidadMedida || undefined)}
-                className="cursor-pointer mt-2 px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 text-sm"
-              >
-                {unidadMedida ? "Editar" : "+ Añadir"}
-              </button>
-            )}
-          </div>
-
-          <div className="flex flex-col gap-1">
-            <label className="text-sm font-medium text-gray-700">
-              {categoriaActual ? "Subcategorías de:" : "Categoría"}
-            </label>
-
-            {categoriaActual && (
-              <p className="font-semibold text-green-700">
-                {categoriaActual.denominacion}
-              </p>
-            )}
-
-            {categoriaActual && subcategorias.length === 0 ? (
-              <p className="text-sm text-gray-500 italic">
-                No hay subcategorías disponibles.
-              </p>
-            ) : (
-              <select
-                value={categoria?.id || ""}
-                onChange={(e) => {
-                  const id = Number(e.target.value);
-                  const seleccionada = (
-                    categoriaActual
-                      ? subcategorias
-                      : categorias.filter((c) => !c.categoriaPadre && c.tipo === tipoCategoria)
-                  ).find((c) => c.id === id);
-                  if (seleccionada) seleccionarCategoria(seleccionada);
+            ),
+          },
+          {
+            titulo: "Especifica una imagen",
+            faltante: faltanteImagen(estadoImagen),
+            contenido: (
+              <SelectorImagen
+                vista={fotoMostrada}
+                onEstado={setEstadoImagen}
+                onArchivo={(archivo) => {
+                  limpiarFotoElegida();
+                  setArchivoFoto(archivo);
+                  setVistaPrevia(URL.createObjectURL(archivo));
                 }}
-                required
-                className="border border-gray-300 rounded-lg px-3 py-2 shadow-sm focus:outline-none focus:ring-2 focus:ring-green-400"
-              >
-                <option value="" disabled>
-                  Seleccione una Categoría
-                </option>
-                {(categoriaActual
-                  ? subcategorias
-                  : categorias.filter((c) => !c.categoriaPadre && c.tipo === tipoCategoria)
-                ).map((cat) => (
-                  <option key={cat.id} value={cat.id}>
-                    {cat.denominacion}
-                  </option>
-                ))}
-              </select>
-            )}
-
-            {(categoriaActual || historialCategorias.length > 0) && (
-              <button
-                type="button"
-                onClick={volverCategoriaAnterior}
-                className="cursor-pointer mt-2 px-3 py-1 text-sm bg-gray-300 rounded hover:bg-gray-400"
-              >
-                Volver
-              </button>
-            )}
-          </div>
-        </div>
-
-        <div className="flex justify-end gap-3 pt-4">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="cursor-pointer bg-gray-300 hover:bg-gray-400 text-gray-800 font-medium py-2 px-4 rounded-lg"
-          >
-            Cancelar
-          </button>
-          <button
-            type="submit"
-            className="cursor-pointer bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg"
-          >
-            Guardar
-          </button>
-        </div>
-      </form>
+                onUrl={(url) => {
+                  limpiarFotoElegida();
+                  setImagenUrl(url);
+                }}
+                onQuitar={handleQuitarFoto}
+              />
+            ),
+          },
+          {
+            titulo: "Especifica las categorías",
+            faltante: !categoria ? "elegir la categoría principal" : null,
+            contenido: (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                <label className="flex flex-col gap-1">
+                  <span className="text-xs text-gray-500">Categoría principal * ({esParaElaborar ? "de insumos" : "del catálogo"})</span>
+                  <select value={idPrincipal} onChange={(e) => elegirPrincipal(e.target.value === "" ? "" : Number(e.target.value))} className={CLASE_INPUT}>
+                    <option value="">Seleccioná una categoría</option>
+                    {principales.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.denominacion}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="flex flex-col gap-1">
+                  <span className="text-xs text-gray-500">Subcategoría</span>
+                  <select
+                    value={categoria && categoria.id !== idPrincipal ? categoria.id : ""}
+                    onChange={(e) => elegirSubcategoria(e.target.value === "" ? "" : Number(e.target.value))}
+                    disabled={subcategorias.length === 0}
+                    className={`${CLASE_INPUT} disabled:bg-gray-100`}
+                  >
+                    <option value="">{subcategorias.length === 0 ? "Sin subcategorías" : "Ninguna"}</option>
+                    {subcategorias.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.denominacion}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            ),
+          },
+          {
+            titulo: "Confirmar",
+            faltante: null,
+            contenido: (
+              <div className="flex gap-4 rounded-lg border border-gray-200 p-3 text-sm">
+                <div className="h-24 w-24 shrink-0 rounded bg-gray-200 overflow-hidden">
+                  {fotoMostrada && <img src={fotoMostrada} alt="" className="h-full w-full object-cover" />}
+                </div>
+                <div className="space-y-1">
+                  <p className="font-semibold">{denominacion || "Título"}</p>
+                  <p className="text-gray-600">
+                    Compra ${precioCompra === "" ? "—" : precioCompra} · Venta $
+                    {modoPrecio === "margen" ? precioVentaCalculado ?? "—" : precioVenta === "" ? "—" : precioVenta}
+                    {modoPrecio === "margen" && margen !== "" ? ` (margen ${margen}%)` : ""}
+                  </p>
+                  <p className="text-xs text-gray-500">
+                    Stock {stockActual === "" ? "—" : stockActual} (mín. {stockMinimo === "" ? "—" : stockMinimo}, máx. {stockMaximo === "" ? "—" : stockMaximo}) {unidadMedida?.denominacion ?? ""}
+                  </p>
+                  <p className="text-xs text-gray-500">
+                    {[principales.find((c) => c.id === idPrincipal)?.denominacion, categoria && categoria.id !== idPrincipal ? categoria.denominacion : null]
+                      .filter(Boolean)
+                      .join(" › ") || "Sin categoría"}{" "}
+                    · {esParaElaborar ? "Para elaborar" : "Se vende directo"}
+                  </p>
+                </div>
+              </div>
+            ),
+          },
+        ]}
+      />
+      <div className="flex justify-end pt-2">
+        <button type="button" onClick={onCancel} className="border border-gray-400 rounded-md px-4 py-1.5 text-sm hover:bg-gray-100">
+          Cancelar
+        </button>
+      </div>
       {modalUnidadAbierto && (
         <Modal
           isOpen={modalUnidadAbierto}

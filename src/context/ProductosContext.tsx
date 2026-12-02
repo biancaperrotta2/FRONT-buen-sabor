@@ -28,7 +28,7 @@ export interface ManufacturadoDto {
 interface ProductosContextType {
   productos: ArticuloManufacturado[];
   fetchProductos: () => void;
-  agregarProducto: (nuevo: ManufacturadoDto) => Promise<void>;
+  agregarProducto: (nuevo: ManufacturadoDto) => Promise<number>;
   actualizarProducto: (id: number, actualizado: ManufacturadoDto) => Promise<void>;
   eliminarProducto: (id: number) => Promise<void>;
 }
@@ -113,6 +113,8 @@ export const ProductosProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       body: JSON.stringify(aRequest(nuevo)),
     });
     setProductos((prev) => [...prev, mapearFull(data)]);
+    // El id lo usa el asistente para aplicar "¿Desea publicarlo en el catálogo?" después del alta.
+    return data.id as number;
   };
 
   const actualizarProducto = async (id: number, actualizado: ManufacturadoDto) => {

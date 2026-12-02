@@ -11,10 +11,12 @@ import IndicadorDisponibilidad from "../components/IndicadorDisponibilidad";
 import { apiFetchJson, mensajeDeError } from "../api/client";
 import { urlDeImagen } from "../utils/imagen";
 import { factorDeUnidad } from "../utils/unidades";
-import { subirImagen, TAMANIO_MAXIMO_IMAGEN_MB, TIPOS_IMAGEN_PERMITIDOS } from "../services/imagenService";
+import { subirImagen } from "../services/imagenService";
 import { useCategoria } from "../context/CategoriaContext";
 import { useAuth } from "../context/AuthContext";
 import { useTablaServidor } from "../hooks/useTablaServidor";
+import AsistentePasos from "../components/AsistentePasos";
+import SelectorImagen, { faltanteImagen, type EstadoImagen } from "../components/SelectorImagen";
 import {
   actualizarSemielaborado,
   crearLote,
@@ -130,6 +132,8 @@ export const Semielaborados = () => {
   const [buscandoInsumo, setBuscandoInsumo] = useState(false);
   const fotoMostrada = vistaPrevia ?? urlDeImagen(form.imagenUrl);
   const unidadForm = UNIDADES.find((u) => u.valor === form.unidadMedida)!;
+  // Paso 2 del asistente: si hay una imagen y no carga, no deja seguir.
+  const [estadoImagen, setEstadoImagen] = useState<EstadoImagen>("sin-imagen");
 
   // --- Detalle con lotes ---
   const [detalle, setDetalle] = useState<SemielaboradoDetalle | null>(null);
@@ -171,27 +175,10 @@ export const Semielaborados = () => {
     setArchivoNuevo(null);
   };
 
-  const handleElegirFoto = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const archivo = e.target.files?.[0];
-    e.target.value = "";
-    if (!archivo) return;
-    if (!TIPOS_IMAGEN_PERMITIDOS.includes(archivo.type)) {
-      setErrorForm("La foto debe ser una imagen JPG, PNG o WEBP.");
-      return;
-    }
-    if (archivo.size > TAMANIO_MAXIMO_IMAGEN_MB * 1024 * 1024) {
-      setErrorForm(`La foto supera el máximo de ${TAMANIO_MAXIMO_IMAGEN_MB} MB.`);
-      return;
-    }
-    setErrorForm(null);
-    limpiarFotoElegida();
-    setArchivoNuevo(archivo);
-    setVistaPrevia(URL.createObjectURL(archivo));
-  };
-
   const abrirAlta = () => {
     limpiarFotoElegida();
     setForm(FORM_INICIAL);
+    setEstadoImagen("sin-imagen");
     setEditandoId(null);
     setErrorForm(null);
     setBusquedaInsumo("");
@@ -217,6 +204,7 @@ export const Semielaborados = () => {
           cantidad: d.cantidad,
         })),
       });
+      setEstadoImagen(s.imagenes?.[0]?.url ? "ok" : "sin-imagen");
       setEditandoId(id);
       setErrorForm(null);
       setBusquedaInsumo("");
@@ -502,106 +490,183 @@ export const Semielaborados = () => {
           </div>
 
           {/* ---------- Alta / edición ---------- */}
-          <Modal isOpen={mostrarForm} onClose={() => setMostrarForm(false)} className="max-w-2xl w-full">
-            <div className="p-2">
-              <h2 className="text-xl font-semibold mb-4">{editandoId !== null ? "Editar semielaborado" : "Nuevo semielaborado"}</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <label className="font-semibold" htmlFor="semi-denominacion">Denominación *</label>
-                <input id="semi-denominacion" value={form.denominacion} onChange={(e) => setForm({ ...form, denominacion: e.target.value })} placeholder="Ej: Masa de pizza" className="border px-2 py-1 rounded" />
-                <label className="font-semibold" htmlFor="semi-descripcion">Descripción *</label>
-                <input id="semi-descripcion" value={form.descripcion} onChange={(e) => setForm({ ...form, descripcion: e.target.value })} placeholder="Ej: Masa base para pizzas" className="border px-2 py-1 rounded" />
-                <label className="font-semibold" htmlFor="semi-unidad">Unidad de medida *</label>
-                <select id="semi-unidad" value={form.unidadMedida} onChange={(e) => setForm({ ...form, unidadMedida: e.target.value as UnidadSemielaborado })} className="border px-2 py-1 rounded">
-                  {UNIDADES.map((u) => <option key={u.valor} value={u.valor}>{u.etiqueta}</option>)}
-                </select>
-                <label className="font-semibold">Stock mínimo * ({unidadForm.abreviatura})</label>
-                <InputNumerico value={form.stockMinimo} onChange={(v) => setForm({ ...form, stockMinimo: v })} className="border px-2 py-1 rounded" />
-                <label className="font-semibold">Stock máximo * ({unidadForm.abreviatura})</label>
-                <InputNumerico value={form.stockMaximo} onChange={(v) => setForm({ ...form, stockMaximo: v })} className="border px-2 py-1 rounded" />
-                <label className="font-semibold" htmlFor="semi-categoria">Categoría *</label>
-                <select id="semi-categoria" value={form.idCategoria} onChange={(e) => setForm({ ...form, idCategoria: e.target.value === "" ? "" : Number(e.target.value) })} className="border px-2 py-1 rounded">
-                  <option value="">Seleccione una categoría</option>
-                  {categoriasInsumo.map((c) => <option key={c.id} value={c.id}>{c.denominacion}</option>)}
-                </select>
-              </div>
-              <p className="text-xs text-gray-500 mt-2">
-                El stock actual no se carga acá: se suma con "Añadir existencia" en el detalle, cada vez que se prepara un lote.
-              </p>
-
-              <div className="mt-4 rounded-lg border border-gray-200 p-3">
-                <label className="font-semibold text-sm">Receta para 1 {unidadForm.etiqueta === "Unidad" ? "unidad" : unidadForm.abreviatura} *</label>
-                <p className="text-xs text-gray-500 mb-1">
-                  Solo insumos. Al preparar un lote se descuentan de su stock (receta × cantidad del lote).
-                </p>
-                <div className="relative mt-1">
-                  <input value={busquedaInsumo} onChange={(e) => setBusquedaInsumo(e.target.value)} placeholder="Buscar insumo para agregar..." className="border px-2 py-1 rounded w-full" />
-                  {busquedaInsumo.trim() && (
-                    <div className="absolute z-10 mt-1 w-full max-h-48 overflow-y-auto bg-white border rounded shadow">
-                      {buscandoInsumo && <p className="text-xs text-gray-500 px-2 py-1">Buscando...</p>}
-                      {!buscandoInsumo && resultadosInsumo.length === 0 && <p className="text-xs text-gray-500 px-2 py-1">Sin resultados.</p>}
-                      {resultadosInsumo.map((i) => (
-                        <button type="button" key={i.id} onClick={() => agregarIngrediente(i)} className="cursor-pointer w-full text-left px-2 py-1 text-sm hover:bg-gray-100">
-                          {i.denominacion} <span className="text-xs text-gray-400">({i.unidadMedida?.abreviatura})</span>
-                        </button>
-                      ))}
+          <Modal
+            isOpen={mostrarForm}
+            onClose={() => setMostrarForm(false)}
+            titulo={editandoId !== null ? "Editar Semielaborado" : "Añadir Semielaborado"}
+            className="max-w-2xl w-full"
+          >
+            <AsistentePasos
+              edicion={editandoId !== null}
+              guardando={guardando}
+              onGuardar={guardar}
+              pasos={[
+                {
+                  titulo: "Información básica",
+                  faltante: !form.denominacion.trim()
+                    ? "el título"
+                    : !form.descripcion.trim()
+                      ? "la descripción"
+                      : form.stockMinimo === "" || form.stockMaximo === ""
+                        ? "el stock mínimo y el máximo"
+                        : form.stockMinimo > form.stockMaximo
+                          ? "que el stock mínimo no supere al máximo"
+                          : form.idCategoria === ""
+                            ? "la categoría"
+                            : null,
+                  contenido: (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                      <label className="flex flex-col gap-1 md:col-span-2">
+                        <span className="text-xs text-gray-500">Título *</span>
+                        <input id="semi-denominacion" value={form.denominacion} onChange={(e) => setForm({ ...form, denominacion: e.target.value })} placeholder="Ej: Masa de pizza" className="border px-2 py-1.5 rounded" />
+                      </label>
+                      <label className="flex flex-col gap-1">
+                        <span className="text-xs text-gray-500">Unidad de medida *</span>
+                        <select id="semi-unidad" value={form.unidadMedida} onChange={(e) => setForm({ ...form, unidadMedida: e.target.value as UnidadSemielaborado })} className="border px-2 py-1.5 rounded">
+                          {UNIDADES.map((u) => <option key={u.valor} value={u.valor}>{u.etiqueta}</option>)}
+                        </select>
+                      </label>
+                      <label className="flex flex-col gap-1">
+                        <span className="text-xs text-gray-500">Categoría *</span>
+                        <select id="semi-categoria" value={form.idCategoria} onChange={(e) => setForm({ ...form, idCategoria: e.target.value === "" ? "" : Number(e.target.value) })} className="border px-2 py-1.5 rounded">
+                          <option value="">Seleccioná una categoría</option>
+                          {categoriasInsumo.map((c) => <option key={c.id} value={c.id}>{c.denominacion}</option>)}
+                        </select>
+                      </label>
+                      <label className="flex flex-col gap-1">
+                        <span className="text-xs text-gray-500">Stock mínimo * ({unidadForm.abreviatura})</span>
+                        <InputNumerico value={form.stockMinimo} onChange={(v) => setForm({ ...form, stockMinimo: v })} className="border px-2 py-1.5 rounded" />
+                      </label>
+                      <label className="flex flex-col gap-1">
+                        <span className="text-xs text-gray-500">Stock máximo * ({unidadForm.abreviatura})</span>
+                        <InputNumerico value={form.stockMaximo} onChange={(v) => setForm({ ...form, stockMaximo: v })} className="border px-2 py-1.5 rounded" />
+                      </label>
+                      <label className="flex flex-col gap-1 md:col-span-2">
+                        <span className="text-xs text-gray-500">Descripción *</span>
+                        <textarea id="semi-descripcion" value={form.descripcion} onChange={(e) => setForm({ ...form, descripcion: e.target.value })} rows={2} placeholder="Ej: Masa base para pizzas" className="border px-2 py-1.5 rounded" />
+                      </label>
+                      <p className="text-xs text-gray-500 md:col-span-2">
+                        El stock actual no se carga acá: se suma con "Añadir existencia" en el detalle, cada vez que se prepara un lote.
+                      </p>
                     </div>
-                  )}
-                </div>
-                {form.detalles.length > 0 && (
-                  <table className="w-full text-sm mt-3">
-                    <thead><tr className="text-left text-gray-500"><th className="pb-1">Insumo</th><th className="pb-1">Cantidad</th><th /></tr></thead>
-                    <tbody>
-                      {form.detalles.map((d) => (
-                        <tr key={d.idComponente} className="border-t">
-                          <td className="py-1">{d.nombreComponente}</td>
-                          <td className="py-1 w-40">
-                            <div className="flex items-center gap-1">
-                              <InputNumerico
-                                value={d.cantidad}
-                                onChange={(v) => setForm((prev) => ({ ...prev, detalles: prev.detalles.map((x) => x.idComponente === d.idComponente ? { ...x, cantidad: v } : x) }))}
-                                className="border px-2 py-1 rounded w-full"
-                              />
-                              <span className="text-xs text-gray-500">{d.unidad}</span>
-                            </div>
-                          </td>
-                          <td className="py-1 text-right">
-                            <button type="button" onClick={() => setForm((prev) => ({ ...prev, detalles: prev.detalles.filter((x) => x.idComponente !== d.idComponente) }))} className="cursor-pointer text-red-500 hover:text-red-700 text-xs">
-                              Quitar
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                )}
-              </div>
-
-              <div className="mt-4 flex flex-col gap-2">
-                <span className="font-semibold">Foto</span>
-                {fotoMostrada && <img src={fotoMostrada} alt="Vista previa de la foto" className="h-32 w-full max-w-xs object-cover rounded border" />}
-                <div className="flex gap-2">
-                  <label className="cursor-pointer bg-blue-500 hover:bg-blue-600 text-white text-sm px-3 py-1 rounded">
-                    {fotoMostrada ? "Cambiar foto" : "Elegir foto"}
-                    <input type="file" accept={TIPOS_IMAGEN_PERMITIDOS.join(",")} className="hidden" onChange={handleElegirFoto} />
-                  </label>
-                  {fotoMostrada && (
-                    <button type="button" onClick={() => { limpiarFotoElegida(); setForm((p) => ({ ...p, imagenUrl: null })); }} className="cursor-pointer bg-red-500 hover:bg-red-600 text-white text-sm px-3 py-1 rounded">
-                      Quitar foto
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {errorForm && (
-                <p role="alert" className="mt-4 rounded-md bg-red-50 border border-red-300 text-red-700 text-sm px-3 py-2">
-                  No se pudo guardar: {errorForm}
-                </p>
-              )}
-              <div className="flex justify-end gap-3 mt-6">
-                <button type="button" onClick={() => setMostrarForm(false)} className="cursor-pointer bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded">Cancelar</button>
-                <Boton tipo="button" textoBoton={guardando ? "Guardando..." : editandoId !== null ? "Guardar cambios" : "Crear semielaborado"} onClick={guardar} estiloBoton="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700" />
-              </div>
-            </div>
+                  ),
+                },
+                {
+                  titulo: "Especifica una imagen",
+                  faltante: faltanteImagen(estadoImagen),
+                  contenido: (
+                    <SelectorImagen
+                      vista={fotoMostrada}
+                      onEstado={setEstadoImagen}
+                      onArchivo={(archivo) => {
+                        limpiarFotoElegida();
+                        setArchivoNuevo(archivo);
+                        setVistaPrevia(URL.createObjectURL(archivo));
+                      }}
+                      onUrl={(url) => {
+                        limpiarFotoElegida();
+                        setForm((p) => ({ ...p, imagenUrl: url }));
+                      }}
+                      onQuitar={() => {
+                        limpiarFotoElegida();
+                        setForm((p) => ({ ...p, imagenUrl: null }));
+                      }}
+                    />
+                  ),
+                },
+                {
+                  titulo: "Especifica los detalles",
+                  faltante:
+                    form.detalles.length === 0
+                      ? "al menos un insumo en la receta"
+                      : form.detalles.some((d) => d.cantidad === "" || d.cantidad <= 0)
+                        ? "una cantidad mayor a 0 en cada insumo"
+                        : null,
+                  contenido: (
+                    <div className="text-sm">
+                      <span className="text-xs text-gray-500">
+                        Receta para 1 {unidadForm.etiqueta === "Unidad" ? "unidad" : unidadForm.abreviatura}: solo insumos. Al preparar un lote se descuentan de su stock (receta × cantidad del lote).
+                      </span>
+                      <div className="relative mt-1">
+                        <input value={busquedaInsumo} onChange={(e) => setBusquedaInsumo(e.target.value)} placeholder="Buscar insumo para agregar..." className="border px-2 py-1.5 rounded w-full" />
+                        {busquedaInsumo.trim() && (
+                          <div className="absolute z-10 mt-1 w-full max-h-48 overflow-y-auto bg-white border rounded shadow">
+                            {buscandoInsumo && <p className="text-xs text-gray-500 px-2 py-1">Buscando...</p>}
+                            {!buscandoInsumo && resultadosInsumo.length === 0 && <p className="text-xs text-gray-500 px-2 py-1">Sin resultados.</p>}
+                            {resultadosInsumo.map((i) => (
+                              <button type="button" key={i.id} onClick={() => agregarIngrediente(i)} className="cursor-pointer w-full text-left px-2 py-1 hover:bg-gray-100">
+                                {i.denominacion} <span className="text-xs text-gray-400">({i.unidadMedida?.abreviatura})</span>
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                      {form.detalles.length > 0 && (
+                        <table className="w-full mt-2">
+                          <thead>
+                            <tr className="text-left text-xs text-gray-500">
+                              <th className="pb-1 font-normal">Insumo *</th>
+                              <th className="pb-1 font-normal">Cantidad *</th>
+                              <th />
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {form.detalles.map((d) => (
+                              <tr key={d.idComponente} className="border-t">
+                                <td className="py-1">{d.nombreComponente}</td>
+                                <td className="py-1 w-40">
+                                  <div className="flex items-center gap-1">
+                                    <InputNumerico
+                                      value={d.cantidad}
+                                      onChange={(v) => setForm((prev) => ({ ...prev, detalles: prev.detalles.map((x) => (x.idComponente === d.idComponente ? { ...x, cantidad: v } : x)) }))}
+                                      className="border px-2 py-1 rounded w-full"
+                                    />
+                                    <span className="text-xs text-gray-500">{d.unidad}</span>
+                                  </div>
+                                </td>
+                                <td className="py-1 text-right">
+                                  <button type="button" onClick={() => setForm((prev) => ({ ...prev, detalles: prev.detalles.filter((x) => x.idComponente !== d.idComponente) }))} className="text-red-600 hover:text-red-800 text-xs">
+                                    Quitar
+                                  </button>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      )}
+                    </div>
+                  ),
+                },
+                {
+                  titulo: "Confirmar",
+                  faltante: null,
+                  contenido: (
+                    <div className="space-y-3 text-sm">
+                      <div className="flex gap-4 rounded-lg border border-gray-200 p-3">
+                        <div className="h-24 w-24 shrink-0 rounded bg-gray-200 overflow-hidden">
+                          {fotoMostrada && <img src={fotoMostrada} alt="" className="h-full w-full object-cover" />}
+                        </div>
+                        <div className="space-y-1">
+                          <p className="font-semibold">{form.denominacion || "Título"}</p>
+                          <p className="text-gray-600">{form.descripcion}</p>
+                          <p className="text-xs text-gray-500">
+                            {categoriasInsumo.find((c) => c.id === form.idCategoria)?.denominacion ?? "Sin categoría"} · Unidad: {unidadForm.etiqueta} · Stock mín. {form.stockMinimo === "" ? "—" : form.stockMinimo} / máx. {form.stockMaximo === "" ? "—" : form.stockMaximo} {unidadForm.abreviatura}
+                          </p>
+                          <p className="text-xs text-gray-500">
+                            Receta: {form.detalles.length === 0 ? "sin insumos" : form.detalles.map((d) => `${d.cantidad} ${d.unidad} ${d.nombreComponente}`).join(", ")}
+                          </p>
+                        </div>
+                      </div>
+                      {errorForm && (
+                        <p role="alert" className="rounded-md bg-red-50 border border-red-300 text-red-700 px-3 py-2">
+                          No se pudo guardar: {errorForm}
+                        </p>
+                      )}
+                    </div>
+                  ),
+                },
+              ]}
+            />
           </Modal>
 
           {/* ---------- Detalle con lotes ---------- */}

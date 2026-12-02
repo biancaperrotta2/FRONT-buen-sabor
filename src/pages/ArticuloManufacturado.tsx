@@ -10,17 +10,16 @@ import Paginador from "../components/Paginador";
 import InputNumerico from "../components/InputNumerico";
 import { apiFetchJson, mensajeDeError } from "../api/client";
 import { urlDeImagen } from "../utils/imagen";
-import {
-  subirImagen,
-  TAMANIO_MAXIMO_IMAGEN_MB,
-  TIPOS_IMAGEN_PERMITIDOS,
-} from "../services/imagenService";
+import { subirImagen } from "../services/imagenService";
 import { useProductos, type ManufacturadoDto } from "../context/ProductosContext";
 import { useCategoria } from "../context/CategoriaContext";
 import { useTablaServidor } from "../hooks/useTablaServidor";
 import { listarProductosAdmin } from "../services/productoService";
 import type { ArticuloManufacturado as ArticuloManufacturadoModel } from "../classes/ArticuloManufacturadoClass";
 import { DetalleProductoAdmin } from "../components/DetalleArticuloAdmin";
+import AsistentePasos from "../components/AsistentePasos";
+import SelectorImagen, { faltanteImagen, type EstadoImagen } from "../components/SelectorImagen";
+import { Categoria } from "../classes/CategoriaClass";
 import IndicadorDisponibilidad from "../components/IndicadorDisponibilidad";
 import BotonActivacion from "../components/BotonActivacion";
 import { cambiarActivoProducto } from "../services/productoService";
@@ -100,6 +99,30 @@ export const ArticuloManufacturados = () => {
 
   const fotoMostrada = vistaPrevia ?? urlDeImagen(form.imagenUrl);
 
+  // Asistente: estado de la imagen (paso 2), categoría principal + subcategoría (paso 3) y
+  // "¿Desea publicarlo en el catálogo?" (paso 5 = producto activo, se ve en el menú).
+  const [estadoImagen, setEstadoImagen] = useState<EstadoImagen>("sin-imagen");
+  const [idPrincipal, setIdPrincipal] = useState<number | "">("");
+  const [subcategorias, setSubcategorias] = useState<Categoria[]>([]);
+  const [publicar, setPublicar] = useState(true);
+  const [activoOriginal, setActivoOriginal] = useState(true);
+  const { cargarSubcategorias } = useCategoria();
+  const principales = categorias.filter((c) => c.tipo === "PRODUCTO" && !c.categoriaPadre);
+
+  const elegirPrincipal = async (id: number | "") => {
+    setIdPrincipal(id);
+    setSubcategorias([]);
+    const principal = principales.find((c) => c.id === id) ?? null;
+    setForm((prev) => ({ ...prev, categoria: principal }));
+    if (id !== "") setSubcategorias(await cargarSubcategorias(id));
+  };
+
+  const elegirSubcategoria = (id: number | "") => {
+    const principal = principales.find((c) => c.id === idPrincipal) ?? null;
+    const sub = subcategorias.find((c) => c.id === id) ?? null;
+    setForm((prev) => ({ ...prev, categoria: sub ?? principal }));
+  };
+
   useEffect(() => {
     if (!mostrarModal || !busquedaIngrediente.trim()) {
       setResultadosIngrediente([]);
@@ -172,24 +195,6 @@ export const ArticuloManufacturados = () => {
     setArchivoNuevo(null);
   };
 
-  const handleElegirFoto = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const archivo = e.target.files?.[0];
-    e.target.value = "";
-    if (!archivo) return;
-    if (!TIPOS_IMAGEN_PERMITIDOS.includes(archivo.type)) {
-      setErrorGuardado("La foto debe ser una imagen JPG, PNG o WEBP.");
-      return;
-    }
-    if (archivo.size > TAMANIO_MAXIMO_IMAGEN_MB * 1024 * 1024) {
-      setErrorGuardado(`La foto supera el máximo de ${TAMANIO_MAXIMO_IMAGEN_MB} MB.`);
-      return;
-    }
-    setErrorGuardado(null);
-    limpiarFotoElegida();
-    setArchivoNuevo(archivo);
-    setVistaPrevia(URL.createObjectURL(archivo));
-  };
-
   const handleQuitarFoto = () => {
     limpiarFotoElegida();
     setForm((prev) => ({ ...prev, imagenUrl: null }));
@@ -202,17 +207,16 @@ export const ArticuloManufacturados = () => {
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleCategoriaChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const id = Number(e.target.value);
-    const seleccionada = categorias.find((c) => c.id === id) ?? null;
-    setForm((prev) => ({ ...prev, categoria: seleccionada }));
-  };
-
   const abrirModalAgregar = () => {
     setErrorGuardado(null);
     limpiarFotoElegida();
     setBusquedaIngrediente("");
     setForm(FORM_INICIAL);
+    setEstadoImagen("sin-imagen");
+    setIdPrincipal("");
+    setSubcategorias([]);
+    setPublicar(true);
+    setActivoOriginal(true);
     setModoEdicion(false);
     setArticuloEditandoId(null);
     setMostrarModal(true);
@@ -236,7 +240,9 @@ export const ArticuloManufacturados = () => {
         tiempoEstimado: completo.tiempoEstimado ?? 0,
         preparacion: completo.preparacion ?? "",
         unidadMedida: articulo.unidadMedida,
-        categoria: categorias.find((c) => c.id === completo.categoria?.id) ?? articulo.categoria,
+        categoria: completo.categoria
+          ? new Categoria(completo.categoria.nombre ?? completo.categoria.denominacion, null, completo.categoria.id, "PRODUCTO")
+          : null,
         detalles: (completo.detalles ?? []).map((d: any) => ({
           idComponente: d.idComponente,
           nombreComponente: d.nombreComponente,
@@ -244,6 +250,12 @@ export const ArticuloManufacturados = () => {
           cantidad: d.cantidad,
         })),
       });
+      const idPadre: number | undefined = completo.categoria?.categoriaPadre?.id;
+      setIdPrincipal(idPadre ?? completo.categoria?.id ?? "");
+      setSubcategorias(idPadre != null ? await cargarSubcategorias(idPadre) : completo.categoria?.id != null ? await cargarSubcategorias(completo.categoria.id) : []);
+      setEstadoImagen(completo.imagenes?.[0]?.url ? "ok" : "sin-imagen");
+      setPublicar(articulo.activo !== false);
+      setActivoOriginal(articulo.activo !== false);
       setModoEdicion(true);
       setArticuloEditandoId(articulo.id ?? null);
       setMostrarModal(true);
@@ -292,10 +304,15 @@ export const ArticuloManufacturados = () => {
           cantidad: d.cantidad === "" ? 0 : d.cantidad,
         })),
       };
+      let id = articuloEditandoId;
       if (modoEdicion && articuloEditandoId !== null) {
         await actualizarProducto(articuloEditandoId, datos);
       } else {
-        await agregarProducto(datos);
+        id = await agregarProducto(datos);
+      }
+      // "¿Desea publicarlo en el catálogo?": un alta nace activa; solo se cambia si hace falta.
+      if (id != null && publicar !== activoOriginal) {
+        await cambiarActivoProducto(id, publicar);
       }
       recargar();
       setMostrarModal(false);
@@ -446,196 +463,216 @@ export const ArticuloManufacturados = () => {
             )}
           </div>
 
-          <Modal isOpen={mostrarModal} onClose={() => setMostrarModal(false)} className="max-w-2xl w-full">
-            <div className="p-2">
-              <h2 className="text-xl font-semibold mb-4">
-                {modoEdicion ? "Editar producto" : "Nuevo producto"}
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <label className="mb-1 font-semibold">Denominación *</label>
-                <input
-                  name="denominacion"
-                  value={form.denominacion}
-                  onChange={handleInputChange}
-                  placeholder="Ej: Porktor doble"
-                  className="border px-2 py-1 rounded"
-                />
-                <label className="mb-1 font-semibold">Precio Venta *</label>
-                <InputNumerico
-                  name="precioVenta"
-                  value={form.precioVenta}
-                  onChange={(valor) => setForm((prev) => ({ ...prev, precioVenta: valor }))}
-                  className="border px-2 py-1 rounded"
-                />
-                <label className="mb-1 font-semibold">Tiempo Estimado (min)</label>
-                <InputNumerico
-                  name="tiempoEstimado"
-                  decimales={false}
-                  value={form.tiempoEstimado}
-                  onChange={(valor) => setForm((prev) => ({ ...prev, tiempoEstimado: valor }))}
-                  className="border px-2 py-1 rounded"
-                />
-                <label className="mb-1 font-semibold">Descripción *</label>
-                <input
-                  name="descripcion"
-                  value={form.descripcion}
-                  onChange={handleInputChange}
-                  placeholder="Ej: Doble medallón de cerdo con queso"
-                  className="border px-2 py-1 rounded"
-                />
-                <label className="mb-1 font-semibold">Preparación *</label>
-                <textarea
-                  name="preparacion"
-                  value={form.preparacion}
-                  onChange={handleInputChange}
-                  placeholder="Ej: 2 medallones de carne..."
-                  className="border px-2 py-1 rounded"
-                />
-              </div>
-
-              <div className="mt-4 rounded-lg border border-gray-200 p-3">
-                <label className="font-semibold text-sm">Receta (ingredientes)</label>
-                <p className="text-xs text-gray-500 mb-1">
-                  Se descuentan del stock automáticamente en cada venta. Sin ingredientes cargados,
-                  no se descuenta stock de nada al vender este producto.
-                </p>
-                <div className="relative mt-1">
-                  <input
-                    value={busquedaIngrediente}
-                    onChange={(e) => setBusquedaIngrediente(e.target.value)}
-                    placeholder="Buscar insumo o semielaborado para agregar..."
-                    className="border px-2 py-1 rounded w-full"
-                  />
-                  {busquedaIngrediente.trim() && (
-                    <div className="absolute z-10 mt-1 w-full max-h-48 overflow-y-auto bg-white border rounded shadow">
-                      {buscandoIngrediente && <p className="text-xs text-gray-500 px-2 py-1">Buscando...</p>}
-                      {!buscandoIngrediente && resultadosIngrediente.length === 0 && (
-                        <p className="text-xs text-gray-500 px-2 py-1">Sin resultados.</p>
-                      )}
-                      {resultadosIngrediente.map((item) => (
-                        <button
-                          type="button"
-                          key={`${item.esSemielaborado ? "semi" : "insumo"}-${item.id}`}
-                          onClick={() => agregarIngrediente(item)}
-                          className="cursor-pointer w-full text-left px-2 py-1 text-sm hover:bg-gray-100 flex justify-between"
-                        >
-                          <span>{item.denominacion}</span>
-                          <span className="text-xs text-gray-400">
-                            {item.esSemielaborado ? "Semielaborado" : "Insumo"}
-                          </span>
-                        </button>
-                      ))}
+          <Modal
+            isOpen={mostrarModal}
+            onClose={() => setMostrarModal(false)}
+            titulo={modoEdicion ? "Editar Catálogo" : "Añadir Catálogo"}
+            className="max-w-2xl w-full"
+          >
+            <AsistentePasos
+              edicion={modoEdicion}
+              guardando={guardando}
+              onGuardar={handleGuardar}
+              pasos={[
+                {
+                  titulo: "Información básica",
+                  faltante: !form.denominacion.trim()
+                    ? "el título"
+                    : form.precioVenta === "" || form.precioVenta <= 0
+                      ? "un precio de venta mayor a 0"
+                      : form.tiempoEstimado === "" || form.tiempoEstimado <= 0
+                        ? "el tiempo estimado"
+                        : !form.descripcion.trim()
+                          ? "la descripción"
+                          : null,
+                  contenido: (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                      <label className="flex flex-col gap-1 md:col-span-2">
+                        <span className="text-xs text-gray-500">Título *</span>
+                        <input name="denominacion" value={form.denominacion} onChange={handleInputChange} placeholder="Ej: Porktor doble" className="border px-2 py-1.5 rounded" />
+                      </label>
+                      <label className="flex flex-col gap-1">
+                        <span className="text-xs text-gray-500">Precio de venta *</span>
+                        <InputNumerico name="precioVenta" value={form.precioVenta} onChange={(valor) => setForm((prev) => ({ ...prev, precioVenta: valor }))} className="border px-2 py-1.5 rounded" />
+                      </label>
+                      <label className="flex flex-col gap-1">
+                        <span className="text-xs text-gray-500">Tiempo estimado (min) *</span>
+                        <InputNumerico name="tiempoEstimado" decimales={false} value={form.tiempoEstimado} onChange={(valor) => setForm((prev) => ({ ...prev, tiempoEstimado: valor }))} className="border px-2 py-1.5 rounded" />
+                      </label>
+                      <label className="flex flex-col gap-1 md:col-span-2">
+                        <span className="text-xs text-gray-500">Descripción *</span>
+                        <textarea name="descripcion" value={form.descripcion} onChange={handleInputChange} rows={2} placeholder="Ej: Doble medallón de cerdo con queso" className="border px-2 py-1.5 rounded" />
+                      </label>
                     </div>
-                  )}
-                </div>
-
-                {form.detalles.length > 0 && (
-                  <table className="w-full text-sm mt-3">
-                    <thead>
-                      <tr className="text-left text-gray-500">
-                        <th className="pb-1">Ingrediente</th>
-                        <th className="pb-1">Cantidad</th>
-                        <th className="pb-1"></th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {form.detalles.map((d) => (
-                        <tr key={d.idComponente} className="border-t">
-                          <td className="py-1">
-                            {d.nombreComponente}{" "}
-                            <span className="text-xs text-gray-400">
-                              ({d.esSemielaborado ? "Semielaborado" : "Insumo"})
-                            </span>
-                          </td>
-                          <td className="py-1 w-24">
-                            <InputNumerico
-                              value={d.cantidad}
-                              onChange={(valor) => cambiarCantidadIngrediente(d.idComponente, valor)}
-                              className="border px-2 py-1 rounded w-full"
-                            />
-                          </td>
-                          <td className="py-1 text-right">
-                            <button
-                              type="button"
-                              onClick={() => quitarIngrediente(d.idComponente)}
-                              className="cursor-pointer text-red-500 hover:text-red-700 text-xs"
-                            >
-                              Quitar
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                )}
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-                <label className="mb-1 font-semibold">Foto</label>
-                <div className="flex flex-col gap-2">
-                  {fotoMostrada && (
-                    <img
-                      src={fotoMostrada}
-                      alt="Vista previa de la foto"
-                      className="h-32 w-full max-w-xs object-cover rounded border"
+                  ),
+                },
+                {
+                  titulo: "Especifica una imagen",
+                  faltante: faltanteImagen(estadoImagen),
+                  contenido: (
+                    <SelectorImagen
+                      vista={fotoMostrada}
+                      onEstado={setEstadoImagen}
+                      onArchivo={(archivo) => {
+                        limpiarFotoElegida();
+                        setArchivoNuevo(archivo);
+                        setVistaPrevia(URL.createObjectURL(archivo));
+                      }}
+                      onUrl={(url) => {
+                        limpiarFotoElegida();
+                        setForm((prev) => ({ ...prev, imagenUrl: url }));
+                      }}
+                      onQuitar={handleQuitarFoto}
                     />
-                  )}
-                  <div className="flex gap-2">
-                    <label className="cursor-pointer bg-blue-500 hover:bg-blue-600 text-white text-sm px-3 py-1 rounded">
-                      {fotoMostrada ? "Cambiar foto" : "Elegir foto"}
-                      <input
-                        type="file"
-                        accept={TIPOS_IMAGEN_PERMITIDOS.join(",")}
-                        className="hidden"
-                        onChange={handleElegirFoto}
-                      />
-                    </label>
-                    {fotoMostrada && (
-                      <button
-                        type="button"
-                        onClick={handleQuitarFoto}
-                        className="cursor-pointer bg-red-500 hover:bg-red-600 text-white text-sm px-3 py-1 rounded"
-                      >
-                        Quitar foto
-                      </button>
-                    )}
-                  </div>
-                  <span className="text-xs text-gray-500">
-                    JPG, PNG o WEBP, máximo {TAMANIO_MAXIMO_IMAGEN_MB} MB. Es opcional.
-                  </span>
-                </div>
-                <label className="mb-1 font-semibold">Categoría *</label>
-                <select
-                  value={form.categoria?.id ?? ""}
-                  onChange={handleCategoriaChange}
-                  className="border px-2 py-1 rounded"
-                >
-                  <option value="" disabled>
-                    Seleccione una categoría
-                  </option>
-                  {categorias.filter((c) => c.tipo === "PRODUCTO").map((cat) => (
-                    <option key={cat.id} value={cat.id}>
-                      {cat.denominacion}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              {errorGuardado && (
-                <p role="alert" className="mt-4 rounded-md bg-red-50 border border-red-300 text-red-700 text-sm px-3 py-2">
-                  No se pudo guardar el producto: {errorGuardado}
-                </p>
-              )}
-              <div className="flex justify-end mt-6">
-                <Boton
-                  tipo="button"
-                  textoBoton={
-                    guardando ? "Guardando..." : modoEdicion ? "Guardar cambios" : "Agregar producto"
-                  }
-                  onClick={handleGuardar}
-                  estiloBoton="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700"
-                />
-              </div>
-            </div>
+                  ),
+                },
+                {
+                  titulo: "Especifica las categorías",
+                  faltante: idPrincipal === "" ? "elegir la categoría principal" : null,
+                  contenido: (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                      <label className="flex flex-col gap-1">
+                        <span className="text-xs text-gray-500">Categoría principal *</span>
+                        <select value={idPrincipal} onChange={(e) => elegirPrincipal(e.target.value === "" ? "" : Number(e.target.value))} className="border px-2 py-1.5 rounded">
+                          <option value="">Seleccioná una categoría</option>
+                          {principales.map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.denominacion}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label className="flex flex-col gap-1">
+                        <span className="text-xs text-gray-500">Subcategoría</span>
+                        <select
+                          value={form.categoria && form.categoria.id !== idPrincipal ? form.categoria.id : ""}
+                          onChange={(e) => elegirSubcategoria(e.target.value === "" ? "" : Number(e.target.value))}
+                          disabled={subcategorias.length === 0}
+                          className="border px-2 py-1.5 rounded disabled:bg-gray-100"
+                        >
+                          <option value="">{subcategorias.length === 0 ? "Sin subcategorías" : "Ninguna"}</option>
+                          {subcategorias.map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.denominacion}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    </div>
+                  ),
+                },
+                {
+                  titulo: "Especifica los detalles",
+                  faltante: form.detalles.some((d) => d.cantidad === "" || d.cantidad <= 0)
+                    ? "una cantidad mayor a 0 en cada ingrediente"
+                    : !form.preparacion.trim()
+                      ? "la preparación"
+                      : null,
+                  contenido: (
+                    <div className="space-y-3 text-sm">
+                      <div>
+                        <span className="text-xs text-gray-500">Ingredientes (se descuentan del stock en cada venta)</span>
+                        <div className="relative mt-1">
+                          <input
+                            value={busquedaIngrediente}
+                            onChange={(e) => setBusquedaIngrediente(e.target.value)}
+                            placeholder="Buscar insumo o semielaborado para agregar..."
+                            className="border px-2 py-1.5 rounded w-full"
+                          />
+                          {busquedaIngrediente.trim() && (
+                            <div className="absolute z-10 mt-1 w-full max-h-48 overflow-y-auto bg-white border rounded shadow">
+                              {buscandoIngrediente && <p className="text-xs text-gray-500 px-2 py-1">Buscando...</p>}
+                              {!buscandoIngrediente && resultadosIngrediente.length === 0 && <p className="text-xs text-gray-500 px-2 py-1">Sin resultados.</p>}
+                              {resultadosIngrediente.map((item) => (
+                                <button
+                                  type="button"
+                                  key={`${item.esSemielaborado ? "semi" : "insumo"}-${item.id}`}
+                                  onClick={() => agregarIngrediente(item)}
+                                  className="cursor-pointer w-full text-left px-2 py-1 hover:bg-gray-100 flex justify-between"
+                                >
+                                  <span>{item.denominacion}</span>
+                                  <span className="text-xs text-gray-400">{item.esSemielaborado ? "Semielaborado" : "Insumo"}</span>
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                        {form.detalles.length === 0 ? (
+                          <p className="text-xs text-gray-500 mt-2">Sin ingredientes cargados, vender este producto no descuenta stock.</p>
+                        ) : (
+                          <table className="w-full mt-2">
+                            <thead>
+                              <tr className="text-left text-xs text-gray-500">
+                                <th className="pb-1 font-normal">Producto *</th>
+                                <th className="pb-1 font-normal">Cantidad *</th>
+                                <th />
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {form.detalles.map((d) => (
+                                <tr key={d.idComponente} className="border-t">
+                                  <td className="py-1">
+                                    {d.nombreComponente} <span className="text-xs text-gray-400">({d.esSemielaborado ? "Semielaborado" : "Insumo"})</span>
+                                  </td>
+                                  <td className="py-1 w-24">
+                                    <InputNumerico value={d.cantidad} onChange={(valor) => cambiarCantidadIngrediente(d.idComponente, valor)} className="border px-2 py-1 rounded w-full" />
+                                  </td>
+                                  <td className="py-1 text-right">
+                                    <button type="button" onClick={() => quitarIngrediente(d.idComponente)} className="text-red-600 hover:text-red-800 text-xs">
+                                      Quitar
+                                    </button>
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        )}
+                      </div>
+                      <label className="flex flex-col gap-1">
+                        <span className="text-xs text-gray-500">Preparación *</span>
+                        <textarea name="preparacion" value={form.preparacion} onChange={handleInputChange} rows={3} placeholder="Ej: 2 medallones de carne a la plancha..." className="border px-2 py-1.5 rounded" />
+                      </label>
+                    </div>
+                  ),
+                },
+                {
+                  titulo: "Confirmar",
+                  faltante: null,
+                  contenido: (
+                    <div className="space-y-3 text-sm">
+                      {/* Vista previa de la tarjeta tal como la ve el cliente en el catálogo. */}
+                      <div className="w-60 rounded-xl border border-gray-200 overflow-hidden shadow-sm bg-white">
+                        <div className="relative h-32 bg-gray-200">
+                          {fotoMostrada && <img src={fotoMostrada} alt="" className="h-full w-full object-cover" />}
+                          {form.tiempoEstimado !== "" && (
+                            <span className="absolute left-2 bottom-2 bg-white/90 rounded-full px-2 py-0.5 text-xs">{form.tiempoEstimado} min</span>
+                          )}
+                        </div>
+                        <div className="p-3">
+                          <p className="font-semibold">{form.denominacion || "Título del plato"}</p>
+                          <p className="text-gray-700">${form.precioVenta === "" ? 0 : form.precioVenta.toLocaleString("es-AR")}</p>
+                          <p className="text-xs text-gray-500">
+                            {[principales.find((c) => c.id === idPrincipal)?.denominacion, form.categoria && form.categoria.id !== idPrincipal ? form.categoria.denominacion : null]
+                              .filter(Boolean)
+                              .join(" › ")}
+                          </p>
+                        </div>
+                      </div>
+                      <label className="flex items-center gap-2">
+                        <input type="checkbox" checked={publicar} onChange={(e) => setPublicar(e.target.checked)} className="w-4 h-4" />
+                        ¿Desea publicarlo en el catálogo?
+                        <span className="text-xs text-gray-500">(si no, queda desactivado y no aparece en el menú)</span>
+                      </label>
+                      {errorGuardado && (
+                        <p role="alert" className="rounded-md bg-red-50 border border-red-300 text-red-700 px-3 py-2">
+                          No se pudo guardar el producto: {errorGuardado}
+                        </p>
+                      )}
+                    </div>
+                  ),
+                },
+              ]}
+            />
           </Modal>
         </main>
       </div>
