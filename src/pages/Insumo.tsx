@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from "react";
+import DialogoConfirmar from "../components/DialogoConfirmar";
 import { useAuth } from "../context/AuthContext";
 import SnackBar from "../components/SnackBar";
 import HeaderAdmin from "../components/HeaderAdmin";
@@ -224,11 +225,17 @@ export const Insumos = () => {
 
   const formatear = (n: number) => n.toLocaleString("es-AR", { maximumFractionDigits: 6 });
 
-  const handleEliminar = async (id: number) => {
+  // Eliminar pide confirmación (historia #25.4): antes borraba con un solo clic.
+  const [aEliminar, setAEliminar] = useState<ArticuloInsumo | null>(null);
+  const confirmarEliminar = async () => {
+    if (!aEliminar?.id) return;
     try {
-      await eliminarInsumo(id);
+      await eliminarInsumo(aEliminar.id);
+      setAvisoGuardado(`Se eliminó "${aEliminar.denominacion}"`);
     } catch (error) {
       alert(`No se pudo eliminar el insumo: ${mensajeDeError(error)}`);
+    } finally {
+      setAEliminar(null);
     }
   };
 
@@ -292,7 +299,12 @@ export const Insumos = () => {
                   </tr>
                 )}
                 {insumos.map((insumo) => (
-                  <tr key={insumo.id} className={`border-b ${insumo.activo === false ? "bg-gray-50 text-gray-500" : ""}`}>
+                  <tr
+                    key={insumo.id}
+                    onClick={() => setEnDetalle(insumo)}
+                    title="Ver el detalle del insumo"
+                    className={`border-b cursor-pointer hover:bg-gray-50 ${insumo.activo === false ? "bg-gray-50 text-gray-500" : ""}`}
+                  >
                     <td className="px-4 py-2">{insumo.denominacion}</td>
                     <td className="px-4 py-2">
                       ${insumo.precioCompra.toFixed(2)}
@@ -329,7 +341,7 @@ export const Insumos = () => {
                         {insumo.activo !== false ? "Activo" : "Inactivo"}
                       </span>
                     </td>
-                    <td className="px-4 py-2 flex gap-2">
+                    <td className="px-4 py-2 flex gap-2" onClick={(e) => e.stopPropagation()}>
                       <button
                         className="cursor-pointer bg-gray-600 hover:bg-gray-700 text-white px-3 py-2 rounded whitespace-nowrap"
                         onClick={() => setEnDetalle(insumo)}
@@ -358,7 +370,7 @@ export const Insumos = () => {
                       />
                       <button
                         className="cursor-pointer bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded disabled:opacity-50 disabled:cursor-not-allowed"
-                        onClick={() => handleEliminar(insumo.id!)}
+                        onClick={() => setAEliminar(insumo)}
                         disabled={!esAdmin}
                         title={esAdmin ? undefined : "Solo el administrador puede eliminar insumos"}
                       >
@@ -491,6 +503,11 @@ export const Insumos = () => {
             fetchInsumos();
           }}
         />
+      )}
+      {aEliminar && (
+        <DialogoConfirmar titulo={`¿Eliminar el insumo "${aEliminar.denominacion}"?`} onConfirmar={confirmarEliminar} onCancelar={() => setAEliminar(null)}>
+          Deja de estar disponible para recetas y para la venta.
+        </DialogoConfirmar>
       )}
       <SnackBar mensaje={avisoGuardado} onCerrar={cerrarAvisoGuardado} />
     </div>

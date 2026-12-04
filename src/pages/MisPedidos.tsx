@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import Footer from "../components/Footer";
 import { useNavigate } from "react-router-dom";
 import { FiClock, FiFileText, FiShoppingCart } from "react-icons/fi";
 import Header from "../components/Header";
@@ -189,7 +190,7 @@ export const MisPedidos = () => {
     }`;
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 flex flex-col">
       <Header />
       <div className="pt-32 px-4 sm:px-6 max-w-5xl mx-auto pb-16">
         <h1 className="text-2xl font-bold mb-6">Mis órdenes</h1>
@@ -457,6 +458,10 @@ export const MisPedidos = () => {
           </div>
         )}
       </Modal>
+      {/* Pie de página en todas las páginas del cliente (historia #3.1). */}
+      <div className="mt-auto">
+        <Footer />
+      </div>
     </div>
   );
 };

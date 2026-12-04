@@ -157,7 +157,7 @@ export const Empleados = () => {
                   </tr>
                 )}
                 {empleados.map((emp) => (
-                  <tr key={emp.id} className="border-b hover:bg-gray-50">
+                  <tr key={emp.id} onClick={() => setEmpleadoAEditar(emp)} title="Ver y editar el empleado" className="border-b hover:bg-gray-50 cursor-pointer">
                     <td className="px-6 py-4 font-medium">
                       {emp.nombre} {emp.apellido}
                     </td>
@@ -175,7 +175,7 @@ export const Empleados = () => {
                         {emp.activo ? "Activo" : "Inactivo"}
                       </span>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
+                    <td className="px-6 py-4 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                       <button
                         className="cursor-pointer rounded-md px-6 py-2 mr-2 text-white bg-blue-500 hover:bg-blue-600"
                         onClick={() => setEmpleadoAEditar(emp)}
@@ -238,7 +238,13 @@ export const Empleados = () => {
         onClose={() => setIsModalOpen(false)}
         titulo="Nuevo empleado"
       >
-        <FormularioEmpleado onClose={() => setIsModalOpen(false)} onCreado={recargar} />
+        <FormularioEmpleado
+          onClose={() => setIsModalOpen(false)}
+          onCreado={() => {
+            recargar();
+            setSnack("Se ha creado el usuario con éxito");
+          }}
+        />
       </Modal>
 
       <Modal

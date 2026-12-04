@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import Footer from "../components/Footer";
 import { createPortal } from "react-dom";
 import { MdClose, MdDelete, MdEdit, MdHome, MdOutlineLocationOn, MdOutlineWorkOutline } from "react-icons/md";
 import Header from "../components/Header";
@@ -74,7 +75,7 @@ const MisDirecciones = () => {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 flex flex-col">
       <Header />
       <div className="pt-32 px-4 sm:px-6 max-w-4xl mx-auto pb-16">
         <section className="bg-white border border-gray-300 rounded-xl overflow-hidden">
@@ -186,6 +187,10 @@ const MisDirecciones = () => {
         )}
 
       <SnackBar mensaje={snack} onCerrar={cerrarSnack} />
+      {/* Pie de página en todas las páginas del cliente (historia #3.1). */}
+      <div className="mt-auto">
+        <Footer />
+      </div>
     </div>
   );
 };

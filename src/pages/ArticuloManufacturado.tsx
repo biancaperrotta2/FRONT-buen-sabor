@@ -18,6 +18,7 @@ import { listarProductosAdmin } from "../services/productoService";
 import type { ArticuloManufacturado as ArticuloManufacturadoModel } from "../classes/ArticuloManufacturadoClass";
 import { DetalleProductoAdmin } from "../components/DetalleArticuloAdmin";
 import AsistentePasos from "../components/AsistentePasos";
+import DialogoConfirmar from "../components/DialogoConfirmar";
 import SelectorImagen, { faltanteImagen, type EstadoImagen } from "../components/SelectorImagen";
 import { Categoria } from "../classes/CategoriaClass";
 import IndicadorDisponibilidad from "../components/IndicadorDisponibilidad";
@@ -325,15 +326,18 @@ export const ArticuloManufacturados = () => {
     }
   };
 
-  const handleEliminar = async (id?: number) => {
-    if (id === undefined) return;
-    if (window.confirm("¿Estás seguro de eliminar este producto?")) {
-      try {
-        await eliminarProducto(id);
-        recargar();
-      } catch (error) {
-        alert(`No se pudo eliminar el producto: ${mensajeDeError(error)}`);
-      }
+  // Eliminar con el diálogo de confirmación del enunciado (historia #18.4).
+  const [aEliminar, setAEliminar] = useState<ArticuloManufacturadoModel | null>(null);
+  const confirmarEliminar = async () => {
+    if (aEliminar?.id == null) return;
+    try {
+      await eliminarProducto(aEliminar.id);
+      recargar();
+      setAvisoGuardado(`Se eliminó "${aEliminar.denominacion}"`);
+    } catch (error) {
+      alert(`No se pudo eliminar el producto: ${mensajeDeError(error)}`);
+    } finally {
+      setAEliminar(null);
     }
   };
 
@@ -386,7 +390,12 @@ export const ArticuloManufacturados = () => {
                   </tr>
                 )}
                 {productos.map((articulo) => (
-                  <tr key={articulo.id} className={`border-b ${articulo.activo === false ? "bg-gray-50 text-gray-500" : ""}`}>
+                  <tr
+                    key={articulo.id}
+                    onClick={() => setEnDetalle(articulo)}
+                    title="Ver el detalle del producto"
+                    className={`border-b cursor-pointer hover:bg-gray-50 ${articulo.activo === false ? "bg-gray-50 text-gray-500" : ""}`}
+                  >
                     <td className="px-4 py-2">
                       {urlDeImagen(articulo.imagen) ? (
                         <img
@@ -412,7 +421,7 @@ export const ArticuloManufacturados = () => {
                         {articulo.activo !== false ? "Activo" : "Inactivo"}
                       </span>
                     </td>
-                    <td className="px-4 py-2 flex gap-2">
+                    <td className="px-4 py-2 flex gap-2" onClick={(e) => e.stopPropagation()}>
                       <button
                         className="cursor-pointer bg-gray-600 hover:bg-gray-700 text-white px-3 py-2 rounded whitespace-nowrap"
                         onClick={() => setEnDetalle(articulo)}
@@ -433,7 +442,7 @@ export const ArticuloManufacturados = () => {
                       />
                       <button
                         className="cursor-pointer bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded disabled:opacity-50 disabled:cursor-not-allowed"
-                        onClick={() => handleEliminar(articulo.id)}
+                        onClick={() => setAEliminar(articulo)}
                         disabled={!esAdmin}
                         title={esAdmin ? undefined : "Solo el administrador puede eliminar productos"}
                       >
@@ -686,6 +695,11 @@ export const ArticuloManufacturados = () => {
             abrirModalEditar(articulo);
           }}
         />
+      )}
+      {aEliminar && (
+        <DialogoConfirmar titulo={`¿Eliminar el producto "${aEliminar.denominacion}"?`} onConfirmar={confirmarEliminar} onCancelar={() => setAEliminar(null)}>
+          Deja de aparecer en el catálogo y en esta tabla.
+        </DialogoConfirmar>
       )}
       <SnackBar mensaje={avisoGuardado} onCerrar={cerrarAvisoGuardado} />
     </div>

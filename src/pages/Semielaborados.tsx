@@ -16,6 +16,9 @@ import { useCategoria } from "../context/CategoriaContext";
 import { useAuth } from "../context/AuthContext";
 import { useTablaServidor } from "../hooks/useTablaServidor";
 import AsistentePasos from "../components/AsistentePasos";
+import DialogoConfirmar from "../components/DialogoConfirmar";
+import BotonActivacion from "../components/BotonActivacion";
+import { cambiarActivoProducto } from "../services/productoService";
 import SelectorImagen, { faltanteImagen, type EstadoImagen } from "../components/SelectorImagen";
 import {
   actualizarSemielaborado,
@@ -286,8 +289,14 @@ export const Semielaborados = () => {
     }
   };
 
-  const eliminar = async (fila: SemielaboradoFila) => {
-    if (!window.confirm(`¿Eliminar el semielaborado "${fila.denominacion}"? No se puede deshacer.`)) return;
+  // Confirmaciones con el diálogo del enunciado ("¿…? Sí / No") en vez de la ventanita del navegador.
+  const [confirmacion, setConfirmacion] = useState<{ titulo: string; texto: string; accion: () => Promise<void> } | null>(null);
+  const confirmar = (titulo: string, texto: string, accion: () => Promise<void>) => setConfirmacion({ titulo, texto, accion });
+
+  const eliminar = (fila: SemielaboradoFila) =>
+    confirmar(`¿Eliminar el semielaborado "${fila.denominacion}"?`, "No se puede deshacer.", () => eliminarAhora(fila));
+
+  const eliminarAhora = async (fila: SemielaboradoFila) => {
     try {
       await eliminarSemielaborado(fila.id);
       recargar();
@@ -312,6 +321,11 @@ export const Semielaborados = () => {
     if (!detalle) return;
     await abrirDetalle(detalle.id);
     recargar();
+  };
+
+  const anadirExistenciaDesdeFila = async (id: number) => {
+    await abrirDetalle(id);
+    abrirLoteNuevo();
   };
 
   const abrirLoteNuevo = () => {
@@ -359,8 +373,10 @@ export const Semielaborados = () => {
     }
   };
 
-  const borrarLote = async (lote: Lote) => {
-    if (!window.confirm(`¿Borrar el lote del ${fmtFecha(lote.fechaElaboracion)}? Los insumos que se usaron para prepararlo vuelven al stock.`)) return;
+  const borrarLote = (lote: Lote) =>
+    confirmar(`¿Borrar el lote del ${fmtFecha(lote.fechaElaboracion)}?`, "Los insumos que se usaron para prepararlo vuelven al stock.", () => borrarLoteAhora(lote));
+
+  const borrarLoteAhora = async (lote: Lote) => {
     try {
       await eliminarLote(lote.id);
       await refrescarDetalle();
@@ -369,8 +385,10 @@ export const Semielaborados = () => {
     }
   };
 
-  const darDeBajaLote = async (lote: Lote) => {
-    if (!window.confirm(`¿Dar de baja el lote vencido del ${fmtFecha(lote.fechaElaboracion)}? Se considera tirado: los insumos no vuelven.`)) return;
+  const darDeBajaLote = (lote: Lote) =>
+    confirmar(`¿Dar de baja el lote vencido del ${fmtFecha(lote.fechaElaboracion)}?`, "Se considera tirado: los insumos no vuelven.", () => darDeBajaAhora(lote));
+
+  const darDeBajaAhora = async (lote: Lote) => {
     try {
       await descartarLote(lote.id);
       await refrescarDetalle();
@@ -448,7 +466,7 @@ export const Semielaborados = () => {
                   <tr><td colSpan={6} className="text-center p-4 text-gray-500">Cargando...</td></tr>
                 )}
                 {filas.map((s) => (
-                  <tr key={s.id} className="border-b">
+                  <tr key={s.id} onClick={() => abrirDetalle(s.id)} title="Ver el detalle y los lotes" className={`border-b cursor-pointer hover:bg-gray-50 ${s.activo === false ? "bg-gray-50 text-gray-500" : ""}`}>
                     <td className="px-4 py-2">
                       {urlDeImagen(s.imagenUrl) ? (
                         <img src={urlDeImagen(s.imagenUrl)!} alt={`Foto de ${s.denominacion}`} className="h-10 w-10 object-cover rounded" />
@@ -464,13 +482,23 @@ export const Semielaborados = () => {
                     <td className="px-4 py-2">
                       <IndicadorDisponibilidad nivel={s.nivelStock} />
                     </td>
-                    <td className="px-4 py-2 flex gap-2 flex-wrap">
+                    <td className="px-4 py-2 flex gap-2 flex-wrap" onClick={(e) => e.stopPropagation()}>
                       <button className="cursor-pointer bg-gray-700 hover:bg-gray-800 text-white px-3 py-2 rounded" onClick={() => abrirDetalle(s.id)}>
                         Ver detalle y lotes
+                      </button>
+                      <button
+                        className="cursor-pointer bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
+                        onClick={() => anadirExistenciaDesdeFila(s.id)}
+                        disabled={!esAdmin}
+                        title={esAdmin ? undefined : "Solo el administrador puede cargar existencias"}
+                      >
+                        Añadir existencia
                       </button>
                       <button className="cursor-pointer bg-blue-500 hover:bg-blue-600 text-white px-3 py-2 rounded" onClick={() => abrirEdicion(s.id)}>
                         Editar
                       </button>
+                      {/* "Hacer público / Hacer privado" (historia #21.5): un semielaborado desactivado no se ofrece para recetas nuevas. */}
+                      <BotonActivacion nombre={s.denominacion} activo={s.activo !== false} cambiar={(activar) => cambiarActivoProducto(s.id, activar)} onListo={recargar} />
                       {esAdmin && (
                         <button className="cursor-pointer bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded" onClick={() => eliminar(s)}>
                           Eliminar
@@ -816,6 +844,18 @@ export const Semielaborados = () => {
           </Modal>
         </main>
       </div>
+      {confirmacion && (
+        <DialogoConfirmar
+          titulo={confirmacion.titulo}
+          onCancelar={() => setConfirmacion(null)}
+          onConfirmar={async () => {
+            await confirmacion.accion();
+            setConfirmacion(null);
+          }}
+        >
+          {confirmacion.texto}
+        </DialogoConfirmar>
+      )}
       <SnackBar mensaje={avisoGuardado} onCerrar={cerrarAvisoGuardado} />
     </div>
   );

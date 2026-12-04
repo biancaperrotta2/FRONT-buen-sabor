@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { HiOutlineEye, HiOutlineEyeOff } from "react-icons/hi";
 import { Boton } from "./Boton";
 import { ApiError } from "../api/client";
 import { crearEmpleado, type RolApi } from "../services/empleadoService";
@@ -12,7 +13,6 @@ const ROLES: { value: RolApi; label: string }[] = [
   { value: "CAJERO", label: "Cajero" },
   { value: "COCINERO", label: "Cocinero" },
   { value: "REPARTIDOR", label: "Repartidor" },
-  { value: "EMPLEADO", label: "Empleado" },
   { value: "ADMIN", label: "Administrador" },
 ];
 
@@ -23,6 +23,10 @@ export const FormularioEmpleado = ({ onClose, onCreado }: Props) => {
   const [telefono, setTelefono] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  // Historia #16: la contraseña "se llenará con el número de teléfono ingresado". Se sigue llenando
+  // sola mientras no la escriban a mano; tiene un ojo para verla.
+  const [passwordManual, setPasswordManual] = useState(false);
+  const [verPassword, setVerPassword] = useState(false);
   const [rol, setRol] = useState<RolApi>("CAJERO");
   const [error, setError] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
@@ -87,20 +91,40 @@ export const FormularioEmpleado = ({ onClose, onCreado }: Props) => {
         type="tel"
         placeholder="Teléfono"
         value={telefono}
-        onChange={(e) => setTelefono(e.target.value)}
+        onChange={(e) => {
+          setTelefono(e.target.value);
+          if (!passwordManual) setPassword(e.target.value.replace(/\s/g, ""));
+        }}
         required
         className="w-full border rounded-md px-3 py-2 text-sm"
       />
 
-      <input
-        type="password"
-        placeholder="Contraseña (mínimo 6 caracteres)"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        required
-        minLength={6}
-        className="w-full border rounded-md px-3 py-2 text-sm"
-      />
+      <div>
+        <div className="relative">
+          <input
+            type={verPassword ? "text" : "password"}
+            placeholder="Contraseña (mínimo 6 caracteres)"
+            aria-label="Contraseña"
+            value={password}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              setPasswordManual(true);
+            }}
+            required
+            minLength={6}
+            className="w-full border rounded-md px-3 py-2 pr-10 text-sm"
+          />
+          <button
+            type="button"
+            onClick={() => setVerPassword((v) => !v)}
+            aria-label={verPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+            className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
+          >
+            {verPassword ? <HiOutlineEyeOff className="text-lg" /> : <HiOutlineEye className="text-lg" />}
+          </button>
+        </div>
+        {!passwordManual && <p className="text-xs text-gray-500 mt-1">Se completa con el teléfono; el empleado la puede cambiar desde Mi perfil.</p>}
+      </div>
 
       <select
         value={rol}
@@ -123,7 +147,7 @@ export const FormularioEmpleado = ({ onClose, onCreado }: Props) => {
         <Boton
           tipo="submit"
           disabled={guardando}
-          textoBoton={guardando ? "Guardando..." : "Crear empleado"}
+          textoBoton={guardando ? "Guardando..." : "REGISTRAR"}
           estiloBoton="border rounded-md py-2 px-6 font-semibold text-sm bg-[#d6aa7b] text-white hover:bg-[#c69a69] transition disabled:opacity-60"
         />
       </div>

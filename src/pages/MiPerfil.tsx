@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import Footer from "../components/Footer";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { MdClose, MdEdit, MdPerson } from "react-icons/md";
@@ -69,7 +70,7 @@ const MiPerfil = () => {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 flex flex-col">
       {perfil?.esCliente === false || (usuario && usuario.rol !== "CLIENTE") ? (
         <>
           <header className="bg-black text-white px-6 py-4 flex items-center justify-between gap-3">
@@ -135,6 +136,11 @@ const MiPerfil = () => {
       )}
 
       <SnackBar mensaje={snack} onCerrar={cerrarSnack} />
+      {usuario?.rol === "CLIENTE" && (
+        <div className="mt-auto">
+          <Footer />
+        </div>
+      )}
     </div>
   );
 };
