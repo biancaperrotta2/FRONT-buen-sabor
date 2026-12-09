@@ -6,12 +6,14 @@ import Header from "../components/Header";
 import { Modal } from "../components/Modal";
 import { ApiError, apiFetchJson } from "../api/client";
 import {
+  crearPreferenciaPago,
   misPedidos,
   type EstadoPagoApi,
   type EstadoPedidoApi,
   type PedidoResumen,
 } from "../services/pedidoService";
 import { abrirFacturaPorPedido } from "../services/facturaService";
+import MercadoPagoCheckout from "../components/MercadoPagoChechout";
 import { listarInsumosVendibles } from "../services/insumoService";
 import { listarPromocionesVigentes } from "../services/promocionService";
 import { mapearBase } from "../context/ProductosContext";
@@ -112,6 +114,28 @@ export const MisPedidos = () => {
   const [orden, setOrden] = useState<Orden>("recientes");
   const [detalle, setDetalle] = useState<PedidoResumen | null>(null);
   const [abriendoFactura, setAbriendoFactura] = useState<number | null>(null);
+  // Retomar el pago de Mercado Pago si el cliente cerró el diálogo de pago al confirmar la orden.
+  const [preferenciaId, setPreferenciaId] = useState<string | null>(null);
+  const [preparandoPago, setPreparandoPago] = useState(false);
+  const [errorPago, setErrorPago] = useState<string | null>(null);
+
+  useEffect(() => {
+    setPreferenciaId(null);
+    setErrorPago(null);
+  }, [detalle]);
+
+  const handlePagar = async (idPedido: number) => {
+    setPreparandoPago(true);
+    setErrorPago(null);
+    try {
+      const preferencia = await crearPreferenciaPago(idPedido);
+      setPreferenciaId(preferencia.preferenceId);
+    } catch (e) {
+      setErrorPago(e instanceof ApiError ? e.message : "No se pudo iniciar el pago. Probá de nuevo.");
+    } finally {
+      setPreparandoPago(false);
+    }
+  };
 
   // "Repetir orden": mientras busca en el menú, el aviso si algo ya no está, y la confirmación
   // si el carrito ya tenía productos.
@@ -398,6 +422,25 @@ export const MisPedidos = () => {
               <p className="text-gray-700">
                 {nombreFormaPago(detalle.formaPago)} · {ESTADO_PAGO_LABEL[detalle.estadoPago]}
               </p>
+              {detalle.formaPago === "MERCADO_PAGO" &&
+                detalle.estadoPedido === "PENDIENTE" &&
+                (detalle.estadoPago === "PENDIENTE" || detalle.estadoPago === "RECHAZADO") && (
+                  <div className="mt-3">
+                    {preferenciaId ? (
+                      <MercadoPagoCheckout preferenceId={preferenciaId} />
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handlePagar(detalle.id)}
+                        disabled={preparandoPago}
+                        className="w-full bg-amber-700 hover:bg-amber-800 text-white font-semibold py-2 rounded-md text-sm disabled:opacity-60"
+                      >
+                        {preparandoPago ? "Preparando el pago..." : "Pagar con Mercado Pago"}
+                      </button>
+                    )}
+                    {errorPago && <p className="text-red-600 text-xs mt-2">{errorPago}</p>}
+                  </div>
+                )}
             </div>
           </div>
         )}
