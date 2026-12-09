@@ -2,6 +2,7 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import { MdClose, MdOutlineAccountCircle } from "react-icons/md";
 import { decodeToken, getToken, mensajeDeError } from "../api/client";
+import { DialogoConfirmar } from "./DialogoConfirmar";
 import {
   desactivarEmpleado,
   editarEmpleado,
@@ -37,6 +38,8 @@ export const DialogoEditarEmpleado = ({
   const [cargo, setCargo] = useState<RolApi>(empleado.cargo);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Confirmación Sí/No antes de deshabilitar o habilitar la cuenta.
+  const [confirmarBaja, setConfirmarBaja] = useState(false);
 
   // La propia cuenta: no se puede cambiar el cargo ni deshabilitar (el backend también lo rechaza).
   const esPropia = decodeToken(getToken() ?? "")?.id === empleado.id;
@@ -151,7 +154,7 @@ export const DialogoEditarEmpleado = ({
                 <button
                   type="button"
                   disabled={guardando}
-                  onClick={() => ejecutar(() => desactivarEmpleado(empleado.id))}
+                  onClick={() => setConfirmarBaja(true)}
                   className="border border-red-400 text-red-700 rounded-md px-4 py-1.5 text-sm font-semibold hover:bg-red-50 disabled:opacity-60"
                 >
                   DESHABILITAR
@@ -160,7 +163,7 @@ export const DialogoEditarEmpleado = ({
                 <button
                   type="button"
                   disabled={guardando}
-                  onClick={() => ejecutar(() => reactivarEmpleado(empleado.id))}
+                  onClick={() => setConfirmarBaja(true)}
                   className="border border-green-600 text-green-700 rounded-md px-4 py-1.5 text-sm font-semibold hover:bg-green-50 disabled:opacity-60"
                 >
                   HABILITAR
@@ -176,6 +179,22 @@ export const DialogoEditarEmpleado = ({
           </div>
         </div>
       </form>
+      {confirmarBaja && (
+        <DialogoConfirmar
+          titulo={empleado.activo ? "¿Deshabilitar la cuenta?" : "¿Habilitar la cuenta?"}
+          textoSi={empleado.activo ? "Sí, deshabilitar" : "Sí, habilitar"}
+          peligroso={empleado.activo}
+          onCancelar={() => setConfirmarBaja(false)}
+          onConfirmar={async () => {
+            setConfirmarBaja(false);
+            await ejecutar(() => (empleado.activo ? desactivarEmpleado(empleado.id) : reactivarEmpleado(empleado.id)));
+          }}
+        >
+          {empleado.activo
+            ? `${empleado.nombre} ${empleado.apellido} no va a poder ingresar al sistema hasta que lo vuelvas a habilitar.`
+            : `${empleado.nombre} ${empleado.apellido} va a poder volver a ingresar al sistema.`}
+        </DialogoConfirmar>
+      )}
     </div>,
     document.getElementById("modal-root")!
   );

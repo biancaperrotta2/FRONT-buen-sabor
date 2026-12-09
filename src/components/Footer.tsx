@@ -57,7 +57,7 @@ export const Footer = () => {
       {/* PARTE DE DERECHOS DE AUTOR */}
       <div className="bg-[#1E1E1E] py-10 flex justify-center items-center">
         <span className="text-white tracking-tighter font-sm hover:font-semibold hover:tracking-widest transition-all duration-300 ">
-          EL BUEN SABOR 2025 ©
+          EL BUEN SABOR 2026 ©
         </span>
       </div>
     </footer>

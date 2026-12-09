@@ -228,6 +228,8 @@ export interface PedidoResumen {
   motivoCancelacion: string | null;
   // Rechazado ya cobrado por Mercado Pago, con la devolución todavía a cargo del local.
   reintegroPendiente: boolean | null;
+  // Se canceló y el cliente todavía no cerró el aviso.
+  avisoCancelacionPendiente: boolean | null;
   detalles: DetallePedidoResumen[];
 }
 
@@ -262,6 +264,11 @@ export function pedidosDisponiblesEnvio(): Promise<PedidoEntrega[]> {
 // Pedidos que este repartidor ya tomó y todavía no marcó como entregados.
 export function misEntregas(): Promise<PedidoEntrega[]> {
   return apiFetchJson<PedidoEntrega[]>("/pedidos/mis-entregas");
+}
+
+// El cliente cerró el aviso de "tu pedido fue cancelado".
+export function marcarAvisoCancelacionVisto(idPedido: number): Promise<void> {
+  return apiFetchJson<void>(`/pedidos/${idPedido}/aviso-cancelacion/visto`, { method: "PATCH" });
 }
 
 export function tomarPedido(idPedido: number): Promise<PedidoEntrega> {

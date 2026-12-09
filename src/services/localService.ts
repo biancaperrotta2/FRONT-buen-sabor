@@ -8,10 +8,20 @@ export interface Local {
   horarioApertura: string;
   horarioCierre: string;
   abiertoAhora: boolean;
+  // El administrador lo abrió a mano fuera de horario (por ejemplo, para una demostración).
+  abiertoManual: boolean;
 }
 
 export function obtenerLocal(): Promise<Local> {
   return apiFetchJson<Local>("/local");
+}
+
+// Solo ADMIN: interruptor "Abrir el local ahora" del panel de Administración.
+export function cambiarAbiertoManual(abierto: boolean): Promise<Local> {
+  return apiFetchJson<Local>("/local/abierto-manual", {
+    method: "PUT",
+    body: JSON.stringify({ abierto }),
+  });
 }
 
 export const urlComoLlegar = (direccion: string) =>

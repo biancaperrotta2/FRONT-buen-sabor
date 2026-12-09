@@ -78,6 +78,7 @@ export const Empleados = () => {
     try {
       await desactivarEmpleado(empleadoADesactivar.id);
       recargar();
+      setSnack("Se ha actualizado el usuario con éxito");
     } catch (e) {
       setError(`No se pudo desactivar al empleado: ${mensajeDeError(e)}`);
     } finally {
@@ -91,6 +92,7 @@ export const Empleados = () => {
     try {
       await reactivarEmpleado(empleadoAReactivar.id);
       recargar();
+      setSnack("Se ha actualizado el usuario con éxito");
     } catch (e) {
       setError(`No se pudo reactivar al empleado: ${mensajeDeError(e)}`);
     } finally {

@@ -3,7 +3,6 @@ import { LandingPage } from "./pages/LandingPage";
 import { Admin } from "./pages/Admin";
 import { Categorias } from "./pages/Categorias";
 import { Insumos } from "./pages/Insumo";
-import { Productos } from "./pages/Productos";
 import { CategoriaProvider } from "./context/CategoriaContext";
 import { InsumosProvider } from "./context/InsumosContext";
 import { ArticuloManufacturados } from "./pages/ArticuloManufacturado";
@@ -27,6 +26,7 @@ import Reportes from "./pages/Reportes";
 import Facturas from "./pages/Facturas";
 import { ProductosProvider } from "./context/ProductosContext";
 import ProtectedRoute from "./components/ProtectedRoute";
+import AvisoCancelacion from "./components/AvisoCancelacion";
 import MisDirecciones from "./pages/MisDirecciones";
 import MiPerfil from "./pages/MiPerfil";
 
@@ -66,7 +66,6 @@ export const AppRoutes = () => {
                   element={<ProtectedRoute roles={["CAJERO", "ADMIN"]}><Caja /></ProtectedRoute>} />
             <Route path="/categorias" element={<ProtectedRoute roles={["ADMIN"]}><Categorias /></ProtectedRoute>} />
             <Route path="/insumos" element={<ProtectedRoute roles={["ADMIN", "COCINERO"]}><Insumos /></ProtectedRoute>} />
-            <Route path="/productos" element={<Productos />} />
             <Route path="/semielaborados" element={<ProtectedRoute roles={["ADMIN", "COCINERO"]}><Semielaborados /></ProtectedRoute>} />
             <Route path="/manufacturados" element={<ProtectedRoute roles={["ADMIN", "COCINERO"]}><ArticuloManufacturados /></ProtectedRoute>} />
             <Route path="/promociones" element={<ProtectedRoute roles={["ADMIN"]}><Promociones /></ProtectedRoute>} />
@@ -76,6 +75,8 @@ export const AppRoutes = () => {
             <Route path="/facturas" element={<ProtectedRoute roles={["ADMIN"]}><Facturas /></ProtectedRoute>} />
             <Route path="*" element={<div>Ruta no encontrada</div>} />
           </Routes>
+          {/* Aviso al cliente cuando le cancelan una orden (se muestra en cualquier página). */}
+          <AvisoCancelacion />
           </CarritoProvider>
         </ProductosProvider>
       </InsumosProvider>

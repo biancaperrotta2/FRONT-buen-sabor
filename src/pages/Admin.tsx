@@ -13,6 +13,7 @@ import {
 } from "recharts";
 import HeaderAdmin from "../components/HeaderAdmin";
 import SideBar from "../components/SideBar";
+import InterruptorLocal from "../components/InterruptorLocal";
 import { ApiError } from "../api/client";
 import {
   ingresosPorPeriodo,
@@ -135,6 +136,8 @@ export const Admin = () => {
 
         <main className="flex-1 py-10 px-10 pb-10 bg-gray-100 space-y-6">
           <h1 className="text-2xl font-semibold">Administración</h1>
+
+          <InterruptorLocal />
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <Link

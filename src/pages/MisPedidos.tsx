@@ -57,27 +57,51 @@ const ESTADO_PAGO_LABEL: Record<EstadoPagoApi, string> = {
 const ESTADOS_PASADOS: EstadoPedidoApi[] = ["ENTREGADO", "CANCELADO"];
 
 type Pestania = "pendientes" | "pasadas";
-type Orden = "recientes" | "antiguos" | "total-asc" | "total-desc";
+// Enunciado, historia #11: "Ordenar por" con las mismas formas que el catálogo: por precio, por
+// nombre, por tiempo de preparación o predeterminado. Una orden no tiene nombre propio: se usa el
+// de su primer producto. El tiempo es la hora estimada de entrega o retiro.
+type Orden = "recientes" | "precio-asc" | "precio-desc" | "nombre-asc" | "nombre-desc" | "tiempo-asc" | "tiempo-desc";
 
 const OPCIONES_ORDEN: { valor: Orden; etiqueta: string }[] = [
   { valor: "recientes", etiqueta: "Predeterminado (más recientes)" },
-  { valor: "antiguos", etiqueta: "Más antiguos primero" },
-  { valor: "total-asc", etiqueta: "Total: menor a mayor" },
-  { valor: "total-desc", etiqueta: "Total: mayor a menor" },
+  { valor: "precio-asc", etiqueta: "Precio: menor a mayor" },
+  { valor: "precio-desc", etiqueta: "Precio: mayor a menor" },
+  { valor: "nombre-asc", etiqueta: "Nombre: A-Z" },
+  { valor: "nombre-desc", etiqueta: "Nombre: Z-A" },
+  { valor: "tiempo-asc", etiqueta: "Tiempo de preparación: menor" },
+  { valor: "tiempo-desc", etiqueta: "Tiempo de preparación: mayor" },
 ];
 
-// El id crece con cada pedido, así que ordena por fecha y hora de creación sin más datos.
+const nombreDe = (d: PedidoResumen["detalles"][number]) =>
+  d.nombreArticulo ?? d.articuloManufacturado?.denominacion ?? "Producto";
+const nombreDeOrden = (p: PedidoResumen) => (p.detalles[0] ? nombreDe(p.detalles[0]) : "");
+// Fecha + hora estimada, para que una orden de otro día no se mezcle por la hora sola.
+const momentoEstimado = (p: PedidoResumen) => `${p.fechaPedido}T${p.horaEstimadaFinalizacion ?? "00:00:00"}`;
+
+// El id crece con cada pedido; sirve de desempate y de orden predeterminado (más recientes).
 const comparar = (orden: Orden) => (a: PedidoResumen, b: PedidoResumen) => {
+  let r = 0;
   switch (orden) {
-    case "antiguos":
-      return a.id - b.id;
-    case "total-asc":
-      return a.total - b.total;
-    case "total-desc":
-      return b.total - a.total;
-    default:
-      return b.id - a.id;
+    case "precio-asc":
+      r = a.total - b.total;
+      break;
+    case "precio-desc":
+      r = b.total - a.total;
+      break;
+    case "nombre-asc":
+      r = nombreDeOrden(a).localeCompare(nombreDeOrden(b), "es", { sensitivity: "base" });
+      break;
+    case "nombre-desc":
+      r = nombreDeOrden(b).localeCompare(nombreDeOrden(a), "es", { sensitivity: "base" });
+      break;
+    case "tiempo-asc":
+      r = momentoEstimado(a).localeCompare(momentoEstimado(b));
+      break;
+    case "tiempo-desc":
+      r = momentoEstimado(b).localeCompare(momentoEstimado(a));
+      break;
   }
+  return r !== 0 ? r : b.id - a.id;
 };
 
 const formatearFecha = (fecha: string) => {
@@ -87,8 +111,6 @@ const formatearFecha = (fecha: string) => {
 
 const formatearHora = (hora: string | null) => (hora ? hora.slice(0, 5) : "—");
 const pesos = (monto: number) => `$${monto.toLocaleString("es-AR")}`;
-const nombreDe = (d: PedidoResumen["detalles"][number]) =>
-  d.nombreArticulo ?? d.articuloManufacturado?.denominacion ?? "Producto";
 
 // Como la figura 25: "1 - Empanada de carne, 1 - Papas grandes, 1 - Coca Cola 500ml".
 const listarProductos = (pedido: PedidoResumen) =>

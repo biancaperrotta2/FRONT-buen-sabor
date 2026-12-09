@@ -31,7 +31,7 @@ export const DialogoConfirmar = ({
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[10000] bg-black/40 flex items-center justify-center px-4" role="dialog" aria-modal="true" aria-labelledby="titulo-confirmar">
+    <div className="fixed inset-0 z-[10003] bg-black/40 flex items-center justify-center px-4" role="dialog" aria-modal="true" aria-labelledby="titulo-confirmar">
       <div className="bg-white rounded-xl shadow-xl p-6 max-w-sm w-full text-center text-black">
         <h2 id="titulo-confirmar" className="font-semibold text-gray-800 mb-2">
           {titulo}
