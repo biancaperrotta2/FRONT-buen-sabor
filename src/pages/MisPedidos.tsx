@@ -8,6 +8,7 @@ import { ApiError, apiFetchJson } from "../api/client";
 import {
   crearPreferenciaPago,
   misPedidos,
+  verificarPagoMercadoPago,
   type EstadoPagoApi,
   type EstadoPedidoApi,
   type PedidoResumen,
@@ -128,6 +129,15 @@ export const MisPedidos = () => {
     setPreparandoPago(true);
     setErrorPago(null);
     try {
+      // Antes de abrir otro pago, se consulta a Mercado Pago: si el cliente ya pagó y el aviso
+      // todavía no llegó, la orden se marca pagada y no se le cobra dos veces.
+      const verificacion = await verificarPagoMercadoPago(idPedido);
+      if (verificacion.estadoPago === "PAGADO") {
+        const actualizar = (p: PedidoResumen) => (p.id === idPedido ? { ...p, estadoPago: "PAGADO" as EstadoPagoApi } : p);
+        setPedidos((prev) => (prev ? prev.map(actualizar) : prev));
+        setDetalle((prev) => (prev ? actualizar(prev) : prev));
+        return;
+      }
       const preferencia = await crearPreferenciaPago(idPedido);
       setPreferenciaId(preferencia.preferenceId);
     } catch (e) {
