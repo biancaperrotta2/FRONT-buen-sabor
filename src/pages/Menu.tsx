@@ -8,9 +8,8 @@ export const MenuPage = () => {
       <Header />
 
       {/* CONTENIDO DEBAJO DEL HEADER */}
-      <section className="pt-24 relative min-h-screen bg-kraft">
+      <section className="pt-24 relative min-h-screen bg-carbon">
         {/* Capa oscura */}
-        <div className="absolute inset-x-0 top-0 h-64 bg-carbon z-0" />
 
         {/* Contenido principal: buscador, categorías y grilla (ver ContenedorMenu) */}
         <div className="relative z-10">

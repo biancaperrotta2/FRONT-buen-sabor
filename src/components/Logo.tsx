@@ -31,28 +31,27 @@ type PropsLogo = {
 };
 
 const TAMANIOS = {
-  sm: { sello: "h-8 w-8", nombre: "text-lg", bajada: "text-[0.6rem]" },
-  md: { sello: "h-11 w-11", nombre: "text-2xl", bajada: "text-[0.65rem]" },
-  lg: { sello: "h-16 w-16", nombre: "text-4xl", bajada: "text-xs" },
+  sm: { nombre: "text-sm", bajada: "text-[0.6rem]" },
+  md: { nombre: "text-lg", bajada: "text-[0.65rem]" },
+  lg: { nombre: "text-3xl", bajada: "text-xs" },
 };
 
-export const Logo = ({ tono = "oscuro", tamanio = "md", conBajada = true, className = "" }: PropsLogo) => {
+// Logotipo: "EL BUEN SABOR" en Boldonse con el punto final en mostaza. El sello (arriba) queda
+// para el favicon, la factura y espacios chicos.
+export const Logo = ({ tono = "oscuro", tamanio = "md", conBajada = false, className = "" }: PropsLogo) => {
   const t = TAMANIOS[tamanio];
-  const colorNombre = tono === "oscuro" ? "text-white" : "text-carbon";
-  const colorBajada = tono === "oscuro" ? "text-mostaza" : "text-amber-700";
+  const colorNombre = tono === "oscuro" ? "text-pan" : "text-carbon";
+  const colorBajada = tono === "oscuro" ? "text-white/60" : "text-gray-600";
   return (
-    <span className={`inline-flex items-center gap-3 ${className}`}>
-      <SelloBuenSabor className={`${t.sello} shrink-0`} />
-      <span className="flex flex-col leading-none">
-        <span className={`font-display font-semibold uppercase tracking-wide whitespace-nowrap ${t.nombre} ${colorNombre}`}>
-          El Buen Sabor
-        </span>
-        {conBajada && (
-          <span className={`mt-1 whitespace-nowrap font-sans font-semibold uppercase tracking-[0.2em] ${t.bajada} ${colorBajada}`}>
-            Hamburguesas · Godoy Cruz
-          </span>
-        )}
+    <span className={`inline-flex flex-col leading-none ${className}`}>
+      <span className={`font-display uppercase whitespace-nowrap ${t.nombre} ${colorNombre}`}>
+        El Buen Sabor<span className="text-mostaza">.</span>
       </span>
+      {conBajada && (
+        <span className={`mt-2 whitespace-nowrap font-sans font-medium uppercase tracking-[0.2em] ${t.bajada} ${colorBajada}`}>
+          Hamburguesas · Godoy Cruz
+        </span>
+      )}
     </span>
   );
 };

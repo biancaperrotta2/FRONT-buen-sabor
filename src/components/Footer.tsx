@@ -17,7 +17,7 @@ export const Footer = () => {
       {/* PARTE DE REDES */}
       <div className="bg-carbon py-14 flex justify-center gap-10 flex-col items-center">
         <button type="button" onClick={() => navigate("/")} className="cursor-pointer" aria-label="El Buen Sabor, ir al inicio">
-          <Logo tono="oscuro" tamanio="lg" />
+          <Logo tono="oscuro" tamanio="lg" conBajada />
         </button>
         <nav aria-label="Secciones del inicio" className="flex flex-wrap justify-center gap-x-8 gap-y-3 px-4">
           {SECCIONES.map((s) => (

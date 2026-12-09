@@ -1,5 +1,4 @@
 import type { FC } from "react";
-import { SelloBuenSabor } from "../components/Logo";
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { solicitarRecuperacionContrasena } from "../services/authFirebaseService";
@@ -38,13 +37,10 @@ const RecuperarContrasena: FC = () => {
         />
         <div className="absolute inset-0 bg-black/50 z-10" />
         <div className="absolute text-white text-center px-6 z-20 m-auto top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
-          <div className="flex flex-col items-center gap-5">
-            <SelloBuenSabor className="h-20 w-20" />
-            <h1 className="titulo-cartel text-5xl">
-              El Buen Sabor
-              <span className="mt-2 block text-3xl text-mostaza">Casero &amp; delicioso</span>
-            </h1>
-          </div>
+          <h1 className="titulo-cartel text-pan text-3xl xl:text-4xl">
+            El Buen Sabor<span className="text-mostaza">.</span>
+            <span className="mt-3 block text-xl xl:text-2xl text-mostaza">Casero &amp; delicioso</span>
+          </h1>
         </div>
       </div>
 

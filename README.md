@@ -118,7 +118,7 @@ src/
 
 ## Identidad visual
 
-Paleta (carbón, mostaza, ketchup y kraft), tipografías (Oswald para títulos, Inter para texto, instaladas como paquetes), logo y reglas de cada superficie: ver [DESIGN.md](DESIGN.md). El contexto de producto está en [PRODUCT.md](PRODUCT.md).
+Paleta (carbón con mostaza como único acento), tipografías (Boldonse para títulos, Outfit para texto, instaladas como paquetes), logo y reglas de cada superficie: ver [DESIGN.md](DESIGN.md). El contexto de producto está en [PRODUCT.md](PRODUCT.md).
 
 ## 4. Integrantes
 - Cerutti Paolo

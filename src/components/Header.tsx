@@ -35,11 +35,11 @@ const Header = () => {
   return (
     <header className="fixed top-0 left-0 w-full z-50 flex justify-between items-center h-20 md:h-24 px-4 md:px-6 lg:px-10 gap-3 bg-carbon/90 backdrop-blur-md border-b border-white/10">
       <button type="button" onClick={() => navigate("/")} className="cursor-pointer" aria-label="El Buen Sabor, ir al inicio">
-        <span className="md:hidden"><Logo tono="oscuro" tamanio="sm" conBajada={false} /></span>
+        <span className="md:hidden"><Logo tono="oscuro" tamanio="sm" /></span>
         <span className="hidden md:inline-flex"><Logo tono="oscuro" tamanio="md" /></span>
       </button>
 
-      <nav className="hidden md:flex gap-8 lg:gap-12 text-white font-display font-medium uppercase tracking-[0.12em] text-base lg:text-lg items-center">
+      <nav className="hidden md:flex gap-8 lg:gap-12 text-pan/90 font-sans font-medium text-[0.95rem] items-center">
         <button type="button" onClick={() => irASeccion(navigate, location.pathname, "nosotros")} className={ESTILO_NAV}>
           Nosotros
         </button>

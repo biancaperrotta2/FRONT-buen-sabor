@@ -4,6 +4,7 @@ import { Footer } from "../components/Footer";
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Header from "../components/Header";
+import FranjaProductos from "../components/FranjaProductos";
 import { obtenerLocal, urlComoLlegar, type Local } from "../services/localService";
 import { CONTACTO } from "../utils/secciones";
 
@@ -49,24 +50,25 @@ export const LandingPage = () => {
         <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/35 to-black/75 z-0">
           <Header></Header>
           <div className="h-full relative z-10 flex flex-col items-center justify-center text-center px-6 pt-16">
-            <h1 className="titulo-cartel text-white text-6xl md:text-7xl lg:text-8xl">
-              El Buen Sabor
-              <span className="block text-mostaza">Casero &amp; delicioso</span>
+            <h1 className="titulo-cartel text-pan text-4xl sm:text-5xl md:text-6xl lg:text-7xl">
+              El Buen Sabor<span className="text-mostaza">.</span>
+              <span className="mt-2 block text-mostaza">Casero &amp; delicioso</span>
             </h1>
-            <p className="mt-6 max-w-xl text-lg md:text-xl text-white/90">
+            <p className="mt-7 max-w-xl text-lg md:text-xl text-pan/85">
               Hamburguesas estilo gourmet caseras, pensadas para vos.
             </p>
             <div className="mt-10 flex flex-wrap justify-center gap-4">
               <button type="button" onClick={() => navigate("/menupage")} className="inline-flex items-center justify-center bg-mostaza text-carbon font-semibold py-3.5 px-10 text-lg rounded-full hover:bg-amber-300 transition-colors">
                 Ver el menú
               </button>
-              <a href="#donde-estamos" className="inline-flex items-center justify-center text-white font-semibold border border-white/60 py-3.5 px-8 rounded-full hover:bg-white hover:text-carbon transition-colors">
+              <a href="#donde-estamos" className="inline-flex items-center justify-center text-pan font-semibold border border-pan/50 py-3.5 px-8 rounded-full hover:border-mostaza hover:text-mostaza transition-colors">
                 Dónde estamos
               </a>
             </div>
           </div>
         </div>
       </section>
+      <FranjaProductos />
       {/* SECCION PROMOS Y BEBIDAS */}
       <section className="h-90 flex">
         <div className="relative w-1/2 bg-fondo-promo bg-cover bg-no-repeat bg-center">
@@ -78,11 +80,11 @@ export const LandingPage = () => {
                   alt="iconoPromos"
                   className="w-14 h-14"
                 />
-                <h2 className="titulo-cartel text-white text-4xl md:text-5xl">Promos</h2>
+                <h2 className="titulo-cartel text-pan text-3xl md:text-4xl">Promos<span className="text-mostaza">.</span></h2>
                 <Boton
                   textoBoton={"Ver promos"}
                   onClick={() => navigate("/menupage")}
-                  estiloBoton={"inline-flex items-center justify-center text-white font-semibold border border-white/60 py-2.5 px-8 rounded-full hover:bg-white hover:text-carbon transition-colors"}
+                  estiloBoton={"inline-flex items-center justify-center text-pan font-semibold border border-pan/50 py-2.5 px-8 rounded-full hover:border-mostaza hover:text-mostaza transition-colors"}
                 />
               </div>
             </div>
@@ -97,11 +99,11 @@ export const LandingPage = () => {
                   alt="iconoBebidas"
                   className="w-14 h-14"
                 />
-                <h2 className="titulo-cartel text-white text-4xl md:text-5xl">Bebidas</h2>
+                <h2 className="titulo-cartel text-pan text-3xl md:text-4xl">Bebidas<span className="text-mostaza">.</span></h2>
                 <Boton
                   textoBoton={"Ver bebidas"}
                   onClick={() => navigate("/menupage")}
-                  estiloBoton={"inline-flex items-center justify-center text-white font-semibold border border-white/60 py-2.5 px-8 rounded-full hover:bg-white hover:text-carbon transition-colors"}
+                  estiloBoton={"inline-flex items-center justify-center text-pan font-semibold border border-pan/50 py-2.5 px-8 rounded-full hover:border-mostaza hover:text-mostaza transition-colors"}
                 />
               </div>
             </div>
@@ -109,8 +111,8 @@ export const LandingPage = () => {
         </div>
       </section>
       {/* SECCION COMO FUNCIONA */}
-      <section id="como-funciona" className="scroll-mt-24 bg-kraft py-24 px-4 flex flex-col items-center gap-14">
-        <h2 className="titulo-cartel text-carbon text-4xl md:text-5xl text-center">¿Cómo funciona?</h2>
+      <section id="como-funciona" className="scroll-mt-24 bg-carbon py-24 px-4 flex flex-col items-center gap-14">
+        <h2 className="titulo-cartel text-pan text-3xl md:text-4xl text-center">¿Cómo funciona?</h2>
         <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 max-w-6xl w-full">
           {PASOS.map((p, i) => (
             <li key={p.titulo} className="flex flex-col items-center text-center gap-3">
@@ -118,31 +120,31 @@ export const LandingPage = () => {
                 <svg className="w-9 h-9 text-carbon" fill="none" stroke="currentColor" strokeWidth={1.7} viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d={ICONOS[p.icono]} />
                 </svg>
-                <span className="absolute -top-1 -right-1 w-8 h-8 rounded-full bg-carbon text-mostaza font-display font-semibold text-base leading-8 tabular-nums" aria-hidden="true">
+                <span className="absolute -top-1 -right-1 w-8 h-8 rounded-full bg-pan text-carbon font-sans font-bold text-base leading-8 tabular-nums" aria-hidden="true">
                   {i + 1}
                 </span>
               </div>
-              <h3 className="mt-2 text-2xl text-carbon uppercase">{p.titulo}</h3>
-              <p className="text-gray-700 max-w-64 leading-relaxed">{p.texto}</p>
+              <h3 className="mt-2 font-display uppercase text-lg text-pan">{p.titulo}</h3>
+              <p className="text-pan/70 max-w-64 leading-relaxed">{p.texto}</p>
             </li>
           ))}
         </ol>
         <Boton
           textoBoton={"Ver el menú"}
           onClick={() => navigate("/menupage")}
-          estiloBoton={"inline-flex items-center justify-center bg-carbon text-white font-semibold py-3 px-8 rounded-full hover:bg-gray-800 transition-colors"}
+          estiloBoton={"inline-flex items-center justify-center bg-mostaza text-carbon font-semibold py-3 px-8 rounded-full hover:bg-amber-300 transition-colors"}
         />
       </section>
       {/* SECCION SOBRE NOSOTROS */}
-      <section id="nosotros" className="scroll-mt-24 bg-crema">
+      <section id="nosotros" className="scroll-mt-24 bg-carbon-claro">
         {/* PARTE SOBRE EL LOCAL */}
         <div className="flex justify-center px-6 py-24">
           <div className="max-w-3xl flex flex-col items-center gap-8">
-            <h2 className="titulo-cartel text-carbon text-5xl md:text-6xl text-center">
-              El Buen Sabor
-              <span className="block text-amber-700">Burger Haus</span>
+            <h2 className="titulo-cartel text-pan text-3xl md:text-5xl text-center">
+              El Buen Sabor<span className="text-mostaza">.</span>
+              <span className="mt-2 block text-mostaza">Burger Haus</span>
             </h2>
-            <p className="text-center text-lg leading-relaxed text-gray-800">
+            <p className="text-center text-lg leading-relaxed text-pan/80">
               Somos más que una hamburguesería, somos una experiencia
               gastronómica en Mendoza. En cada bocado, fusionamos ingredientes
               de calidad, creatividad y pasión por la comida. Creemos en los
@@ -156,7 +158,7 @@ export const LandingPage = () => {
         {/* PARTE MENU HAMBURGUESAS */}
         <div className="bg-carbon px-6 py-20 flex flex-col items-center gap-12">
           <div className="flex flex-col items-center gap-6 text-center">
-            <h2 className="titulo-cartel text-white text-4xl md:text-5xl">Nuestras hamburguesas</h2>
+            <h2 className="titulo-cartel text-pan text-3xl md:text-4xl">Nuestras hamburguesas<span className="text-mostaza">.</span></h2>
             <Boton
               textoBoton={"Ver el menú completo"}
               onClick={() => navigate("/menupage")}
@@ -193,10 +195,10 @@ export const LandingPage = () => {
         </div>
         {/* PARTE SOBRE EL STAFF */}
         <div className="px-6 py-24 grid gap-12 lg:grid-cols-2 items-center max-w-6xl mx-auto">
-          <div className="aspect-[16/10] w-full rounded-xl bg-fondo-staff bg-center bg-no-repeat bg-cover shadow-[0_18px_40px_-20px_rgba(28,24,21,0.55)]"></div>
+          <div className="aspect-[16/10] w-full rounded-xl bg-fondo-staff bg-center bg-no-repeat bg-cover shadow-[0_18px_40px_-20px_rgba(0,0,0,0.6)]"></div>
           <div className="flex flex-col gap-5">
-            <h2 className="titulo-cartel text-carbon text-4xl md:text-5xl">Nuestro staff</h2>
-            <p className="text-lg leading-relaxed text-gray-800">
+            <h2 className="titulo-cartel text-pan text-3xl md:text-4xl">Nuestro staff<span className="text-mostaza">.</span></h2>
+            <p className="text-lg leading-relaxed text-pan/80">
               Nos especializamos en creación de productos gourmet, donde la
               prioridad esta puesta en la calidad como en la elección de los
               mejores productos frescos y naturales, sin agregado de
@@ -204,7 +206,7 @@ export const LandingPage = () => {
               hamburguesas gourmet de estilo casero, llenas de sabor, pan de
               elaboración propia y salsas especiales.
             </p>
-            <p className="text-lg leading-relaxed text-gray-800">
+            <p className="text-lg leading-relaxed text-pan/80">
               En <b>EL BUEN SABOR</b> estamos en esos pequeños detalles,
               brindándote una cálida experiencia para que te sientas comiendo en
               casa.
@@ -213,46 +215,46 @@ export const LandingPage = () => {
         </div>
       </section>
       {/* SECCION DONDE ESTAMOS */}
-      <section id="donde-estamos" className="scroll-mt-24 bg-kraft py-24 px-4 flex flex-col items-center gap-12">
-        <h2 className="titulo-cartel text-carbon text-4xl md:text-5xl text-center">Dónde estamos</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-8 max-w-4xl w-full text-black">
+      <section id="donde-estamos" className="scroll-mt-24 bg-carbon py-24 px-4 flex flex-col items-center gap-12">
+        <h2 className="titulo-cartel text-pan text-3xl md:text-4xl text-center">Dónde estamos<span className="text-mostaza">.</span></h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-8 max-w-4xl w-full text-pan">
           <div className="flex flex-col gap-1">
-            <span className="text-xs font-semibold text-amber-700 uppercase tracking-[0.18em]">DIRECCIÓN</span>
+            <span className="text-xs font-semibold text-mostaza uppercase tracking-[0.18em]">DIRECCIÓN</span>
             <span className="text-lg">{local?.direccion ?? "Panamericana 1321, Godoy Cruz"}, Mendoza</span>
             <a
               href={urlComoLlegar(`${local?.direccion ?? "Panamericana 1321, Godoy Cruz"}, Mendoza`)}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-sm underline underline-offset-4 text-gray-700 hover:text-black w-fit"
+              className="text-sm underline underline-offset-4 text-pan/70 hover:text-mostaza w-fit"
             >
               ¿Cómo llegar?
             </a>
           </div>
           <div className="flex flex-col gap-1">
-            <span className="text-xs font-semibold text-amber-700 uppercase tracking-[0.18em]">HORARIO</span>
+            <span className="text-xs font-semibold text-mostaza uppercase tracking-[0.18em]">HORARIO</span>
             <span className="text-lg">
               Todos los días de {local?.horarioApertura.slice(0, 5) ?? "18:00"} a {local?.horarioCierre.slice(0, 5) ?? "00:00"} hs
             </span>
             {local && (
-              <span className={`text-sm font-medium ${local.abiertoAhora ? "text-green-700" : "text-red-700"}`}>
+              <span className={`text-sm font-medium ${local.abiertoAhora ? "text-green-300" : "text-red-300"}`}>
                 {local.abiertoAhora ? "Abierto ahora" : "Cerrado ahora"}
               </span>
             )}
           </div>
           <div className="flex flex-col gap-1">
-            <span className="text-xs font-semibold text-amber-700 uppercase tracking-[0.18em]">TELÉFONO</span>
-            <a href={CONTACTO.telefonoHref} className="text-lg underline underline-offset-4 hover:text-amber-700 w-fit">
+            <span className="text-xs font-semibold text-mostaza uppercase tracking-[0.18em]">TELÉFONO</span>
+            <a href={CONTACTO.telefonoHref} className="text-lg underline underline-offset-4 hover:text-mostaza w-fit">
               {CONTACTO.telefono}
             </a>
           </div>
           <div className="flex flex-col gap-1">
-            <span className="text-xs font-semibold text-amber-700 uppercase tracking-[0.18em]">EMAIL</span>
-            <a href={`mailto:${CONTACTO.email}`} className="text-lg underline underline-offset-4 hover:text-amber-700 w-fit break-all">
+            <span className="text-xs font-semibold text-mostaza uppercase tracking-[0.18em]">EMAIL</span>
+            <a href={`mailto:${CONTACTO.email}`} className="text-lg underline underline-offset-4 hover:text-mostaza w-fit break-all">
               {CONTACTO.email}
             </a>
           </div>
           <div className="flex flex-col gap-2 md:col-span-2">
-            <span className="text-xs font-semibold text-amber-700 uppercase tracking-[0.18em]">REDES</span>
+            <span className="text-xs font-semibold text-mostaza uppercase tracking-[0.18em]">REDES</span>
             <div className="flex flex-wrap gap-3">
               {CONTACTO.redes.map((r) => (
                 <a
@@ -260,7 +262,7 @@ export const LandingPage = () => {
                   href={r.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 bg-carbon text-white px-4 py-2 rounded-full hover:bg-gray-800 transition-colors"
+                  className="flex items-center gap-2 border border-pan/25 text-pan px-4 py-2 rounded-full hover:border-mostaza hover:text-mostaza transition-colors"
                 >
                   <img src={r.icono} alt="" className="w-5 h-5" />
                   {r.nombre}
@@ -271,12 +273,12 @@ export const LandingPage = () => {
         </div>
       </section>
       {/* SECCION PARA VOLVER ARRIBA */}
-      <section className="py-10 flex justify-center items-center bg-crema border-t border-gray-200">
+      <section className="py-10 flex justify-center items-center bg-carbon border-t border-white/10">
         <div>
           <Boton
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
             textoBoton={"Volver arriba"}
-            estiloBoton={"inline-flex items-center justify-center text-carbon font-semibold border border-carbon/40 py-2.5 px-8 rounded-full hover:bg-carbon hover:text-white transition-colors"}
+            estiloBoton={"inline-flex items-center justify-center text-pan font-semibold border border-pan/40 py-2.5 px-8 rounded-full hover:border-mostaza hover:text-mostaza transition-colors"}
           ></Boton>
         </div>
       </section>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { SelloBuenSabor } from "../components/Logo";
+import Logo from "../components/Logo";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { ApiError } from "../api/client";
@@ -219,14 +219,13 @@ export const Repartidor = () => {
   return (
     <div className="min-h-screen bg-gray-100">
       <header className="bg-carbon text-white border-b border-white/10 px-6 h-16 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <SelloBuenSabor className="h-9 w-9" />
-          <div className="leading-tight">
-            <h1 className="font-display text-lg font-semibold uppercase tracking-wide">
-              El Buen Sabor <span className="text-mostaza">· Entregas</span>
-            </h1>
-            {usuario && <p className="text-xs text-white/70">Hola, {usuario.nombre}</p>}
-          </div>
+        <div className="flex items-center gap-4">
+          <h1 className="leading-none">
+            <Logo tono="oscuro" tamanio="sm" />
+            <span className="sr-only"> · Entregas</span>
+          </h1>
+          <span className="rounded-full bg-mostaza px-2.5 py-1 text-xs font-semibold text-carbon">Entregas</span>
+          {usuario && <p className="hidden sm:block text-sm text-white/70">Hola, {usuario.nombre}</p>}
         </div>
         <div className="flex items-center gap-3">
           <button

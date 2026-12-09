@@ -8,6 +8,7 @@ import { useCategoria } from "../context/CategoriaContext";
 import { listarPromocionesVigentes } from "../services/promocionService";
 import { listarInsumosVendibles } from "../services/insumoService";
 import { obtenerLocal, urlComoLlegar, type Local } from "../services/localService";
+import { apiFetch } from "../api/client";
 import type { ArticuloManufacturado } from "../classes/ArticuloManufacturadoClass";
 import type { ArticuloInsumo } from "../classes/ArticuloInsumoClass";
 import { Promocion } from "../classes/PromocionClass";
@@ -58,6 +59,8 @@ const ContenedorMenu = () => {
   const [insumosVendibles, setInsumosVendibles] = useState<ArticuloInsumo[]>([]);
   const [productoSeleccionado, setProductoSeleccionado] = useState<ArticuloMenu | null>(null);
   const [local, setLocal] = useState<Local | null>(null);
+  // Producto más vendido del último año: lleva la etiqueta "La más pedida".
+  const [idMasPedido, setIdMasPedido] = useState<number | null>(null);
   const [verDescuento, setVerDescuento] = useState(false);
 
   const [busqueda, setBusqueda] = useState("");
@@ -74,6 +77,9 @@ const ContenedorMenu = () => {
       .then(setInsumosVendibles)
       .catch((error) => console.error("Error al obtener bebidas y otros:", error));
     obtenerLocal().then(setLocal).catch(() => setLocal(null));
+    apiFetch("/local/mas-pedido")
+      .then(async (r) => (r.status === 200 ? setIdMasPedido((await r.json()).idArticulo) : null))
+      .catch(() => null);
   }, []);
 
   // Cualquier cambio de filtro u orden vuelve a la primera página.
@@ -217,7 +223,7 @@ const ContenedorMenu = () => {
 
   const estiloChip = (activo: boolean) =>
     `shrink-0 px-4 py-2 rounded-full text-sm border transition select-none ${
-      activo ? "bg-carbon border-carbon text-mostaza font-semibold" : "bg-white border-gray-300 text-gray-700 hover:border-carbon"
+      activo ? "bg-mostaza border-mostaza text-carbon font-semibold" : "bg-transparent border-white/15 text-pan/80 hover:border-mostaza hover:text-mostaza"
     }`;
 
   const raizSeleccionada = seleccion.tipo === "categoria" ? seleccion.raizId : null;
@@ -226,11 +232,11 @@ const ContenedorMenu = () => {
 
   return (
     <main className="px-4 py-8">
-      <div className="w-full max-w-5xl mx-auto rounded-2xl bg-crema shadow-[0_24px_48px_-24px_rgba(28,24,21,0.45)] ring-1 ring-black/5 p-5 sm:p-8">
-        <h2 className="titulo-cartel text-3xl text-carbon">
-          Encontrá las mejores ofertas <span className="text-amber-700">en Mendoza</span>
+      <div className="w-full max-w-5xl mx-auto rounded-2xl bg-carbon-claro ring-1 ring-white/5 p-5 sm:p-8">
+        <h2 className="titulo-cartel text-2xl sm:text-3xl text-pan">
+          Encontrá las mejores ofertas <span className="text-mostaza">en Mendoza.</span>
         </h2>
-        <p className="mt-1 text-sm text-gray-600 mb-4">Nuestras hamburguesas, acompañamientos, combos y bebidas.</p>
+        <p className="mt-2 text-sm text-pan/70 mb-5">Nuestras hamburguesas, acompañamientos, combos y bebidas.</p>
         <form
           role="search"
           onSubmit={(e) => {
@@ -245,17 +251,17 @@ const ContenedorMenu = () => {
             onChange={(e) => setBusqueda(e.target.value)}
             placeholder="Por ejemplo, hamburguesa, papas, cerveza..."
             aria-label="Buscar por producto, categoría o palabra clave"
-            className="flex-1 min-w-0 border border-gray-300 bg-white rounded-full px-4 py-2.5 text-sm text-carbon placeholder:text-gray-500 focus:outline-none focus:border-amber-600 focus:ring-2 focus:ring-mostaza/40"
+            className="flex-1 min-w-0 border border-white/15 bg-carbon rounded-full px-4 py-2.5 text-sm text-pan placeholder:text-pan/45 focus:outline-none focus:border-mostaza focus:ring-2 focus:ring-mostaza/30"
           />
           <button type="submit" className="bg-mostaza hover:bg-amber-300 text-carbon text-sm font-semibold px-6 sm:px-10 rounded-full transition-colors">
             Buscar
           </button>
         </form>
 
-        <div className="flex flex-col sm:flex-row items-stretch bg-carbon rounded-xl overflow-hidden mb-8 sm:h-36">
+        <div className="flex flex-col sm:flex-row items-stretch bg-carbon rounded-xl overflow-hidden mb-8 sm:h-36 ring-1 ring-white/5">
           <div className="flex-1 p-5">
-            <p className="titulo-cartel text-3xl text-mostaza">10% Descuento</p>
-            <p className="mt-1 text-sm text-white/80 mb-3">Si retirás tu pedido en nuestro local</p>
+            <p className="titulo-cartel text-2xl text-mostaza">10% Descuento</p>
+            <p className="mt-1 text-sm text-pan/80 mb-3">Si retirás tu pedido en nuestro local</p>
             <button
               type="button"
               onClick={() => setVerDescuento(true)}
@@ -268,13 +274,13 @@ const ContenedorMenu = () => {
         </div>
 
         <div className="flex items-center justify-between gap-3 mb-3">
-          <h3 className="titulo-cartel text-2xl text-carbon">Categorías</h3>
+          <h3 className="titulo-cartel text-xl text-pan">Categorías<span className="text-mostaza">.</span></h3>
           <label className="text-sm">
             <select
               aria-label="Ordenar por"
               value={orden}
               onChange={(e) => setOrden(e.target.value as Orden)}
-              className="border border-gray-300 rounded-md px-3 py-1.5 bg-white text-gray-700"
+              className="border border-white/15 rounded-full px-3 py-1.5 bg-carbon text-pan focus:outline-none focus:border-mostaza"
             >
               <option value="predeterminado" disabled hidden>
                 Ordenar por
@@ -350,7 +356,7 @@ const ContenedorMenu = () => {
 
         <div ref={grillaRef} className="scroll-mt-28 mt-6">
           {texto && filtrados.length > 0 && (
-            <p className="text-sm text-gray-600 mb-3">
+            <p className="text-sm text-pan/70 mb-3">
               {filtrados.length} {filtrados.length === 1 ? "resultado" : "resultados"} para "{busqueda.trim()}"
             </p>
           )}
@@ -364,6 +370,7 @@ const ContenedorMenu = () => {
                     producto={producto}
                     etiquetas={etiquetasDe(producto)}
                     onClick={() => setProductoSeleccionado(producto)}
+                    masPedido={producto.id === idMasPedido}
                   />
                 ))}
               </div>
@@ -375,13 +382,14 @@ const ContenedorMenu = () => {
                     totalElementos={filtrados.length}
                     tamanio={POR_PAGINA}
                     onCambiarPagina={irAPagina}
+                    oscuro
                   />
                 </div>
               )}
             </>
           ) : (
             <div className="text-center py-10">
-              <p className="text-gray-700 mb-4">
+              <p className="text-pan/80 mb-4">
                 {hayFiltro
                   ? `No encontramos productos${texto ? ` para "${busqueda.trim()}"` : " en esta categoría"}.`
                   : "Todavía no hay productos cargados en el menú."}
