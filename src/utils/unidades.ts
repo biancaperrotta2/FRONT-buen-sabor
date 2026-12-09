@@ -32,3 +32,10 @@ export function unidadBase(unidad: string | null | undefined): string {
   if (u === "ml" || u.startsWith("mililitro")) return "l";
   return unidad ?? "";
 }
+
+// Abreviatura para tablas angostas ("Gramos" → "g"). Si no la reconoce, devuelve el nombre tal cual.
+export function abreviarUnidad(unidad: string | null | undefined): string {
+  const clave = (unidad ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+  const abreviaturas: Record<string, string> = { gramos: "g", gramo: "g", kilos: "kg", kilo: "kg", kilogramos: "kg", litros: "l", litro: "l", mililitros: "ml", unidad: "u.", unidades: "u." };
+  return abreviaturas[clave] ?? (unidad ?? "");
+}

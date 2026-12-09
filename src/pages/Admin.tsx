@@ -134,7 +134,7 @@ export const Admin = () => {
       <div className="flex flex-1 overflow-auto">
         <SideBar />
 
-        <main className="flex-1 py-10 px-10 pb-10 bg-gray-100 space-y-6">
+        <main className="flex-1 min-w-0 py-10 px-6 lg:px-8 pb-10 bg-gray-100 space-y-6">
           <h1 className="text-2xl font-semibold">Administración</h1>
 
           <InterruptorLocal />

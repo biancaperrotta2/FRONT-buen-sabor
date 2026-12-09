@@ -336,7 +336,7 @@ export const Promociones = () => {
       <HeaderAdmin />
       <div className="flex flex-1 overflow-auto">
         <SideBar />
-        <main className="flex-1 py-10 px-10 pb-10 bg-gray-100">
+        <main className="flex-1 min-w-0 py-10 px-6 lg:px-8 pb-10 bg-gray-100">
           <div className="flex justify-between items-center pb-4">
             <h1 className="text-2xl font-semibold">Promociones</h1>
             <Boton
@@ -361,12 +361,12 @@ export const Promociones = () => {
             <table className="min-w-full text-sm text-gray-700">
               <thead className="bg-gray-200 text-gray-700 font-semibold">
                 <tr>
-                  <th className="px-4 py-3 text-left">Foto</th>
-                  <EncabezadoOrdenable campo="nombre" etiqueta="Nombre" ordenarPor={ordenarPor} direccion={direccion} onClick={alClickearColumna} />
-                  <th className="px-4 py-3 text-left">Descripción</th>
-                  <EncabezadoOrdenable campo="precioVenta" etiqueta="Precio" ordenarPor={ordenarPor} direccion={direccion} onClick={alClickearColumna} />
-                  <th className="px-4 py-3 text-left">Estado</th>
-                  <th className="px-4 py-3 text-left">Acciones</th>
+                  <th className="px-3 py-3 text-left">Foto</th>
+                  <EncabezadoOrdenable campo="nombre" etiqueta="Nombre" ordenarPor={ordenarPor} direccion={direccion} onClick={alClickearColumna} relleno="px-3" />
+                  <th className="px-3 py-3 text-left">Descripción</th>
+                  <EncabezadoOrdenable campo="precioVenta" etiqueta="Precio" ordenarPor={ordenarPor} direccion={direccion} onClick={alClickearColumna} relleno="px-3" />
+                  <th className="px-3 py-3 text-left">Estado</th>
+                  <th className="px-3 py-3 text-left">Acciones</th>
                 </tr>
               </thead>
               <tbody>
@@ -379,7 +379,7 @@ export const Promociones = () => {
                 )}
                 {promociones.map((promo) => (
                   <tr key={promo.id} className="border-b">
-                    <td className="px-4 py-2">
+                    <td className="px-3 py-2">
                       {urlDeImagen(promo.urlImagen) ? (
                         <img
                           src={urlDeImagen(promo.urlImagen)!}
@@ -391,10 +391,10 @@ export const Promociones = () => {
                         <span className="text-gray-400">—</span>
                       )}
                     </td>
-                    <td className="px-4 py-2">{promo.nombre}</td>
-                    <td className="px-4 py-2">{promo.descripcionDescuento}</td>
-                    <td className="px-4 py-2">${promo.precioVenta}</td>
-                    <td className="px-4 py-2">
+                    <td className="px-3 py-2">{promo.nombre}</td>
+                    <td className="px-3 py-2">{promo.descripcionDescuento}</td>
+                    <td className="px-3 py-2">${promo.precioVenta}</td>
+                    <td className="px-3 py-2">
                       <span
                         className={`text-xs font-semibold px-2 py-1 rounded-full ${
                           promo.activo ? "bg-green-100 text-green-800" : "bg-gray-200 text-gray-600"
@@ -403,16 +403,16 @@ export const Promociones = () => {
                         {promo.activo ? "Activo" : "Inactivo"}
                       </span>
                     </td>
-                    <td className="px-4 py-2 flex gap-2">
+                    <td className="px-3 py-2 whitespace-nowrap space-x-2">
                       <button
-                        className="cursor-pointer bg-blue-500 hover:bg-blue-600 text-white px-3 py-2 rounded"
+                        className="cursor-pointer bg-blue-500 hover:bg-blue-600 text-white px-2 py-1.5 text-[13px] rounded"
                         onClick={() => abrirModalEditar(promo)}
                       >
                         Editar
                       </button>
                       <button
                         disabled={procesando === promo.id}
-                        className={`cursor-pointer px-3 py-2 rounded text-white disabled:opacity-60 ${
+                        className={`cursor-pointer px-2 py-1.5 text-[13px] rounded text-white disabled:opacity-60 ${
                           promo.activo ? "bg-red-500 hover:bg-red-600" : "bg-green-600 hover:bg-green-700"
                         }`}
                         onClick={() => handleCambiarEstado(promo)}

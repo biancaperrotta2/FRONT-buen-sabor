@@ -15,7 +15,7 @@ import type { UnidadMedida } from "../classes/UnidadMedidaClass";
 import { useInsumos } from "../context/InsumosContext";
 import { apiFetchJson, mensajeDeError } from "../api/client";
 import { useCategoria } from "../context/CategoriaContext";
-import { convertirCantidad, factorDeUnidad } from "../utils/unidades";
+import { abreviarUnidad, convertirCantidad, factorDeUnidad } from "../utils/unidades";
 import { subirImagen } from "../services/imagenService";
 import { DetalleInsumoAdmin } from "../components/DetalleArticuloAdmin";
 import { AnadirExistenciaDesdeFila } from "../components/ExistenciasInsumo";
@@ -245,7 +245,7 @@ export const Insumos = () => {
       <div className="flex flex-1 overflow-auto">
         <SideBar />
 
-        <main className="flex-1 py-10 px-10 pb-10 bg-gray-100">
+        <main className="flex-1 min-w-0 py-10 px-6 lg:px-8 pb-10 bg-gray-100">
           <div className="flex justify-between items-center pb-4">
             <h1 className="text-2xl font-semibold">Insumos</h1>
             <Boton
@@ -269,31 +269,26 @@ export const Insumos = () => {
             <table className="min-w-full bg-white text-sm text-gray-700">
               <thead className="bg-gray-200 text-gray-700 font-semibold">
                 <tr>
-                  <EncabezadoOrdenable campo="nombre" etiqueta="Denominación" ordenarPor={ordenarPor} direccion={direccion} onClick={alClickearColumna} />
-                  <EncabezadoOrdenable campo="precioCosto" etiqueta="Precio Compra" ordenarPor={ordenarPor} direccion={direccion} onClick={alClickearColumna} />
-                  <EncabezadoOrdenable campo="precioVenta" etiqueta="Precio Venta" ordenarPor={ordenarPor} direccion={direccion} onClick={alClickearColumna} />
-                  <EncabezadoOrdenable campo="stockActual" etiqueta="Stock Actual" ordenarPor={ordenarPor} direccion={direccion} onClick={alClickearColumna} />
-                  <th className="px-4 py-3 text-left">Stock Mínimo</th>
-                  <th className="px-4 py-3 text-left">Stock Máximo</th>
-                  <th className="px-4 py-3 text-left">Para Elaborar</th>
-                  <th className="px-4 py-3 text-left">Unidad de Medida</th>
-                  <th className="px-4 py-3 text-left">Categoría</th>
-                  <th className="px-4 py-3 text-left">Disponibilidad</th>
-                  <th className="px-4 py-3 text-left">Estado</th>
-                  <th className="px-4 py-3 text-left">Acciones</th>
+                  <EncabezadoOrdenable campo="nombre" etiqueta="Denominación" ordenarPor={ordenarPor} direccion={direccion} onClick={alClickearColumna} relleno="px-3" />
+                  <EncabezadoOrdenable campo="precioCosto" etiqueta="Precio compra / venta" ordenarPor={ordenarPor} direccion={direccion} onClick={alClickearColumna} relleno="px-3" />
+                  <EncabezadoOrdenable campo="stockActual" etiqueta="Stock actual / mín. / máx." ordenarPor={ordenarPor} direccion={direccion} onClick={alClickearColumna} relleno="px-3" />
+                  <th className="px-3 py-3 text-left">Para Elaborar</th>
+                  <th className="px-3 py-3 text-left">Categoría</th>
+                  <th className="px-3 py-3 text-left">Disponibilidad</th>
+                  <th className="px-3 py-3 text-left">Acciones</th>
                 </tr>
               </thead>
               <tbody>
                 {cargandoInsumos && (
                   <tr>
-                    <td colSpan={12} className="px-4 py-6 text-gray-500">
+                    <td colSpan={7} className="px-4 py-6 text-gray-500">
                       Cargando...
                     </td>
                   </tr>
                 )}
                 {!cargandoInsumos && insumos.length === 0 && (
                   <tr>
-                    <td colSpan={12} className="px-4 py-6 text-gray-500">
+                    <td colSpan={7} className="px-4 py-6 text-gray-500">
                       No hay insumos que coincidan con la búsqueda.
                     </td>
                   </tr>
@@ -305,17 +300,20 @@ export const Insumos = () => {
                     title="Ver el detalle del insumo"
                     className={`border-b cursor-pointer hover:bg-gray-50 ${insumo.activo === false ? "bg-gray-50 text-gray-500" : ""}`}
                   >
-                    <td className="px-4 py-2">{insumo.denominacion}</td>
-                    <td className="px-4 py-2">
-                      ${insumo.precioCompra.toFixed(2)}
+                    <td className="px-3 py-2">
+                      {insumo.denominacion}
+                      {insumo.activo === false && (
+                        <span className="ml-2 text-xs font-semibold px-2 py-0.5 rounded-full bg-gray-200 text-gray-600">Inactivo</span>
+                      )}
                     </td>
-                    <td className="px-4 py-2">
-                      ${insumo.precioVenta.toFixed(2)}
+                    <td className="px-3 py-2 whitespace-nowrap tabular-nums">
+                      ${insumo.precioCompra.toFixed(2)} <span className="text-gray-400">/</span> ${insumo.precioVenta.toFixed(2)}
                     </td>
-                    <td className="px-4 py-2">{insumo.stockActual}</td>
-                    <td className="px-4 py-2">{insumo.stockMinimo}</td>
-                    <td className="px-4 py-2">{insumo.stockMaximo}</td>
-                    <td className="px-4 py-2">
+                    <td className="px-3 py-2 whitespace-nowrap tabular-nums">
+                      {insumo.stockActual} / {insumo.stockMinimo} / {insumo.stockMaximo}{" "}
+                      <span className="text-gray-500">{abreviarUnidad(insumo.unidadMedida?.denominacion)}</span>
+                    </td>
+                    <td className="px-3 py-2">
                       <span
                         className={`inline-block w-6 h-6 rounded-full ${
                           insumo.esParaElaborar ? "bg-green-500" : "bg-red-500"
@@ -327,37 +325,29 @@ export const Insumos = () => {
                         }
                       ></span>
                     </td>
-                    <td className="px-4 py-2">
-                      {insumo.unidadMedida?.denominacion || "-"}
-                    </td>
-                    <td className="px-4 py-2">
+                    <td className="px-3 py-2">
                       {insumo.categoria?.denominacion || "-"}
                     </td>
-                    <td className="px-4 py-2">
+                    <td className="px-3 py-2">
                       <IndicadorDisponibilidad nivel={insumo.nivelStock} />
                     </td>
-                    <td className="px-4 py-2">
-                      <span className={`text-xs font-semibold px-2 py-1 rounded-full ${insumo.activo !== false ? "bg-green-100 text-green-800" : "bg-gray-200 text-gray-600"}`}>
-                        {insumo.activo !== false ? "Activo" : "Inactivo"}
-                      </span>
-                    </td>
-                    <td className="px-4 py-2 flex gap-2" onClick={(e) => e.stopPropagation()}>
+                    <td className="px-3 py-2 whitespace-nowrap space-x-2" onClick={(e) => e.stopPropagation()}>
                       <button
-                        className="cursor-pointer bg-gray-600 hover:bg-gray-700 text-white px-3 py-2 rounded whitespace-nowrap"
+                        className="cursor-pointer bg-gray-600 hover:bg-gray-700 text-white px-2 py-1.5 text-[13px] rounded whitespace-nowrap"
                         onClick={() => setEnDetalle(insumo)}
                       >
-                        Ver detalle
+                        Ver
                       </button>
                       <button
-                        className="cursor-pointer bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="cursor-pointer bg-green-600 hover:bg-green-700 text-white px-2 py-1.5 text-[13px] rounded whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
                         onClick={() => setExistenciaPara(insumo.id!)}
                         disabled={!esAdmin}
                         title={esAdmin ? undefined : "Solo el administrador puede cargar existencias"}
                       >
-                        Añadir existencia
+                        + Existencia
                       </button>
                       <button
-                        className="cursor-pointer bg-blue-500 hover:bg-blue-600 text-white px-3 py-2 rounded"
+                        className="cursor-pointer bg-blue-500 hover:bg-blue-600 text-white px-2 py-1.5 text-[13px] rounded"
                         onClick={() => handleEditar(insumo)}
                       >
                         Editar
@@ -369,7 +359,7 @@ export const Insumos = () => {
                         onListo={fetchInsumos}
                       />
                       <button
-                        className="cursor-pointer bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="cursor-pointer bg-red-500 hover:bg-red-600 text-white px-2 py-1.5 text-[13px] rounded disabled:opacity-50 disabled:cursor-not-allowed"
                         onClick={() => setAEliminar(insumo)}
                         disabled={!esAdmin}
                         title={esAdmin ? undefined : "Solo el administrador puede eliminar insumos"}

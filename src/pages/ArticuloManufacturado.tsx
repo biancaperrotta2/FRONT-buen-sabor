@@ -346,7 +346,7 @@ export const ArticuloManufacturados = () => {
       <HeaderAdmin />
       <div className="flex flex-1 overflow-auto">
         <SideBar />
-        <main className="flex-1 py-10 px-10 pb-10 bg-gray-100">
+        <main className="flex-1 min-w-0 py-10 px-6 lg:px-8 pb-10 bg-gray-100">
           <div className="flex justify-between items-center pb-4">
             <h1 className="text-2xl font-semibold">Productos</h1>
             <Boton
@@ -371,14 +371,14 @@ export const ArticuloManufacturados = () => {
             <table className="min-w-full text-sm text-gray-700">
               <thead className="bg-gray-200 text-gray-700 font-semibold">
                 <tr>
-                  <th className="px-4 py-3 text-left">Foto</th>
-                  <EncabezadoOrdenable campo="nombre" etiqueta="Denominación" ordenarPor={ordenarPor} direccion={direccion} onClick={alClickearColumna} />
-                  <th className="px-4 py-3 text-left">Descripción</th>
-                  <EncabezadoOrdenable campo="precioVenta" etiqueta="Precio" ordenarPor={ordenarPor} direccion={direccion} onClick={alClickearColumna} />
-                  <th className="px-4 py-3 text-left">Tiempo (min)</th>
-                  <th className="px-4 py-3 text-left">Disponibilidad</th>
-                  <th className="px-4 py-3 text-left">Estado</th>
-                  <th className="px-4 py-3 text-left">Acciones</th>
+                  <th className="px-3 py-3 text-left">Foto</th>
+                  <EncabezadoOrdenable campo="nombre" etiqueta="Denominación" ordenarPor={ordenarPor} direccion={direccion} onClick={alClickearColumna} relleno="px-3" />
+                  <th className="px-3 py-3 text-left">Descripción</th>
+                  <EncabezadoOrdenable campo="precioVenta" etiqueta="Precio" ordenarPor={ordenarPor} direccion={direccion} onClick={alClickearColumna} relleno="px-3" />
+                  <th className="px-3 py-3 text-left">Tiempo (min)</th>
+                  <th className="px-3 py-3 text-left">Disponibilidad</th>
+                  <th className="px-3 py-3 text-left">Estado</th>
+                  <th className="px-3 py-3 text-left">Acciones</th>
                 </tr>
               </thead>
               <tbody>
@@ -396,7 +396,7 @@ export const ArticuloManufacturados = () => {
                     title="Ver el detalle del producto"
                     className={`border-b cursor-pointer hover:bg-gray-50 ${articulo.activo === false ? "bg-gray-50 text-gray-500" : ""}`}
                   >
-                    <td className="px-4 py-2">
+                    <td className="px-3 py-2">
                       {urlDeImagen(articulo.imagen) ? (
                         <img
                           src={urlDeImagen(articulo.imagen)!}
@@ -408,28 +408,28 @@ export const ArticuloManufacturados = () => {
                         <span className="text-gray-400">—</span>
                       )}
                     </td>
-                    <td className="px-4 py-2">{articulo.denominacion}</td>
-                    <td className="px-4 py-2">{articulo.descripcion}</td>
-                    <td className="px-4 py-2">${articulo.precioVenta}</td>
-                    <td className="px-4 py-2">{articulo.tiempoEstimado}</td>
-                    <td className="px-4 py-2">
+                    <td className="px-3 py-2">{articulo.denominacion}</td>
+                    <td className="px-3 py-2">{articulo.descripcion}</td>
+                    <td className="px-3 py-2">${articulo.precioVenta}</td>
+                    <td className="px-3 py-2">{articulo.tiempoEstimado}</td>
+                    <td className="px-3 py-2">
                       {/* Color del peor ingrediente de la receta; sin receta no controla stock. */}
                       <IndicadorDisponibilidad nivel={articulo.nivelStock} sinReceta />
                     </td>
-                    <td className="px-4 py-2">
+                    <td className="px-3 py-2">
                       <span className={`text-xs font-semibold px-2 py-1 rounded-full ${articulo.activo !== false ? "bg-green-100 text-green-800" : "bg-gray-200 text-gray-600"}`}>
                         {articulo.activo !== false ? "Activo" : "Inactivo"}
                       </span>
                     </td>
-                    <td className="px-4 py-2 flex gap-2" onClick={(e) => e.stopPropagation()}>
+                    <td className="px-3 py-2 whitespace-nowrap space-x-2" onClick={(e) => e.stopPropagation()}>
                       <button
-                        className="cursor-pointer bg-gray-600 hover:bg-gray-700 text-white px-3 py-2 rounded whitespace-nowrap"
+                        className="cursor-pointer bg-gray-600 hover:bg-gray-700 text-white px-2 py-1.5 text-[13px] rounded whitespace-nowrap"
                         onClick={() => setEnDetalle(articulo)}
                       >
-                        Ver detalle
+                        Ver
                       </button>
                       <button
-                        className="cursor-pointer bg-blue-500 hover:bg-blue-600 text-white px-3 py-2 rounded"
+                        className="cursor-pointer bg-blue-500 hover:bg-blue-600 text-white px-2 py-1.5 text-[13px] rounded"
                         onClick={() => abrirModalEditar(articulo)}
                       >
                         Editar
@@ -441,7 +441,7 @@ export const ArticuloManufacturados = () => {
                         onListo={recargar}
                       />
                       <button
-                        className="cursor-pointer bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="cursor-pointer bg-red-500 hover:bg-red-600 text-white px-2 py-1.5 text-[13px] rounded disabled:opacity-50 disabled:cursor-not-allowed"
                         onClick={() => setAEliminar(articulo)}
                         disabled={!esAdmin}
                         title={esAdmin ? undefined : "Solo el administrador puede eliminar productos"}

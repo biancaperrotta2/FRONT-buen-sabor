@@ -73,7 +73,7 @@ export const Reportes = () => {
       <div className="flex flex-1 overflow-auto">
         <SideBar />
 
-        <main className="flex-1 py-10 px-10 pb-10 bg-gray-100">
+        <main className="flex-1 min-w-0 py-10 px-6 lg:px-8 pb-10 bg-gray-100">
           <h1 className="text-2xl font-semibold mb-6">Reportes</h1>
 
           {error && <p className="text-red-600 text-sm mb-4">{error}</p>}

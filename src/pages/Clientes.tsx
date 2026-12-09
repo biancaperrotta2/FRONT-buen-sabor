@@ -93,7 +93,7 @@ export const Clientes = () => {
       <div className="flex flex-1 overflow-auto">
         <SideBar />
 
-        <main className="flex-1 py-10 px-10 pb-10 bg-gray-100">
+        <main className="flex-1 min-w-0 py-10 px-6 lg:px-8 pb-10 bg-gray-100">
           <h1 className="text-2xl font-semibold pb-4">Clientes</h1>
 
           <input
@@ -160,7 +160,7 @@ export const Clientes = () => {
                         </span>
                       </td>
                       <td className="px-6 py-4">
-                        <div className="flex justify-center gap-2">
+                        <div className="flex justify-center gap-2 whitespace-nowrap">
                           <button
                             className="cursor-pointer rounded-md px-4 py-2 text-white bg-blue-500 hover:bg-blue-300"
                             onClick={(e) => {
@@ -168,7 +168,7 @@ export const Clientes = () => {
                               setClienteAbierto(cliente);
                             }}
                           >
-                            Ver detalle
+                            Ver
                           </button>
                           {cliente.activo ? (
                             <button

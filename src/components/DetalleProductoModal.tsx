@@ -5,7 +5,7 @@ import { Promocion } from "../classes/PromocionClass";
 import { useCarrito } from "../context/CarritoContext";
 import { useAuth } from "../context/AuthContext";  // <-- Importamos useAuth
 import { urlDeImagen } from "../utils/imagen";
-import InputNumerico from "./InputNumerico";
+import { MdAdd, MdRemove } from "react-icons/md";
 
 type ArticuloMenu = ArticuloManufacturado | ArticuloInsumo | Promocion;
 
@@ -20,7 +20,7 @@ const DetalleProductoModal: React.FC<DetalleProductoProps> = ({
   onClose,
   producto,
 }) => {
-  const [cantidad, setCantidad] = useState<number | "">(1);
+  const [cantidad, setCantidad] = useState(1);
   const { agregarAlCarrito } = useCarrito();
   const { usuario } = useAuth(); // <-- Obtenemos usuario
 
@@ -69,26 +69,40 @@ const DetalleProductoModal: React.FC<DetalleProductoProps> = ({
           <div className="text-xl font-semibold mb-4">${precio.toFixed(2)}</div>
 
           <div className="flex items-center justify-between">
-            <label className="text-sm mr-2">Cantidad:</label>
-            <InputNumerico
-              decimales={false}
-              className="border px-2 py-1 w-20 text-center"
-              value={cantidad}
-              onChange={(valor) => setCantidad(valor === "" ? "" : Math.max(1, valor))}
-              onBlur={() => setCantidad((actual) => (actual === "" || actual < 1 ? 1 : actual))}
-            />
+            <span className="text-sm mr-3">Cantidad</span>
+            {/* Igual que en el carrito: solo − y +, nunca menos de 1. */}
+            <div className="flex items-center gap-3" role="group" aria-label="Cantidad">
+              <button
+                type="button"
+                onClick={() => setCantidad((c) => Math.max(1, c - 1))}
+                disabled={cantidad <= 1}
+                aria-label={`Restar una unidad de ${nombre}`}
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-300 text-gray-700 hover:border-carbon disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              >
+                <MdRemove />
+              </button>
+              <span className="w-6 text-center font-semibold tabular-nums" aria-live="polite">{cantidad}</span>
+              <button
+                type="button"
+                onClick={() => setCantidad((c) => c + 1)}
+                aria-label={`Sumar una unidad de ${nombre}`}
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-300 text-gray-700 hover:border-carbon cursor-pointer"
+              >
+                <MdAdd />
+              </button>
+            </div>
             <button
               onClick={() => {
-                if (usuario && cantidad !== "" && cantidad >= 1) {
+                if (usuario) {
                   agregarAlCarrito(producto, cantidad);
                   onClose();
                 }
               }}
-              disabled={!usuario || cantidad === "" || cantidad < 1}
-              className={`px-4 py-2 rounded-lg ml-auto text-white ${
-                usuario && cantidad !== "" && cantidad >= 1
-                  ? "bg-orange-600 hover:bg-orange-700 cursor-pointer"
-                  : "bg-gray-400 cursor-not-allowed"
+              disabled={!usuario}
+              className={`px-4 py-2 rounded-full ml-auto ${
+                usuario
+                  ? "bg-mostaza text-carbon font-semibold hover:bg-amber-300 cursor-pointer"
+                  : "bg-gray-400 text-white cursor-not-allowed"
               }`}
               title={usuario ? "Agregar a mi orden" : "Debes iniciar sesión para agregar productos"}
             >

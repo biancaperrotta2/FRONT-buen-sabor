@@ -17,8 +17,8 @@ export const IndicadorDisponibilidad = ({ nivel, sinReceta = false }: { nivel: N
   const datos = nivel ? NIVEL_STOCK[nivel] : sinReceta ? SIN_RECETA : null;
   if (!datos) return <span className="text-gray-400">—</span>;
   return (
-    <span className="inline-flex items-center gap-1.5 whitespace-nowrap" title={datos.explicacion}>
-      <span className={`inline-block w-3 h-3 rounded-full ${datos.color}`} aria-hidden="true" />
+    <span className="inline-flex items-center gap-1.5 min-w-[5.5rem]" title={datos.explicacion}>
+      <span className={`inline-block w-3 h-3 shrink-0 rounded-full ${datos.color}`} aria-hidden="true" />
       {datos.texto}
     </span>
   );

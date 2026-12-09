@@ -424,7 +424,7 @@ export const Semielaborados = () => {
       <HeaderAdmin />
       <div className="flex flex-1 overflow-auto">
         <SideBar />
-        <main className="flex-1 py-10 px-10 pb-10 bg-gray-100">
+        <main className="flex-1 min-w-0 py-10 px-6 lg:px-8 pb-10 bg-gray-100">
           <div className="flex justify-between items-center pb-4">
             <div>
               <h1 className="text-2xl font-semibold">Semielaborados</h1>
@@ -453,12 +453,12 @@ export const Semielaborados = () => {
             <table className="min-w-full text-sm text-gray-700">
               <thead className="bg-gray-200 text-gray-700 font-semibold">
                 <tr>
-                  <th className="px-4 py-3 text-left">Foto</th>
-                  <EncabezadoOrdenable campo="nombre" etiqueta="Denominación" ordenarPor={ordenarPor} direccion={direccion} onClick={alClickearColumna} />
-                  <EncabezadoOrdenable campo="precioCosto" etiqueta="Costo" ordenarPor={ordenarPor} direccion={direccion} onClick={alClickearColumna} />
-                  <th className="px-4 py-3 text-left">Stock (actual / mín / máx)</th>
-                  <th className="px-4 py-3 text-left">Disponibilidad</th>
-                  <th className="px-4 py-3 text-left">Acciones</th>
+                  <th className="px-3 py-3 text-left">Foto</th>
+                  <EncabezadoOrdenable campo="nombre" etiqueta="Denominación" ordenarPor={ordenarPor} direccion={direccion} onClick={alClickearColumna} relleno="px-3" />
+                  <EncabezadoOrdenable campo="precioCosto" etiqueta="Costo" ordenarPor={ordenarPor} direccion={direccion} onClick={alClickearColumna} relleno="px-3" />
+                  <th className="px-3 py-3 text-left">Stock (actual / mín / máx)</th>
+                  <th className="px-3 py-3 text-left">Disponibilidad</th>
+                  <th className="px-3 py-3 text-left">Acciones</th>
                 </tr>
               </thead>
               <tbody>
@@ -467,40 +467,40 @@ export const Semielaborados = () => {
                 )}
                 {filas.map((s) => (
                   <tr key={s.id} onClick={() => abrirDetalle(s.id)} title="Ver el detalle y los lotes" className={`border-b cursor-pointer hover:bg-gray-50 ${s.activo === false ? "bg-gray-50 text-gray-500" : ""}`}>
-                    <td className="px-4 py-2">
+                    <td className="px-3 py-2">
                       {urlDeImagen(s.imagenUrl) ? (
                         <img src={urlDeImagen(s.imagenUrl)!} alt={`Foto de ${s.denominacion}`} className="h-10 w-10 object-cover rounded" />
                       ) : (
                         <span className="text-gray-400">—</span>
                       )}
                     </td>
-                    <td className="px-4 py-2">{s.denominacion}</td>
-                    <td className="px-4 py-2">${fmt(s.precioCosto)} / {s.unidadAbreviatura}</td>
-                    <td className="px-4 py-2">
+                    <td className="px-3 py-2">{s.denominacion}</td>
+                    <td className="px-3 py-2">${fmt(s.precioCosto)} / {s.unidadAbreviatura}</td>
+                    <td className="px-3 py-2">
                       {fmt(s.stockActual, 3)} / {fmt(s.stockMinimo, 3)} / {fmt(s.stockMaximo, 3)} {s.unidadAbreviatura}
                     </td>
-                    <td className="px-4 py-2">
+                    <td className="px-3 py-2">
                       <IndicadorDisponibilidad nivel={s.nivelStock} />
                     </td>
-                    <td className="px-4 py-2 flex gap-2 flex-wrap" onClick={(e) => e.stopPropagation()}>
-                      <button className="cursor-pointer bg-gray-700 hover:bg-gray-800 text-white px-3 py-2 rounded" onClick={() => abrirDetalle(s.id)}>
-                        Ver detalle y lotes
+                    <td className="px-3 py-2 whitespace-nowrap space-x-2" onClick={(e) => e.stopPropagation()}>
+                      <button className="cursor-pointer bg-gray-700 hover:bg-gray-800 text-white px-2 py-1.5 text-[13px] rounded" onClick={() => abrirDetalle(s.id)}>
+                        Ver lotes
                       </button>
                       <button
-                        className="cursor-pointer bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="cursor-pointer bg-green-600 hover:bg-green-700 text-white px-2 py-1.5 text-[13px] rounded whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
                         onClick={() => anadirExistenciaDesdeFila(s.id)}
                         disabled={!esAdmin}
                         title={esAdmin ? undefined : "Solo el administrador puede cargar existencias"}
                       >
                         Añadir existencia
                       </button>
-                      <button className="cursor-pointer bg-blue-500 hover:bg-blue-600 text-white px-3 py-2 rounded" onClick={() => abrirEdicion(s.id)}>
+                      <button className="cursor-pointer bg-blue-500 hover:bg-blue-600 text-white px-2 py-1.5 text-[13px] rounded" onClick={() => abrirEdicion(s.id)}>
                         Editar
                       </button>
                       {/* "Hacer público / Hacer privado" (historia #21.5): un semielaborado desactivado no se ofrece para recetas nuevas. */}
                       <BotonActivacion nombre={s.denominacion} activo={s.activo !== false} cambiar={(activar) => cambiarActivoProducto(s.id, activar)} onListo={recargar} />
                       {esAdmin && (
-                        <button className="cursor-pointer bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded" onClick={() => eliminar(s)}>
+                        <button className="cursor-pointer bg-red-500 hover:bg-red-600 text-white px-2 py-1.5 text-[13px] rounded" onClick={() => eliminar(s)}>
                           Eliminar
                         </button>
                       )}
@@ -706,7 +706,7 @@ export const Semielaborados = () => {
                     <h2 className="text-xl font-semibold">{detalle.denominacion}</h2>
                     <p className="text-sm text-gray-600">{detalle.descripcion} · {detalle.categoria?.nombre ?? detalle.categoria?.denominacion}</p>
                   </div>
-                  <button type="button" onClick={() => { const id = detalle.id; setDetalle(null); abrirEdicion(id); }} className="cursor-pointer bg-blue-500 hover:bg-blue-600 text-white px-3 py-2 rounded text-sm">
+                  <button type="button" onClick={() => { const id = detalle.id; setDetalle(null); abrirEdicion(id); }} className="cursor-pointer bg-blue-500 hover:bg-blue-600 text-white px-2 py-1.5 text-[13px] rounded text-sm">
                     Editar
                   </button>
                 </div>
@@ -732,7 +732,7 @@ export const Semielaborados = () => {
                     onClick={abrirLoteNuevo}
                     disabled={!esAdmin}
                     title={esAdmin ? undefined : "Solo el administrador puede cargar existencias"}
-                    className="cursor-pointer bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="cursor-pointer bg-green-600 hover:bg-green-700 text-white px-2 py-1.5 text-[13px] rounded text-sm disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Añadir existencia
                   </button>

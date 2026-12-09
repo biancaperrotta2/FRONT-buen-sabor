@@ -120,7 +120,7 @@ export const Categorias = () => {
       <div className="flex flex-1 overflow-auto">
         <SideBar />
 
-        <main className="flex-1 py-10 px-10 pb-10 bg-gray-100">
+        <main className="flex-1 min-w-0 py-10 px-6 lg:px-8 pb-10 bg-gray-100">
           <h1 className="text-2xl font-semibold pb-4">Categorías</h1>
 
           {(error || errorCarga) && <p role="alert" className="text-red-600 text-sm mb-4">{error ?? errorCarga}</p>}
@@ -200,9 +200,9 @@ export const Categorias = () => {
                         <Publica c={c} />
                       </td>
                       <td className="px-6 py-3" onClick={(e) => e.stopPropagation()}>
-                        <div className="flex flex-wrap gap-2">
+                        <div className="flex flex-nowrap gap-2 whitespace-nowrap">
                           <button className="rounded-md px-3 py-1.5 text-white bg-gray-600 hover:bg-gray-700" onClick={() => setDetalle(c)}>
-                            Ver detalle
+                            Ver
                           </button>
                           <button className="rounded-md px-3 py-1.5 text-white bg-blue-500 hover:bg-blue-600" onClick={() => setFormulario({ categoria: c })}>
                             Editar
@@ -212,7 +212,7 @@ export const Categorias = () => {
                               className="rounded-md px-3 py-1.5 border border-gray-500 hover:bg-gray-100 whitespace-nowrap"
                               onClick={() => cambiarPublica(c)}
                             >
-                              {c.publico ? "Hacer privada" : "Hacer pública"}
+                              {c.publico ? "Ocultar" : "Publicar"}
                             </button>
                           )}
                           <button className="rounded-md px-3 py-1.5 text-white bg-red-500 hover:bg-red-600" onClick={() => setAEliminar(c)}>
