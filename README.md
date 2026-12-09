@@ -43,6 +43,8 @@ npm run dev
 
 Abrir **http://localhost:5173**. El backend solo acepta pedidos desde `localhost:5173` y `localhost:3000` (CORS).
 
+Con la base vacía, el backend carga solo el catálogo y las cuentas de prueba (admin, cajero, cocinero, repartidor y cliente); los emails y contraseñas están en la sección [Datos iniciales](https://github.com/biancaperrotta2/Buen-Sabor-BP#datos-iniciales) del README del backend.
+
 Otros comandos:
 
 ```bash
