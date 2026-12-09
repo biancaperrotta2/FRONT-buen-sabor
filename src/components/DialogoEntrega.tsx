@@ -64,7 +64,7 @@ export const DialogoEntrega = ({ pedido, onClose }: { pedido: PedidoEntrega; onC
           <Seccion icono={<FiUser />} titulo="Cliente">
             <p>{pedido.nombreCliente ?? "—"}</p>
             {pedido.telefonoCliente && pedido.telefonoCliente !== "Sin especificar" ? (
-              <a href={`tel:${pedido.telefonoCliente.replace(/[^\d+]/g, "")}`} className="text-blue-600 hover:underline">
+              <a href={`tel:${pedido.telefonoCliente.replace(/[^\d+]/g, "")}`} className="text-amber-700 font-medium hover:underline">
                 Llamar al {pedido.telefonoCliente}
               </a>
             ) : (

@@ -35,7 +35,7 @@ export const MapaUbicacion = ({
           <CircleMarker
             center={[valor.latitud, valor.longitud]}
             radius={9}
-            pathOptions={{ color: "#b45309", fillColor: "#f59e0b", fillOpacity: 0.9, weight: 3 }}
+            pathOptions={{ color: "#1c1815", fillColor: "#f2b52c", fillOpacity: 0.9, weight: 3 }}
           />
         )}
       </MapContainer>

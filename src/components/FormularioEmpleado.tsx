@@ -148,7 +148,7 @@ export const FormularioEmpleado = ({ onClose, onCreado }: Props) => {
           tipo="submit"
           disabled={guardando}
           textoBoton={guardando ? "Guardando..." : "REGISTRAR"}
-          estiloBoton="border rounded-md py-2 px-6 font-semibold text-sm bg-[#d6aa7b] text-white hover:bg-[#c69a69] transition disabled:opacity-60"
+          estiloBoton="border rounded-md py-2 px-6 font-semibold text-sm bg-mostaza text-carbon hover:bg-amber-300 transition disabled:opacity-60"
         />
       </div>
     </form>

@@ -78,7 +78,7 @@ const AvisoCancelacion = () => {
             type="button"
             onClick={() => cerrar(false)}
             disabled={cerrando}
-            className="rounded-md px-4 py-2 bg-amber-700 hover:bg-amber-800 text-white font-semibold disabled:opacity-60"
+            className="rounded-md px-4 py-2 bg-mostaza hover:bg-amber-300 text-carbon font-semibold disabled:opacity-60"
           >
             Entendido
           </button>

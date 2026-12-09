@@ -60,7 +60,7 @@ export const ProtectedRoute = ({ children, roles }: Props) => {
         </p>
         <button
           onClick={() => setIntento((n) => n + 1)}
-          className="bg-[#d6aa7b] hover:bg-[#c69a69] text-white font-medium px-5 py-2 rounded-md"
+          className="bg-mostaza hover:bg-amber-300 text-carbon font-medium px-5 py-2 rounded-md"
         >
           Reintentar
         </button>

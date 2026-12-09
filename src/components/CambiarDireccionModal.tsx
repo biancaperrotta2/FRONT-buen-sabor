@@ -36,7 +36,7 @@ const CambiarDireccionModal = ({ actual, onGuardar, onClose }: Props) => {
             onClose();
           }}
           disabled={!elegido}
-          className="w-full mt-4 bg-amber-700 hover:bg-amber-800 text-white font-semibold py-2 rounded-md disabled:opacity-60"
+          className="w-full mt-4 bg-mostaza hover:bg-amber-300 text-carbon font-semibold py-2 rounded-md disabled:opacity-60"
         >
           Guardar
         </button>

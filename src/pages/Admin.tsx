@@ -44,9 +44,9 @@ const NIVEL_LABEL: Record<NivelStockApi, string> = {
 };
 
 const NIVEL_COLOR: Record<NivelStockApi, string> = {
-  SUFICIENTE: "#16a34a",
-  ULTIMAS: "#eab308",
-  AGOTADO: "#dc2626",
+  SUFICIENTE: "#567f2c",
+  ULTIMAS: "#d99a0f",
+  AGOTADO: "#c8331f",
 };
 
 const CATEGORIA_LABEL: Record<CategoriaStockApi, string> = {
@@ -275,7 +275,7 @@ export const Admin = () => {
                     <XAxis type="number" allowDecimals={false} />
                     <YAxis dataKey="nombreArticulo" type="category" width={110} tick={{ fontSize: 12 }} />
                     <Tooltip />
-                    <Bar dataKey="cantidadVendida" name="Cantidad vendida" fill="#d97706" />
+                    <Bar dataKey="cantidadVendida" name="Cantidad vendida" fill="#d99a0f" />
                   </BarChart>
                 </ResponsiveContainer>
               )}
@@ -341,7 +341,7 @@ export const Admin = () => {
                     <YAxis />
                     <Tooltip />
                     <Legend />
-                    <Bar dataKey="total" name="Ingresos" fill="#2563eb" />
+                    <Bar dataKey="total" name="Ingresos" fill="#433b33" />
                   </BarChart>
                 </ResponsiveContainer>
               )}

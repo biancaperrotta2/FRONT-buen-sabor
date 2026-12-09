@@ -1,4 +1,5 @@
 import { HiOutlineMail } from "react-icons/hi";
+import { SelloBuenSabor } from "../components/Logo";
 import type { FC } from "react";
 import { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
@@ -26,8 +27,13 @@ const Login: FC = () => {
         <div className="absolute inset-0 bg-black/60 z-10" />
 
         <div className="absolute text-white text-center px-6 z-20">
-          <h1 className="text-4xl font-bold drop-shadow-md">EL BUEN SABOR</h1>
-          <p className="text-xl font-medium mt-2 drop-shadow-md">CASERO & DELICIOSO</p>
+          <div className="flex flex-col items-center gap-5">
+            <SelloBuenSabor className="h-20 w-20" />
+            <h1 className="titulo-cartel text-5xl">
+              El Buen Sabor
+              <span className="mt-2 block text-3xl text-mostaza">Casero &amp; delicioso</span>
+            </h1>
+          </div>
         </div>
       </div>
 
@@ -71,12 +77,12 @@ const Login: FC = () => {
 
           <div className="text-sm text-center pt-2">
             ¿No tenés cuenta?{" "}
-            <button type="button" onClick={() => navigate("/registro")} className="text-blue-600 hover:underline">
+            <button type="button" onClick={() => navigate("/registro")} className="text-amber-700 font-medium hover:underline">
               Registrate
             </button>
           </div>
 
-          <div className="text-sm text-blue-600 text-center">
+          <div className="text-sm text-amber-700 font-medium text-center">
             <button
               onClick={() => navigate("/menupage")}
               className="inline-flex items-center gap-1 hover:underline cursor-pointer"

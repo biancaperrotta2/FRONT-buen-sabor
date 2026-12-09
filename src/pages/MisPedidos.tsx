@@ -260,7 +260,7 @@ export const MisPedidos = () => {
             <p className="text-gray-600 text-lg mb-4">Aún no has hecho ninguna orden</p>
             <button
               onClick={() => navigate("/menupage")}
-              className="bg-amber-700 hover:bg-amber-800 text-white text-sm font-semibold px-5 py-2 rounded-md"
+              className="bg-mostaza hover:bg-amber-300 text-carbon text-sm font-semibold px-5 py-2 rounded-md"
             >
               Ver catálogo
             </button>
@@ -311,7 +311,7 @@ export const MisPedidos = () => {
                 </p>
                 <button
                   onClick={() => navigate("/menupage")}
-                  className="bg-amber-700 hover:bg-amber-800 text-white text-sm font-semibold px-5 py-2 rounded-md"
+                  className="bg-mostaza hover:bg-amber-300 text-carbon text-sm font-semibold px-5 py-2 rounded-md"
                 >
                   Ver el menú
                 </button>
@@ -465,7 +465,7 @@ export const MisPedidos = () => {
                         type="button"
                         onClick={() => handlePagar(detalle.id)}
                         disabled={preparandoPago}
-                        className="w-full bg-amber-700 hover:bg-amber-800 text-white font-semibold py-2 rounded-md text-sm disabled:opacity-60"
+                        className="w-full bg-mostaza hover:bg-amber-300 text-carbon font-semibold py-2 rounded-md text-sm disabled:opacity-60"
                       >
                         {preparandoPago ? "Preparando el pago..." : "Pagar con Mercado Pago"}
                       </button>
@@ -499,7 +499,7 @@ export const MisPedidos = () => {
               </button>
               <button
                 onClick={() => navigate("/menupage")}
-                className="flex-1 bg-amber-700 hover:bg-amber-800 text-white font-semibold py-2 rounded-md"
+                className="flex-1 bg-mostaza hover:bg-amber-300 text-carbon font-semibold py-2 rounded-md"
               >
                 Ver el menú
               </button>
@@ -525,7 +525,7 @@ export const MisPedidos = () => {
               </button>
               <button
                 onClick={() => cargarEnCarrito(aReemplazar.pedido, aReemplazar.items)}
-                className="flex-1 bg-amber-700 hover:bg-amber-800 text-white font-semibold py-2 rounded-md"
+                className="flex-1 bg-mostaza hover:bg-amber-300 text-carbon font-semibold py-2 rounded-md"
               >
                 Reemplazar carrito
               </button>

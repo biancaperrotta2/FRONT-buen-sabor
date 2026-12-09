@@ -90,7 +90,7 @@ export const DialogoBienvenida = ({ onTerminar }: { onTerminar: () => void }) =>
                 </option>
               ))}
             </select>
-            <button type="button" onClick={() => setCargandoDireccion(true)} className="text-xs text-blue-600 hover:underline mt-2">
+            <button type="button" onClick={() => setCargandoDireccion(true)} className="text-xs text-amber-700 font-medium hover:underline mt-2">
               Agregar otra dirección
             </button>
           </div>

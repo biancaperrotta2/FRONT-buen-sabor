@@ -50,7 +50,7 @@ export const SelectorDomicilio = ({ seleccionado, onSeleccionar }: Props) => {
               </option>
             ))}
           </select>
-          <button type="button" onClick={() => setMostrarFormulario(true)} className="text-blue-600 hover:underline text-xs">
+          <button type="button" onClick={() => setMostrarFormulario(true)} className="text-amber-700 font-medium hover:underline text-xs">
             Añadir nueva dirección
           </button>
         </div>
@@ -60,7 +60,7 @@ export const SelectorDomicilio = ({ seleccionado, onSeleccionar }: Props) => {
           <button
             type="button"
             onClick={() => setMostrarFormulario(true)}
-            className="bg-amber-700 hover:bg-amber-800 text-white text-xs px-3 py-1.5 rounded-md"
+            className="bg-mostaza hover:bg-amber-300 text-carbon text-xs px-3 py-1.5 rounded-md"
           >
             Agregar dirección
           </button>

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { SelloBuenSabor } from "../components/Logo";
 import { useNavigate } from "react-router-dom";
 import { FiSearch } from "react-icons/fi";
 import { GiForkKnifeSpoon } from "react-icons/gi";
@@ -31,21 +32,26 @@ export const Cocina = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <header className="bg-amber-700 text-white px-6 py-4 flex items-center justify-between">
-        <div>
-          <h1 className="text-lg font-bold">EL BUEN SABOR — Cocina</h1>
-          {usuario && <p className="text-sm text-amber-100">Hola, {usuario.nombre}</p>}
+      <header className="bg-carbon text-white border-b border-white/10 px-6 h-16 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <SelloBuenSabor className="h-9 w-9" />
+          <div className="leading-tight">
+            <h1 className="font-display text-lg font-semibold uppercase tracking-wide">
+              El Buen Sabor <span className="text-mostaza">· Cocina</span>
+            </h1>
+            {usuario && <p className="text-xs text-white/70">Hola, {usuario.nombre}</p>}
+          </div>
         </div>
         <div className="flex items-center gap-3">
           <button
             onClick={() => navigate("/semielaborados")}
-            className="text-sm bg-white text-amber-700 font-semibold rounded-md px-3 py-1 hover:bg-amber-100 transition"
+            className="cursor-pointer text-sm bg-mostaza text-carbon font-semibold rounded-full px-4 py-1.5 hover:bg-amber-300 transition-colors"
           >
             Semielaborados
           </button>
           <button
             onClick={() => navigate("/mi-perfil")}
-            className="text-sm border border-white rounded-md px-3 py-1 hover:bg-white hover:text-amber-700 transition"
+            className="cursor-pointer text-sm text-white/85 border border-white/20 rounded-full px-4 py-1.5 hover:border-mostaza hover:text-mostaza transition-colors"
           >
             Mi perfil
           </button>
@@ -54,7 +60,7 @@ export const Cocina = () => {
               logout("/loginemail");
               navigate("/loginemail");
             }}
-            className="text-sm border border-white rounded-md px-3 py-1 hover:bg-white hover:text-amber-700 transition"
+            className="cursor-pointer text-sm text-white/85 border border-white/20 rounded-full px-4 py-1.5 hover:border-mostaza hover:text-mostaza transition-colors"
           >
             Cerrar sesión
           </button>

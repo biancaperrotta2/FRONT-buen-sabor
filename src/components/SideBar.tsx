@@ -1,12 +1,18 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
-const ESTILO_LINK = 'hover:text-yellow-300 text-lg hover:bg-yellow-900 px-2 py-1 rounded';
+const estiloLink = ({ isActive }: { isActive: boolean }) =>
+    `block rounded-md px-3 py-2 text-[0.95rem] transition-colors ${
+        isActive
+            ? 'bg-mostaza text-carbon font-semibold'
+            : 'text-white/75 hover:bg-white/5 hover:text-white'
+    }`;
 
 // El cocinero también usa el panel: Cocina y los artículos (Productos, Semielaborados e Insumos,
 // enunciado: "tiene el control de los artículos"). El resto es de administración.
 const SECCIONES_ADMIN = [
+    { ruta: '/admin', texto: 'Inicio' },
     { ruta: '/categorias', texto: 'Categorías' },
     { ruta: '/insumos', texto: 'Insumos' },
     { ruta: '/semielaborados', texto: 'Semielaborados' },
@@ -29,18 +35,18 @@ export const SideBar: React.FC = () => {
     const { usuario } = useAuth();
     const secciones = usuario?.rol === 'COCINERO' ? SECCIONES_COCINERO : SECCIONES_ADMIN;
     return (
-        <div className='h-screen flex flex-col justify-start bg-black w-60 text-white p-4'>
-            <div className='pb-6 text-start'>
-                <h2 className='text-lg px-2 font-bold border-b border-gray-700 pb-2'>Secciones</h2>
-            </div>
-            <nav className='flex flex-col space-y-4'>
+        <aside className='min-h-screen flex flex-col bg-carbon-claro w-60 shrink-0 px-3 py-5 border-r border-white/5'>
+            <h2 className='px-3 pb-3 text-xs font-sans font-semibold uppercase tracking-[0.18em] text-mostaza'>
+                Secciones
+            </h2>
+            <nav className='flex flex-col gap-1'>
                 {secciones.map((s) => (
-                    <Link key={s.ruta} to={s.ruta} className={ESTILO_LINK}>
+                    <NavLink key={s.ruta} to={s.ruta} end className={estiloLink}>
                         {s.texto}
-                    </Link>
+                    </NavLink>
                 ))}
             </nav>
-        </div>
+        </aside>
     );
 };
 

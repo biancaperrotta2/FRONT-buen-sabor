@@ -114,7 +114,7 @@ export const Reportes = () => {
               tipo="submit"
               disabled={cargando}
               textoBoton={cargando ? "Generando..." : "Generar reportes"}
-              estiloBoton="border rounded-md py-2 px-8 font-semibold text-sm bg-[#d6aa7b] text-white hover:bg-[#c69a69] transition disabled:opacity-60"
+              estiloBoton="border rounded-md py-2 px-8 font-semibold text-sm bg-mostaza text-carbon hover:bg-amber-300 transition disabled:opacity-60"
             />
           </form>
 

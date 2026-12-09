@@ -72,7 +72,7 @@ export const PagoCriptoSimulado = () => {
               <p className="text-gray-700 mb-4">{ESTADO_TERMINADO[orden.estado] ?? "Esta orden ya no está pendiente."}</p>
               <button
                 onClick={() => navigate("/mis-pedidos")}
-                className="bg-amber-700 hover:bg-amber-800 text-white text-sm font-semibold px-5 py-2 rounded-md"
+                className="bg-mostaza hover:bg-amber-300 text-carbon text-sm font-semibold px-5 py-2 rounded-md"
               >
                 Ver mis órdenes
               </button>
@@ -115,7 +115,7 @@ export const PagoCriptoSimulado = () => {
                 <button
                   onClick={() => simular(() => simularPagoCripto(orden.id, moneda), "successUrl")}
                   disabled={procesando}
-                  className="w-full bg-amber-700 hover:bg-amber-800 text-white font-semibold py-2 rounded-md disabled:opacity-60"
+                  className="w-full bg-mostaza hover:bg-amber-300 text-carbon font-semibold py-2 rounded-md disabled:opacity-60"
                 >
                   {procesando ? "Procesando..." : `Simular pago aprobado (${moneda})`}
                 </button>

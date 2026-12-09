@@ -387,7 +387,7 @@ const DialogoOrden = ({ idPedido, modo, onClose, onActualizado, pestaniaInicial 
                           <button
                             onClick={() => actualizarEstado(true)}
                             disabled={procesando}
-                            className="mt-2 w-full bg-amber-700 hover:bg-amber-800 text-white text-sm font-semibold py-2 rounded-md disabled:opacity-60"
+                            className="mt-2 w-full bg-mostaza hover:bg-amber-300 text-carbon text-sm font-semibold py-2 rounded-md disabled:opacity-60"
                           >
                             Cancelar igual y devolver desde Mercado Pago
                           </button>
@@ -449,7 +449,7 @@ const DialogoOrden = ({ idPedido, modo, onClose, onActualizado, pestaniaInicial 
                         <button
                           onClick={() => ejecutar(() => confirmarCobroEfectivo(pedido.id), "Se confirmó el cobro en efectivo")}
                           disabled={procesando}
-                          className="w-full bg-amber-700 hover:bg-amber-800 text-white font-semibold py-2 rounded-md text-sm disabled:opacity-60"
+                          className="w-full bg-mostaza hover:bg-amber-300 text-carbon font-semibold py-2 rounded-md text-sm disabled:opacity-60"
                         >
                           Confirmar cobro en efectivo
                         </button>

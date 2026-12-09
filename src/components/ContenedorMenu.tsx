@@ -217,7 +217,7 @@ const ContenedorMenu = () => {
 
   const estiloChip = (activo: boolean) =>
     `shrink-0 px-4 py-2 rounded-full text-sm border transition select-none ${
-      activo ? "bg-gray-300 border-gray-300 text-gray-900 font-semibold" : "bg-white border-gray-300 text-gray-700 hover:border-gray-500"
+      activo ? "bg-carbon border-carbon text-mostaza font-semibold" : "bg-white border-gray-300 text-gray-700 hover:border-carbon"
     }`;
 
   const raizSeleccionada = seleccion.tipo === "categoria" ? seleccion.raizId : null;
@@ -226,11 +226,11 @@ const ContenedorMenu = () => {
 
   return (
     <main className="px-4 py-8">
-      <div className="w-full max-w-5xl mx-auto rounded-xl bg-white shadow-md p-5 sm:p-8">
-        <h2 className="text-2xl text-gray-700">
-          Encontrá las mejores ofertas <span className="font-semibold">en Mendoza</span>
+      <div className="w-full max-w-5xl mx-auto rounded-2xl bg-crema shadow-[0_24px_48px_-24px_rgba(28,24,21,0.45)] ring-1 ring-black/5 p-5 sm:p-8">
+        <h2 className="titulo-cartel text-3xl text-carbon">
+          Encontrá las mejores ofertas <span className="text-amber-700">en Mendoza</span>
         </h2>
-        <p className="text-sm text-gray-500 mb-3">Nuestras hamburguesas, acompañamientos, combos y bebidas.</p>
+        <p className="mt-1 text-sm text-gray-600 mb-4">Nuestras hamburguesas, acompañamientos, combos y bebidas.</p>
         <form
           role="search"
           onSubmit={(e) => {
@@ -245,21 +245,21 @@ const ContenedorMenu = () => {
             onChange={(e) => setBusqueda(e.target.value)}
             placeholder="Por ejemplo, hamburguesa, papas, cerveza..."
             aria-label="Buscar por producto, categoría o palabra clave"
-            className="flex-1 min-w-0 border border-gray-300 rounded-md px-3 py-2 text-sm text-black focus:outline-none focus:border-amber-700"
+            className="flex-1 min-w-0 border border-gray-300 bg-white rounded-full px-4 py-2.5 text-sm text-carbon placeholder:text-gray-500 focus:outline-none focus:border-amber-600 focus:ring-2 focus:ring-mostaza/40"
           />
-          <button type="submit" className="bg-gray-500 hover:bg-gray-600 text-white text-sm font-semibold px-6 sm:px-10 rounded-md">
+          <button type="submit" className="bg-mostaza hover:bg-amber-300 text-carbon text-sm font-semibold px-6 sm:px-10 rounded-full transition-colors">
             Buscar
           </button>
         </form>
 
-        <div className="flex flex-col sm:flex-row items-stretch bg-gray-100 rounded-xl overflow-hidden mb-8 sm:h-36">
+        <div className="flex flex-col sm:flex-row items-stretch bg-carbon rounded-xl overflow-hidden mb-8 sm:h-36">
           <div className="flex-1 p-5">
-            <p className="text-xl font-semibold text-gray-700">10% Descuento</p>
-            <p className="text-sm text-gray-500 mb-3">Si retirás tu pedido en nuestro local</p>
+            <p className="titulo-cartel text-3xl text-mostaza">10% Descuento</p>
+            <p className="mt-1 text-sm text-white/80 mb-3">Si retirás tu pedido en nuestro local</p>
             <button
               type="button"
               onClick={() => setVerDescuento(true)}
-              className="bg-gray-600 hover:bg-gray-700 text-white text-xs font-semibold px-4 py-1.5 rounded-md"
+              className="bg-mostaza hover:bg-amber-300 text-carbon text-xs font-semibold px-4 py-1.5 rounded-full transition-colors"
             >
               Ver más
             </button>
@@ -268,7 +268,7 @@ const ContenedorMenu = () => {
         </div>
 
         <div className="flex items-center justify-between gap-3 mb-3">
-          <h3 className="text-xl text-gray-700">Categorías</h3>
+          <h3 className="titulo-cartel text-2xl text-carbon">Categorías</h3>
           <label className="text-sm">
             <select
               aria-label="Ordenar por"
@@ -393,7 +393,7 @@ const ContenedorMenu = () => {
                     setBusqueda("");
                     setSeleccion({ tipo: "todas" });
                   }}
-                  className="bg-amber-700 hover:bg-amber-800 text-white text-sm font-semibold px-4 py-2 rounded-md"
+                  className="bg-mostaza hover:bg-amber-300 text-carbon text-sm font-semibold px-4 py-2 rounded-md"
                 >
                   Ver todo el menú
                 </button>

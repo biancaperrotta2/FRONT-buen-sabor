@@ -55,15 +55,15 @@ const CardMenu = ({ producto, etiquetas = [], onClick }: Props) => {
           </span>
         )}
         {sinStock && (
-          <span className="absolute top-3 right-0 bg-gray-500 text-white text-[10px] font-bold tracking-wide px-3 py-1">
+          <span className="absolute top-3 right-0 bg-ketchup text-white text-[10px] font-bold tracking-wide px-3 py-1">
             SIN STOCK
           </span>
         )}
       </div>
       <div className="px-1 pt-2">
-        <p className="text-gray-800 font-semibold leading-tight">{denominacion}</p>
+        <p className="text-carbon font-semibold leading-tight">{denominacion}</p>
         <p className="text-sm">
-          <span className="font-semibold text-gray-800">${precio.toLocaleString("es-AR")}</span>
+          <span className="font-semibold text-ketchup tabular-nums">${precio.toLocaleString("es-AR")}</span>
           {etiquetas.length > 0 && <span className="text-gray-500 ml-2">{etiquetas.join(" · ")}</span>}
         </p>
       </div>

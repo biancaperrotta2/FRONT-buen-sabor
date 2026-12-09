@@ -1,50 +1,194 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap');
-
 @import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/oswald";
 
-@layer base{
-    body{
-        font-family: 'Inter', system-ui, 'Segoe UI','Open Sans', 'Helvetica Neue', sans-serif ;
-    }
+/*
+  Identidad de El Buen Sabor: carbón de parrilla, mostaza/cheddar, ketchup, pepino y papel kraft.
+  Las escalas estándar de Tailwind (gray, zinc, amber, yellow, red, green, blue) se redefinen acá
+  para que todo el sistema tome la paleta desde un solo lugar.
+*/
+@theme {
+  --font-sans: "Inter Variable", system-ui, "Segoe UI", sans-serif;
+  --font-display: "Oswald Variable", "Arial Narrow", sans-serif;
+
+  /* Colores con nombre de marca */
+  --color-carbon: #1c1815;
+  --color-carbon-claro: #2a2420;
+  --color-mostaza: #f2b52c;
+  --color-mostaza-oscura: #d99a0f;
+  --color-ketchup: #c8331f;
+  --color-pepino: #567f2c;
+  --color-kraft: #f6efe2;
+  --color-crema: #fbf7f0;
+
+  --color-black: #14110f;
+
+  /* Carbón cálido (reemplaza grises neutros) */
+  --color-gray-50: #faf6ef;
+  --color-gray-100: #f3ece0;
+  --color-gray-200: #e7ddcc;
+  --color-gray-300: #d3c6b1;
+  --color-gray-400: #a69885;
+  --color-gray-500: #776a5a;
+  --color-gray-600: #5b5145;
+  --color-gray-700: #433b33;
+  --color-gray-800: #2c2622;
+  --color-gray-900: #1e1a17;
+  --color-gray-950: #131110;
+
+  --color-zinc-50: #faf6ef;
+  --color-zinc-100: #f3ece0;
+  --color-zinc-200: #e7ddcc;
+  --color-zinc-300: #d3c6b1;
+  --color-zinc-400: #a69885;
+  --color-zinc-500: #776a5a;
+  --color-zinc-600: #5b5145;
+  --color-zinc-700: #433b33;
+  --color-zinc-800: #2a2420;
+  --color-zinc-900: #1c1815;
+  --color-zinc-950: #131110;
+
+  /* Mostaza / cheddar (reemplaza ámbar y amarillo) */
+  --color-amber-50: #fff8e7;
+  --color-amber-100: #fdedc2;
+  --color-amber-200: #fadc8a;
+  --color-amber-300: #f6c94f;
+  --color-amber-400: #f2b52c;
+  --color-amber-500: #d99a0f;
+  --color-amber-600: #b77d0a;
+  --color-amber-700: #94620d;
+  --color-amber-800: #774e11;
+  --color-amber-900: #5f3f13;
+  --color-amber-950: #362106;
+
+  --color-yellow-50: #fff8e7;
+  --color-yellow-100: #fdedc2;
+  --color-yellow-200: #fadc8a;
+  --color-yellow-300: #f6c94f;
+  --color-yellow-400: #f2b52c;
+  --color-yellow-500: #d99a0f;
+  --color-yellow-600: #b77d0a;
+  --color-yellow-700: #94620d;
+  --color-yellow-800: #774e11;
+  --color-yellow-900: #5f3f13;
+
+  /* Ketchup (reemplaza rojo) */
+  --color-red-50: #fdf2ef;
+  --color-red-100: #fbdfd8;
+  --color-red-200: #f5bcae;
+  --color-red-300: #ec8e79;
+  --color-red-400: #df5f46;
+  --color-red-500: #c8331f;
+  --color-red-600: #ad2916;
+  --color-red-700: #8e2214;
+  --color-red-800: #721d14;
+  --color-red-900: #5a1a13;
+  --color-red-950: #320b07;
+
+  /* Pepino (reemplaza verde) */
+  --color-green-50: #f3f7ec;
+  --color-green-100: #e2ecd0;
+  --color-green-200: #c6d9a3;
+  --color-green-300: #a3c06f;
+  --color-green-400: #82a548;
+  --color-green-500: #6a8f34;
+  --color-green-600: #567f2c;
+  --color-green-700: #436424;
+  --color-green-800: #35501e;
+  --color-green-900: #2b411a;
+
+  /* Denim apagado para estados informativos (reemplaza azul) */
+  --color-blue-50: #eef3f7;
+  --color-blue-100: #d9e4ee;
+  --color-blue-200: #b6cadc;
+  --color-blue-300: #8ba9c3;
+  --color-blue-400: #6087a8;
+  --color-blue-500: #3f6a8a;
+  --color-blue-600: #33597a;
+  --color-blue-700: #294863;
+  --color-blue-800: #213a50;
+  --color-blue-900: #1b2f41;
 }
 
-@layer utilities{
-    .bg-fondo-principal {
-        background-image: url('/assets/img/fondoPrincipal.jpeg');
-    }
-    .bg-fondo-promo {
-        background-image: url('/assets/img/fondoPromo.jpeg');
-    }
-    .bg-fondo-bebida {
-        background-image: url('/assets/img/fondoBebida.jpeg');
-    }
-    .bg-fondo-staff {
-        background-image: url('/assets/img/fondoStaff.jpeg');
-    }
-    .no-spinner::-webkit-inner-spin-button,
-    .no-spinner::-webkit-outer-spin-button {
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color: var(--color-gray-800);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  body {
+    font-family: var(--font-sans);
+    caret-color: var(--color-amber-600);
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    text-wrap: balance;
+  }
+  ::selection {
+    background: var(--color-mostaza);
+    color: var(--color-carbon);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-mostaza-oscura);
+    outline-offset: 2px;
+  }
+  a {
+    text-underline-offset: 3px;
+  }
+  /* Precios y cantidades alineados en tablas y listados */
+  td,
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+  * {
+    scrollbar-color: var(--color-gray-400) transparent;
+  }
+}
+
+@layer utilities {
+  .bg-fondo-principal {
+    background-image: url("/assets/img/fondoPrincipal.jpeg");
+  }
+  .bg-fondo-promo {
+    background-image: url("/assets/img/fondoPromo.jpeg");
+  }
+  .bg-fondo-bebida {
+    background-image: url("/assets/img/fondoBebida.jpeg");
+  }
+  .bg-fondo-staff {
+    background-image: url("/assets/img/fondoStaff.jpeg");
+  }
+  .no-spinner::-webkit-inner-spin-button,
+  .no-spinner::-webkit-outer-spin-button {
     -webkit-appearance: none;
     margin: 0;
-    }
+  }
+  /* Títulos de cartel: Oswald en mayúsculas */
+  .titulo-cartel {
+    font-family: var(--font-display);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    line-height: 1.02;
+  }
+}
 
-}
-html {
-  scroll-behavior: smooth;
-}
-/* Scrollbar elegante */
+/* Barra de desplazamiento fina (carrito y listas) */
 .scrollbar-thin::-webkit-scrollbar {
   width: 6px;
 }
-
 .scrollbar-thin::-webkit-scrollbar-track {
   background: transparent;
 }
-
 .scrollbar-thin::-webkit-scrollbar-thumb {
-  background-color: rgba(0, 0, 0, 0.6); /* color ámbar oscuro translúcido */
+  background-color: var(--color-gray-400);
   border-radius: 6px;
 }
-
 .scrollbar-thin::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(120, 53, 15, 0.8); /* más oscuro al pasar el mouse */
+  background-color: var(--color-amber-700);
 }

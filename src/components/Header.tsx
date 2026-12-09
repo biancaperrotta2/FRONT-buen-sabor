@@ -4,12 +4,17 @@ import { useState, useRef, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useCarrito } from "../context/CarritoContext";
 import { irASeccion } from "../utils/secciones";
+import Logo from "./Logo";
+
+const ESTILO_NAV =
+  "relative cursor-pointer py-1 after:absolute after:left-0 after:-bottom-0.5 after:h-0.5 after:w-full after:origin-left after:scale-x-0 after:bg-mostaza after:transition-transform after:duration-300 hover:text-mostaza hover:after:scale-x-100";
 
 const Header = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { usuario, logout } = useAuth();
-  const { carritoAbierto: mostrarCarrito, setCarritoAbierto: setMostrarCarrito } = useCarrito();
+  const { carritoAbierto: mostrarCarrito, setCarritoAbierto: setMostrarCarrito, productos } = useCarrito();
+  const cantidadEnCarrito = productos.reduce((n, p) => n + p.cantidad, 0);
   const [menuUsuarioVisible, setMenuUsuarioVisible] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -28,36 +33,31 @@ const Header = () => {
   }, [menuUsuarioVisible]);
 
   return (
-    <header className="fixed top-0 left-0 w-full z-50 flex justify-between items-center h-30 px-6 bg-black/70 backdrop-blur-md">
-      <div
-        onClick={() => navigate("/")}
-        className="text-white text-2xl md:text-3xl font-bold tracking-wide hover:scale-105 transition-transform duration-300 cursor-pointer"
-      >
-        EL BUEN SABOR
-      </div>
+    <header className="fixed top-0 left-0 w-full z-50 flex justify-between items-center h-20 md:h-24 px-4 md:px-6 lg:px-10 gap-3 bg-carbon/90 backdrop-blur-md border-b border-white/10">
+      <button type="button" onClick={() => navigate("/")} className="cursor-pointer" aria-label="El Buen Sabor, ir al inicio">
+        <span className="md:hidden"><Logo tono="oscuro" tamanio="sm" conBajada={false} /></span>
+        <span className="hidden md:inline-flex"><Logo tono="oscuro" tamanio="md" /></span>
+      </button>
 
-      <div className="flex gap-10 text-white font-semibold tracking-widest text-sm md:text-base lg:text-lg items-end">
-        <span onClick={() => irASeccion(navigate, location.pathname, "nosotros")} className="relative group cursor-pointer">
-          NOSOTROS
-          <span className="absolute left-0 bottom-0 bg-white h-0.5 w-full scale-x-0 transform origin-center transition-all duration-300 ease-in-out group-hover:scale-x-100"></span>
-        </span>
-        <span onClick={() => navigate("/menupage")} className="relative group cursor-pointer">
-          BURGERS
-          <span className="absolute left-0 bottom-0 bg-white h-0.5 w-full scale-x-0 transform origin-center transition-all duration-300 ease-in-out group-hover:scale-x-100"></span>
-        </span>
-        <span onClick={() => irASeccion(navigate, location.pathname, "donde-estamos")} className="relative group cursor-pointer">
-          CONTACTO
-          <span className="absolute left-0 bottom-0 bg-white h-0.5 w-full scale-x-0 transform origin-center transition-all duration-300 ease-in-out group-hover:scale-x-100"></span>
-        </span>
-      </div>
+      <nav className="hidden md:flex gap-8 lg:gap-12 text-white font-display font-medium uppercase tracking-[0.12em] text-base lg:text-lg items-center">
+        <button type="button" onClick={() => irASeccion(navigate, location.pathname, "nosotros")} className={ESTILO_NAV}>
+          Nosotros
+        </button>
+        <button type="button" onClick={() => navigate("/menupage")} className={ESTILO_NAV}>
+          Burgers
+        </button>
+        <button type="button" onClick={() => irASeccion(navigate, location.pathname, "donde-estamos")} className={ESTILO_NAV}>
+          Contacto
+        </button>
+      </nav>
 
-      <div className="flex gap-4 items-center relative">
+      <div className="flex gap-2 md:gap-4 items-center relative">
         {usuario ? (
           <>
             <div className="relative inline-flex items-center" ref={menuRef}>
               <button
                 onClick={() => setMenuUsuarioVisible((v) => !v)}
-                className="flex items-center gap-1 px-4 py-1 text-sm font-medium text-white border border-white rounded-md hover:bg-white hover:text-black transition"
+                className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white border border-white/30 rounded-full hover:border-mostaza hover:text-mostaza transition-colors cursor-pointer"
                 aria-haspopup="true"
                 aria-expanded={menuUsuarioVisible}
                 type="button"
@@ -79,13 +79,13 @@ const Header = () => {
               </button>
 
               {menuUsuarioVisible && (
-                <div className="absolute right-0 top-full mt-1 w-40 bg-black/90 border border-gray-600 rounded-md shadow-lg z-50">
+                <div className="absolute right-0 top-full mt-2 w-48 overflow-hidden bg-carbon border border-white/10 rounded-lg shadow-[0_12px_32px_-8px_rgba(0,0,0,0.6)] z-50 py-1">
                   <button
                     onClick={() => {
                       navigate("/mis-pedidos");
                       setMenuUsuarioVisible(false);
                     }}
-                    className="w-full text-left px-4 py-2 text-white hover:bg-gray-700 transition"
+                    className="w-full text-left px-4 py-2.5 text-sm text-white/90 hover:bg-white/5 hover:text-mostaza transition-colors cursor-pointer"
                   >
                     Mis órdenes
                   </button>
@@ -95,7 +95,7 @@ const Header = () => {
                         navigate("/mis-direcciones");
                         setMenuUsuarioVisible(false);
                       }}
-                      className="w-full text-left px-4 py-2 text-white hover:bg-gray-700 transition"
+                      className="w-full text-left px-4 py-2.5 text-sm text-white/90 hover:bg-white/5 hover:text-mostaza transition-colors cursor-pointer"
                     >
                       Mis direcciones
                     </button>
@@ -105,7 +105,7 @@ const Header = () => {
                       navigate("/mi-perfil");
                       setMenuUsuarioVisible(false);
                     }}
-                    className="w-full text-left px-4 py-2 text-white hover:bg-gray-700 transition"
+                    className="w-full text-left px-4 py-2.5 text-sm text-white/90 hover:bg-white/5 hover:text-mostaza transition-colors cursor-pointer"
                   >
                     Mi perfil
                   </button>
@@ -115,7 +115,7 @@ const Header = () => {
                       setMenuUsuarioVisible(false);
                       navigate("/");
                     }}
-                    className="w-full text-left px-4 py-2 text-white hover:bg-gray-700 transition"
+                    className="w-full text-left px-4 py-2.5 text-sm text-white/90 hover:bg-white/5 hover:text-mostaza transition-colors cursor-pointer"
                   >
                     Cerrar sesión
                   </button>
@@ -125,10 +125,20 @@ const Header = () => {
 
             <button
               onClick={() => setMostrarCarrito((prev) => !prev)}
-              className="text-white bg-[#d6aa7b] px-3 py-1 rounded hover:bg-[#c69a69] transition"
-              aria-label="Abrir carrito"
+              className="relative flex items-center gap-2 bg-mostaza text-carbon font-semibold text-sm px-4 py-2 rounded-full hover:bg-amber-300 transition-colors cursor-pointer"
+              aria-label={`Mi orden, ${cantidadEnCarrito} productos`}
+              aria-expanded={mostrarCarrito}
             >
-              🛒
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M6 7h12l-1 13H7L6 7Z" />
+                <path d="M9 7V5a3 3 0 0 1 6 0v2" />
+              </svg>
+              <span className="hidden sm:inline">Mi orden</span>
+              {cantidadEnCarrito > 0 && (
+                <span className="min-w-5 h-5 px-1 rounded-full bg-carbon text-mostaza text-xs font-bold leading-5 text-center tabular-nums">
+                  {cantidadEnCarrito}
+                </span>
+              )}
             </button>
 
             {mostrarCarrito && <CarritoDesplegable />}
@@ -137,13 +147,13 @@ const Header = () => {
           <>
             <button
               onClick={() => navigate("/registro")}
-              className="px-4 py-1 text-sm font-medium text-white border border-white rounded-md hover:bg-white hover:text-black transition"
+              className="px-2 md:px-4 py-2 text-sm font-medium text-white hover:text-mostaza transition-colors cursor-pointer"
             >
               Registrate
             </button>
             <button
               onClick={() => navigate("/login")}
-              className="px-4 py-1 text-sm font-medium text-white border border-white rounded-md hover:bg-white hover:text-black transition"
+              className="px-4 md:px-5 py-2 text-sm font-semibold text-carbon bg-mostaza rounded-full hover:bg-amber-300 transition-colors cursor-pointer"
             >
               Ingresar
             </button>

@@ -113,7 +113,7 @@ export const Empleados = () => {
           <div className="flex justify-between items-center pb-4">
             <h1 className="text-2xl font-semibold">Empleados</h1>
             <Boton
-              estiloBoton="border rounded-md py-2 px-8 font-semibold text-sm bg-[#d6aa7b] text-white hover:bg-[#c69a69] transition"
+              estiloBoton="border rounded-md py-2 px-8 font-semibold text-sm bg-mostaza text-carbon hover:bg-amber-300 transition"
               textoBoton="Añadir"
               onClick={() => setIsModalOpen(true)}
             />

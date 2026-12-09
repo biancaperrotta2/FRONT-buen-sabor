@@ -165,7 +165,7 @@ export const ModalFactura = ({ onClose }: Props) => {
                   onClick={() => {
                     window.location.href = pagoCripto.urlPago;
                   }}
-                  className="w-full bg-amber-700 hover:bg-amber-800 text-white py-2 rounded-md font-semibold"
+                  className="w-full bg-mostaza hover:bg-amber-300 text-carbon py-2 rounded-md font-semibold"
                 >
                   Pagar con criptomonedas
                 </button>
@@ -184,7 +184,7 @@ export const ModalFactura = ({ onClose }: Props) => {
                     setProcesando(false);
                   }}
                   disabled={procesando}
-                  className="w-full bg-amber-700 hover:bg-amber-800 text-white py-2 rounded-md font-semibold disabled:opacity-60"
+                  className="w-full bg-mostaza hover:bg-amber-300 text-carbon py-2 rounded-md font-semibold disabled:opacity-60"
                 >
                   {procesando ? "Preparando..." : "Reintentar pago con criptomonedas"}
                 </button>

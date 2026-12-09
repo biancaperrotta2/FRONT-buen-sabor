@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { SelloBuenSabor } from "../components/Logo";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { ApiError } from "../api/client";
@@ -209,7 +210,7 @@ export const Repartidor = () => {
     <button
       onClick={onClick}
       disabled={procesando === p.id}
-      className="bg-amber-700 hover:bg-amber-800 text-white rounded-md px-3 py-1.5 text-xs font-semibold disabled:opacity-60"
+      className="bg-mostaza hover:bg-amber-300 text-carbon rounded-md px-3 py-1.5 text-xs font-semibold disabled:opacity-60"
     >
       {procesando === p.id ? "Procesando..." : texto}
     </button>
@@ -217,15 +218,20 @@ export const Repartidor = () => {
 
   return (
     <div className="min-h-screen bg-gray-100">
-      <header className="bg-amber-700 text-white px-6 py-4 flex items-center justify-between">
-        <div>
-          <h1 className="text-lg font-bold">EL BUEN SABOR — Entregas</h1>
-          {usuario && <p className="text-sm text-amber-100">Hola, {usuario.nombre}</p>}
+      <header className="bg-carbon text-white border-b border-white/10 px-6 h-16 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <SelloBuenSabor className="h-9 w-9" />
+          <div className="leading-tight">
+            <h1 className="font-display text-lg font-semibold uppercase tracking-wide">
+              El Buen Sabor <span className="text-mostaza">· Entregas</span>
+            </h1>
+            {usuario && <p className="text-xs text-white/70">Hola, {usuario.nombre}</p>}
+          </div>
         </div>
         <div className="flex items-center gap-3">
           <button
             onClick={() => navigate("/mi-perfil")}
-            className="text-sm border border-white rounded-md px-3 py-1 hover:bg-white hover:text-amber-700 transition"
+            className="cursor-pointer text-sm text-white/85 border border-white/20 rounded-full px-4 py-1.5 hover:border-mostaza hover:text-mostaza transition-colors"
           >
             Mi perfil
           </button>
@@ -234,7 +240,7 @@ export const Repartidor = () => {
               logout("/loginemail");
               navigate("/loginemail");
             }}
-            className="text-sm border border-white rounded-md px-3 py-1 hover:bg-white hover:text-amber-700 transition"
+            className="cursor-pointer text-sm text-white/85 border border-white/20 rounded-full px-4 py-1.5 hover:border-mostaza hover:text-mostaza transition-colors"
           >
             Cerrar sesión
           </button>

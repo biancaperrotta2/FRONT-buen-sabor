@@ -1,6 +1,17 @@
-import React from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import Logo from './Logo'
+
+const NOMBRE_ROL: Record<string, string> = {
+    ADMIN: 'Administración',
+    CAJERO: 'Caja',
+    COCINERO: 'Cocina',
+    REPARTIDOR: 'Delivery',
+    EMPLEADO: 'Empleado',
+}
+
+const ESTILO_BOTON =
+    'cursor-pointer text-sm text-white/85 border border-white/20 rounded-full px-4 py-1.5 hover:border-mostaza hover:text-mostaza transition-colors'
 
 export const HeaderAdmin = () => {
     const navigate = useNavigate()
@@ -11,35 +22,33 @@ export const HeaderAdmin = () => {
         navigate('/')
     }
 
+    const rol = usuario?.rol ?? 'ADMIN'
+
     return (
-        <div className='w-full h-20 bg-black flex justify-between items-center px-6'>
-            <span
+        <header className='w-full h-16 bg-carbon border-b border-white/10 flex justify-between items-center px-6'>
+            <button
+                type='button'
                 onClick={() => navigate(usuario?.rol === 'COCINERO' ? '/cocina' : '/admin')}
-                className='text-white font-bold text-lg cursor-pointer'
+                className='cursor-pointer'
+                aria-label='Ir al panel principal'
             >
-                EL BUEN SABOR
-            </span>
-            <div className='flex items-center gap-4'>
+                <Logo tono='oscuro' tamanio='sm' conBajada={false} />
+            </button>
+            <div className='flex items-center gap-3'>
                 {usuario && (
-                    <span className='text-white text-sm'>{usuario.nombre}</span>
+                    <span className='text-white/90 text-sm'>{usuario.nombre}</span>
                 )}
-                <span className='px-3 py-1 rounded bg-white/10 text-white text-xs font-bold tracking-wide'>
-                    {usuario?.rol ?? 'ADMIN'}
+                <span className='px-2.5 py-1 rounded-full bg-mostaza text-carbon text-xs font-semibold tracking-wide'>
+                    {NOMBRE_ROL[rol] ?? rol}
                 </span>
-                <button
-                    onClick={() => navigate('/mi-perfil')}
-                    className='cursor-pointer text-sm text-white border border-white/40 rounded px-3 py-1 hover:bg-white hover:text-black transition'
-                >
+                <button onClick={() => navigate('/mi-perfil')} className={ESTILO_BOTON}>
                     Mi perfil
                 </button>
-                <button
-                    onClick={handleLogout}
-                    className='cursor-pointer text-sm text-white border border-white/40 rounded px-3 py-1 hover:bg-white hover:text-black transition'
-                >
+                <button onClick={handleLogout} className={ESTILO_BOTON}>
                     Cerrar sesión
                 </button>
             </div>
-        </div>
+        </header>
     )
 }
 

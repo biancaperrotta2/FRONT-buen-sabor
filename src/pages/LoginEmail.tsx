@@ -1,4 +1,5 @@
 import type { FC } from "react";
+import { SelloBuenSabor } from "../components/Logo";
 import { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
@@ -69,8 +70,13 @@ const LoginEmail: FC = () => {
         <img src="assets/img/burgerRegistro.jpg" alt="Hamburguesa" className="w-full h-full object-cover" />
         <div className="absolute inset-0 bg-black/50 z-10" />
         <div className="absolute text-white text-center px-6 z-20 m-auto top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
-          <h1 className="text-3xl font-bold tracking-wide">EL BUEN SABOR</h1>
-          <p className="text-xl font-semibold mt-2 tracking-wider">CASERO & DELICIOSO</p>
+          <div className="flex flex-col items-center gap-5">
+            <SelloBuenSabor className="h-20 w-20" />
+            <h1 className="titulo-cartel text-5xl">
+              El Buen Sabor
+              <span className="mt-2 block text-3xl text-mostaza">Casero &amp; delicioso</span>
+            </h1>
+          </div>
         </div>
       </div>
 
@@ -114,7 +120,7 @@ const LoginEmail: FC = () => {
             <button
               type="submit"
               disabled={!valido || cargando}
-              className="w-full bg-[#d6aa7b] text-white font-medium py-2 rounded-md hover:bg-[#c69a69] transition disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full bg-mostaza text-carbon font-medium py-2 rounded-md hover:bg-amber-300 transition disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {cargando ? "Ingresando..." : "Ingresar"}
             </button>
@@ -125,14 +131,14 @@ const LoginEmail: FC = () => {
               <button
                 type="button"
                 onClick={() => navigate("/recuperarcontrasena", { state: { email } })}
-                className="text-blue-600 hover:underline"
+                className="text-amber-700 font-medium hover:underline"
               >
                 Olvidé mi contraseña
               </button>
             </p>
             <p>
               ¿No tenés cuenta?{" "}
-              <button type="button" onClick={() => navigate("/registro")} className="text-blue-600 hover:underline">
+              <button type="button" onClick={() => navigate("/registro")} className="text-amber-700 font-medium hover:underline">
                 Registrate
               </button>
             </p>

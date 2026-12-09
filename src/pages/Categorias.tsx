@@ -151,7 +151,7 @@ export const Categorias = () => {
               />
               <button
                 onClick={() => setFormulario({ categoria: null })}
-                className="border rounded-md py-2 px-6 font-semibold text-sm bg-[#d6aa7b] text-white hover:bg-[#c69a69] transition"
+                className="border rounded-md py-2 px-6 font-semibold text-sm bg-mostaza text-carbon hover:bg-amber-300 transition"
               >
                 + Añadir
               </button>
