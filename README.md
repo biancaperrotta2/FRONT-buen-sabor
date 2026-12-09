@@ -1,129 +1,119 @@
-# Buen Sabor — Frontend 🍔
+# El Buen Sabor — Frontend
 
-Este repositorio contiene el **frontend** de la aplicación **Buen Sabor**, una solución web moderna para gestionar pedidos de comida en línea.
+Aplicación web de **El Buen Sabor**: el sitio del cliente (catálogo, carrito, pago y seguimiento de sus órdenes) y los paneles de los empleados (cajero, cocina, repartidor) y del administrador (catálogo, stock, promociones, empleados, clientes, facturas y reportes), en una sola aplicación que muestra a cada rol lo suyo.
+
+- **Backend (Spring Boot):** <https://github.com/biancaperrotta2/Buen-Sabor-BP> — tiene que estar corriendo en `http://localhost:8080`.
+- **Diagrama de clases (UML):** en el repositorio del backend, [`docs/uml`](https://github.com/biancaperrotta2/Buen-Sabor-BP/tree/main/docs/uml).
+
+| | |
+|---|---|
+| Lenguaje | TypeScript |
+| Librería | React 19 + React Router 7 |
+| Build / servidor de desarrollo | Vite 6 |
+| Estilos | Tailwind CSS 4 |
+| Gráficos y Excel | Recharts, SheetJS (`xlsx`) |
+| Mapas | Leaflet + OpenStreetMap (búsqueda de direcciones con Nominatim) |
+| Pagos | `@mercadopago/sdk-react` (botón Wallet de Checkout Pro) |
+| Ingreso | JWT del backend, Google Identity Services, Firebase Auth (recuperar contraseña) |
 
 ---
 
-## 🛠 Tecnologías utilizadas
+## 1. Cómo levantarlo
 
-- **React** con Vite
-- **TypeScript**
-- **React Router Dom** para navegación entre páginas
-- **Axios** para consumo de la API REST
-- **React Context** para manejo del estado global (carrito, sesión, etc.)
-- **Tailwind CSS** para estilos rápidos y personalizables
-- **Lucide React** y otros íconos para UI
-- **Shadcn/ui** para componentes accesibles y estilizados
+### Requisitos
+- **Node.js 18 o superior** (con npm).
+- El **backend corriendo** en `http://localhost:8080` (ver su README). La dirección está en [`src/api/client.ts`](src/api/client.ts) (`API_BASE`).
 
----
+### Configuración
+Copiar [`.env.example`](.env.example) como `.env` y completar:
 
-## 🚀 Instrucciones de instalación y ejecución
+| Variable | Qué es |
+|---|---|
+| `VITE_MP_PUBLIC_KEY` | Public Key de Mercado Pago. Tiene que ser de la **misma aplicación** que el Access Token del backend. |
+| `VITE_GOOGLE_CLIENT_ID` | Client ID de OAuth de Google. Igual al `google.oauth.client-id` del backend. |
 
-Cloná el repositorio y ejecutá los siguientes comandos:
-```bash
-git clone https://github.com/biancaperrotta2/FRONT-buen-sabor.git
-cd FRONT-buen-sabor
-```
+`.env` no se versiona. Después de cambiarlo hay que reiniciar Vite.
 
-# Instalar las dependencias
+### Arrancar
+
 ```bash
 npm install
-```
-
-# Ejecutar el servidor de desarrollo
-```bash
 npm run dev
 ```
 
-## 🌐 Acceso a la aplicación
+Abrir **http://localhost:5173**. El backend solo acepta pedidos desde `localhost:5173` y `localhost:3000` (CORS).
 
-Accedé a la aplicación desde:  
-[http://localhost:5173](http://localhost:5173)
-
----
-
-## 🏗️ Construcción de la versión de producción
-
-Para construir una versión de producción, ejecutá:
-```bash
-npm run build
-```
-
-## 🔍 Previsualizar la build de producción
-
-Para previsualizar la build de producción, ejecutá:
-```bash
-npm run preview
-```
-
-## 🧩 Descripción general de los módulos implementados
-
-### 📄 Páginas
-
-- **Home**: Página de bienvenida y destacados.
-- **Catalogo**: Vista de productos (hamburguesas, bebidas, promociones, etc.).
-- **DetalleProducto**: Información detallada del producto seleccionado.
-- **Carrito**: Visualización de productos añadidos, con total, subtotal y selección de método de entrega.
-- **Login** y **Registro**: Autenticación de usuarios.
-- **Confirmación**: Modal al finalizar la orden con detalles de la compra.
-
----
-
-### 🧠 Contextos globales
-
-- **CarritoContext**: Maneja los productos seleccionados, cantidades, subtotales, tipo de entrega, etc.
-- **AuthContext**: Maneja información del usuario logueado y el token.
-
----
-
-### 🔌 Servicios / API
-
-- **FuncionesAPI.tsx**: Encapsula todas las llamadas HTTP a la API backend.
-  - Incluye funciones como `getArticulos`, `getPromociones`, `crearPedido`, etc.
-
----
-
-### 💳 Componentes reutilizables
-
-- **CardInstrumento**: Muestra cada producto individual con imagen, precio y botón.
-- **GridInstrumento**: Arma una grilla de productos por categoría.
-- **ModalConfirmacionOrden**: Muestra detalles de la orden y código de compra.
-- **Header** y **Footer**: Navegación y pie de página.
-- **Boton**, **Input**, **Select**, etc.: Componentes UI reutilizables y estilizados con Tailwind y Shadcn.
-
----
-
-## 📦 Estructura del repositorio
+Otros comandos:
 
 ```bash
-/src
-│
-├── assets/                  # Imágenes y recursos estáticos
-├── classes/                 # Clases TypeScript (Artículos, Promociones, etc.)
-├── components/              # Componentes reutilizables
-│   ├── CardInstrumento.tsx
-│   ├── GridInstrumento.tsx
-│   ├── ModalConfirmacionOrden.tsx
-│   └── ...
-│
-├── context/                 # Contextos globales
-│   ├── CarritoContext.tsx
-│   └── AuthContext.tsx
-│
-├── pages/                   # Páginas principales
-│   ├── Home.tsx
-│   ├── Catalogo.tsx
-│   ├── Carrito.tsx
-│   ├── Login.tsx
-│   └── ...
-│
-├── services/
-│   └── FuncionesAPI.tsx     # Funciones de conexión con el backend
-│
-├── App.tsx                  # Componente principal con enrutamiento
-├── main.tsx                 # Punto de entrada de la app
-└── index.css                # Estilos globales
+npm run build                           # chequea los tipos y genera la versión de producción en dist/
+npm run preview                         # sirve esa versión para probarla
+npm run lint                            # ESLint
+npx tsc -p tsconfig.app.json --noEmit   # solo chequeo de tipos
 ```
-## Integrantes del proyecto
-* Cerutti Paolo
-* Perrotta Bianca
+
+---
+
+## 2. Qué ve cada rol
+
+| Rol | Pantallas |
+|---|---|
+| Visitante | Inicio (`/`), catálogo (`/menupage`), registro (`/registro`), ingreso (`/login`, `/loginemail`), recuperar contraseña |
+| **Cliente** | Carrito y pago, **Mis órdenes** (`/mis-pedidos`), **Mis direcciones** (`/mis-direcciones`, con mapa), **Mi perfil** (`/mi-perfil`); aviso automático si le cancelan una orden |
+| **Cajero** | **Órdenes** (`/caja`): tabla con filtros, aceptar o rechazar, cobro en efectivo, verificar pago de Mercado Pago, entregar retiros, pagos para devolver |
+| **Cocinero** | **Cocina** (`/cocina`): pedidos en preparación con productos y aclaraciones, Demorado / Listo; **Semielaborados**, productos e insumos |
+| **Repartidor** | `/repartidor`: pedidos para tomar, mapa de la dirección, cobro y entrega |
+| **Administrador** | **Administración** (`/admin`): interruptor del local y gráficos de stock, más vendidos e ingresos con exportación a Excel; Categorías, Insumos (con existencias), Semielaborados (con lotes), Productos (con receta), Promociones, Empleados, Clientes, Facturas y Reportes |
+
+Las rutas protegidas usan [`ProtectedRoute`](src/components/ProtectedRoute.tsx), que confirma el rol contra el backend (`GET /sesion`) en lugar de confiar en el token guardado en el navegador. Todas las rutas están en [`src/AppRoutes.tsx`](src/AppRoutes.tsx).
+
+---
+
+## 3. Estructura y recorrido por el código
+
+```
+src/
+├── main.tsx              Punto de entrada: inicializa Mercado Pago y el router
+├── AppRoutes.tsx         Todas las rutas, con el rol que pide cada una
+├── api/client.ts         apiFetch: agrega el JWT, traduce errores, maneja el 401
+├── context/              Estado global: sesión, carrito, catálogo del admin
+├── services/             Una función por endpoint del backend, agrupadas por recurso
+├── hooks/                Lógica reutilizable (tablas paginadas, etc.)
+├── pages/                Una pantalla por archivo
+├── components/           Piezas reutilizables (diálogos, tablas, formularios, mapa)
+├── classes/              Tipos de dominio (Artículo, Promoción, Categoría…)
+├── utils/                Funciones puras: unidades, formas de pago, imágenes, Excel
+└── firebase/             Configuración pública de Firebase
+```
+
+### Comunicación con el backend
+- [`api/client.ts`](src/api/client.ts): `apiFetch` agrega `Authorization: Bearer <token>`, convierte los errores del backend en mensajes legibles (`mensajeDeError`) y, ante un 401 con sesión abierta, cierra la sesión y vuelve al ingreso.
+- [`services/`](src/services): una función por endpoint, por ejemplo [`pedidoService.ts`](src/services/pedidoService.ts) (crear pedido, mis pedidos, pagar, verificar pago) u [`ordenesService.ts`](src/services/ordenesService.ts) (tablas de Órdenes y Cocina).
+
+### Sesión
+[`context/AuthContext.tsx`](src/context/AuthContext.tsx) guarda el JWT en `localStorage` (`buensabor_token`) y ofrece `login`, `loginConGoogle`, `loginConFirebase` y `logout`. Después de ingresar, [`utils/rutasPorRol.ts`](src/utils/rutasPorRol.ts) lleva a cada rol a su pantalla.
+
+### Catálogo y carrito
+- [`components/ContenedorMenu.tsx`](src/components/ContenedorMenu.tsx): buscador en vivo, categorías, "Ordenar por" y paginado; junta productos, promociones e insumos que se venden directo (bebidas).
+- [`context/CarritoContext.tsx`](src/context/CarritoContext.tsx): un solo carrito para toda la app (guardado en `localStorage`), tipo de entrega, dirección, costo de envío real de la ciudad y 10 % de descuento por retiro, con la misma cuenta que hace el backend.
+- Flujo de compra: [`CarritoDesplegable`](src/components/CarritoDesplegable.tsx) → [`ModalFactura`](src/components/ModalFactura.tsx) (forma de pago) → [`MercadoPagoChechout`](src/components/MercadoPagoChechout.tsx) (botón de Mercado Pago) → [`pages/Aprobado.tsx`](src/pages/Aprobado.tsx) (al volver, consulta el estado real del pago).
+- [`pages/MisPedidos.tsx`](src/pages/MisPedidos.tsx): pendientes y pasadas, "Ordenar por", detalle, factura, repetir orden y retomar un pago pendiente. [`components/AvisoCancelacion.tsx`](src/components/AvisoCancelacion.tsx) avisa si el local canceló una orden.
+
+### Paneles de empleados
+- [`components/TablaPedidos.tsx`](src/components/TablaPedidos.tsx) y [`components/DialogoOrden.tsx`](src/components/DialogoOrden.tsx): la tabla y el diálogo de una orden (detalles, productos, factura, cambio de estado según el rol), compartidos por [`pages/Caja.tsx`](src/pages/Caja.tsx) y [`pages/Cocina.tsx`](src/pages/Cocina.tsx).
+- [`pages/Repartidor.tsx`](src/pages/Repartidor.tsx): pedidos para tomar y entregas en curso.
+
+### Administración
+- Todas las tablas del admin usan [`hooks/useTablaServidor.ts`](src/hooks/useTablaServidor.ts): búsqueda (con espera de 400 ms), paginado y orden en tres estados hechos **en el backend**, con [`EncabezadoOrdenable`](src/components/EncabezadoOrdenable.tsx) y [`Paginador`](src/components/Paginador.tsx).
+- [`pages/Admin.tsx`](src/pages/Admin.tsx): panel con [`InterruptorLocal`](src/components/InterruptorLocal.tsx) y gráficos (Recharts) exportables a Excel ([`utils/excel.ts`](src/utils/excel.ts)).
+- [`pages/ArticuloManufacturado.tsx`](src/pages/ArticuloManufacturado.tsx) (productos con receta y foto), [`pages/Insumo.tsx`](src/pages/Insumo.tsx) con [`components/ExistenciasInsumo.tsx`](src/components/ExistenciasInsumo.tsx) (compras), [`pages/Semielaborados.tsx`](src/pages/Semielaborados.tsx) (lotes), [`pages/Promociones.tsx`](src/pages/Promociones.tsx).
+- [`components/InputNumerico.tsx`](src/components/InputNumerico.tsx): campo numérico que permite borrar el cero inicial (un `<input type="number">` controlado no lo deja).
+
+### Direcciones y mapa
+[`components/MapaUbicacion.tsx`](src/components/MapaUbicacion.tsx) (Leaflet) y [`components/FormularioDireccion.tsx`](src/components/FormularioDireccion.tsx): el cliente marca su casa en el mapa; las coordenadas viajan con el pedido y el cajero y el repartidor las ven.
+
+---
+
+## 4. Integrantes
+- Cerutti Paolo
+- Perrotta Bianca
