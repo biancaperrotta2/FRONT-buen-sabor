@@ -18,7 +18,6 @@ import { useCategoria } from "../context/CategoriaContext";
 import { abreviarUnidad, convertirCantidad, factorDeUnidad } from "../utils/unidades";
 import { subirImagen } from "../services/imagenService";
 import { DetalleInsumoAdmin } from "../components/DetalleArticuloAdmin";
-import { AnadirExistenciaDesdeFila } from "../components/ExistenciasInsumo";
 import IndicadorDisponibilidad from "../components/IndicadorDisponibilidad";
 import BotonActivacion from "../components/BotonActivacion";
 import { cambiarActivoInsumo } from "../services/insumoService";
@@ -112,7 +111,6 @@ export const Insumos = () => {
   // Diálogo "Detalle insumo" (figura 66); su "Editar insumo" abre el mismo formulario de edición.
   const [enDetalle, setEnDetalle] = useState<ArticuloInsumo | null>(null);
   // "Añadir existencia" (figura 67) directo desde la fila: registra una compra y suma al stock.
-  const [existenciaPara, setExistenciaPara] = useState<number | null>(null);
 
   const handleEditar = (insumo: ArticuloInsumo) => {
     setModoEdicion(true);
@@ -339,14 +337,6 @@ export const Insumos = () => {
                         Ver
                       </button>
                       <button
-                        className="cursor-pointer bg-green-600 hover:bg-green-700 text-white px-2 py-1.5 text-[13px] rounded whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
-                        onClick={() => setExistenciaPara(insumo.id!)}
-                        disabled={!esAdmin}
-                        title={esAdmin ? undefined : "Solo el administrador puede cargar existencias"}
-                      >
-                        + Existencia
-                      </button>
-                      <button
                         className="cursor-pointer bg-blue-500 hover:bg-blue-600 text-white px-2 py-1.5 text-[13px] rounded"
                         onClick={() => handleEditar(insumo)}
                       >
@@ -482,16 +472,6 @@ export const Insumos = () => {
             handleEditar(insumo);
           }}
           onCambio={fetchInsumos}
-        />
-      )}
-      {existenciaPara != null && (
-        <AnadirExistenciaDesdeFila
-          idInsumo={existenciaPara}
-          onClose={() => setExistenciaPara(null)}
-          onGuardado={() => {
-            setExistenciaPara(null);
-            fetchInsumos();
-          }}
         />
       )}
       {aEliminar && (

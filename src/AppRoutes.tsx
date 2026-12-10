@@ -24,6 +24,8 @@ import Cocina from "./pages/Cocina";
 import Caja from "./pages/Caja";
 import Reportes from "./pages/Reportes";
 import Facturas from "./pages/Facturas";
+import VentasDia from "./pages/VentasDia";
+import Compras from "./pages/Compras";
 import { ProductosProvider } from "./context/ProductosContext";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AvisoCancelacion from "./components/AvisoCancelacion";
@@ -73,6 +75,8 @@ export const AppRoutes = () => {
             <Route path="/clientes" element={<ProtectedRoute roles={["ADMIN"]}><Clientes /></ProtectedRoute>} />
             <Route path="/reportes" element={<ProtectedRoute roles={["ADMIN"]}><Reportes /></ProtectedRoute>} />
             <Route path="/facturas" element={<ProtectedRoute roles={["ADMIN"]}><Facturas /></ProtectedRoute>} />
+            <Route path="/ventas-del-dia" element={<ProtectedRoute roles={["ADMIN"]}><VentasDia /></ProtectedRoute>} />
+            <Route path="/compras" element={<ProtectedRoute roles={["ADMIN"]}><Compras /></ProtectedRoute>} />
             <Route path="*" element={<div>Ruta no encontrada</div>} />
           </Routes>
           {/* Aviso al cliente cuando le cancelan una orden (se muestra en cualquier página). */}
