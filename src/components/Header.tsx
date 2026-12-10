@@ -34,7 +34,7 @@ const Header = () => {
 
   return (
     <header className="fixed top-0 left-0 w-full z-50 flex justify-between items-center h-20 md:h-24 px-4 md:px-6 lg:px-10 gap-3 bg-carbon/90 backdrop-blur-md border-b border-white/10">
-      <button type="button" onClick={() => navigate("/")} className="cursor-pointer" aria-label="El Buen Sabor, ir al inicio">
+      <button type="button" onClick={() => navigate(usuario ? "/menupage" : "/")} className="cursor-pointer" aria-label={usuario ? "El Buen Sabor, ir al catálogo" : "El Buen Sabor, ir al inicio"}>
         <span className="md:hidden"><Logo tono="oscuro" tamanio="sm" /></span>
         <span className="hidden md:inline-flex"><Logo tono="oscuro" tamanio="md" /></span>
       </button>
