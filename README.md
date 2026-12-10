@@ -45,15 +45,6 @@ Abrir **http://localhost:5173**. El backend solo acepta pedidos desde `localhost
 
 Con la base vacía, el backend carga solo el catálogo y las cuentas de prueba (admin, cajero, cocinero, repartidor y cliente); los emails y contraseñas están en la sección [Datos iniciales](https://github.com/biancaperrotta2/Buen-Sabor-BP#datos-iniciales) del README del backend.
 
-Otros comandos:
-
-```bash
-npm run build                           # chequea los tipos y genera la versión de producción en dist/
-npm run preview                         # sirve esa versión para probarla
-npm run lint                            # ESLint
-npx tsc -p tsconfig.app.json --noEmit   # solo chequeo de tipos
-```
-
 ---
 
 ## 2. Qué ve cada rol
@@ -120,6 +111,5 @@ src/
 
 Paleta (carbón con mostaza como único acento), tipografías (Boldonse para títulos, Outfit para texto, instaladas como paquetes), logo y reglas de cada superficie: ver [DESIGN.md](DESIGN.md). El contexto de producto está en [PRODUCT.md](PRODUCT.md).
 
-## 4. Integrantes
-- Cerutti Paolo
+## 4. Integrante
 - Perrotta Bianca
