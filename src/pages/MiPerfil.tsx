@@ -13,8 +13,7 @@ import {
   cambiarEmail,
   cambiarTelefono,
   obtenerPerfil,
-  type Perfil,
-} from "../services/perfilService";
+  type Perfil, eliminarCuenta } from "../services/perfilService";
 
 const TELEFONO = /^\+?[0-9 ()-]{7,20}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -28,7 +27,7 @@ const INICIO_POR_ROL: Record<string, string> = {
   REPARTIDOR: "/repartidor",
 };
 
-type Dialogo = "email" | "contrasena" | "telefono" | null;
+type Dialogo = "email" | "contrasena" | "telefono" | "eliminar" | null;
 
 // "Mi perfil". Cliente (historia #6): edita nombre, apellido y teléfono con "Guardar cambios";
 // email y contraseña por diálogo. Empleado (historias #31 a #33): ve nombre y email; cambia
@@ -66,6 +65,21 @@ const MiPerfil = () => {
             ))}
         </div>
       </div>
+      {perfil && perfil.rol !== "ADMIN" && (
+        <div className="border-t border-gray-200 px-5 sm:px-8 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p className="text-sm font-semibold text-gray-800">Eliminar cuenta</p>
+            <p className="text-xs text-gray-500">Tu cuenta se da de baja y no vas a poder volver a ingresar con ella.</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setDialogo("eliminar")}
+            className="self-start sm:self-auto border border-red-600 text-red-700 rounded-md px-4 py-1.5 text-sm font-semibold hover:bg-red-50"
+          >
+            Eliminar cuenta
+          </button>
+        </div>
+      )}
     </section>
   );
 
@@ -131,6 +145,18 @@ const MiPerfil = () => {
             setPerfil(p);
             setDialogo(null);
             setSnack("Se ha actualizado el teléfono");
+          }}
+        />
+      )}
+
+      {perfil && dialogo === "eliminar" && (
+        <DialogoEliminarCuenta
+          perfil={perfil}
+          onClose={() => setDialogo(null)}
+          onListo={() => {
+            setDialogo(null);
+            logout("/");
+            navigate("/");
           }}
         />
       )}
@@ -311,7 +337,11 @@ const Marco = ({
   guardando,
   error,
   children,
+  textoGuardar = "Guardar cambios",
+  peligro = false,
 }: {
+  textoGuardar?: string;
+  peligro?: boolean;
   titulo: string;
   onClose: () => void;
   onSubmit: () => void;
@@ -354,9 +384,9 @@ const Marco = ({
           <button
             type="submit"
             disabled={!puedeGuardar || guardando}
-            className="bg-gray-700 hover:bg-gray-800 text-white rounded-md px-4 py-1.5 text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+            className={`${peligro ? "bg-red-600 hover:bg-red-700" : "bg-gray-700 hover:bg-gray-800"} text-white rounded-md px-4 py-1.5 text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed`}
           >
-            {guardando ? "Guardando..." : "Guardar cambios"}
+            {guardando ? "Guardando..." : textoGuardar}
           </button>
         </div>
       </form>
@@ -486,6 +516,43 @@ const DialogoTelefono = ({ perfil, onClose, onListo }: { perfil: Perfil; onClose
         <input value={telefono} onChange={(e) => setTelefono(e.target.value)} inputMode="tel" className={CAMPO} />
         <ErrorCampo texto={errorTelefono} />
       </label>
+    </Marco>
+  );
+};
+
+const DialogoEliminarCuenta = ({ perfil, onClose, onListo }: { perfil: Perfil; onClose: () => void; onListo: () => void }) => {
+  const [actual, setActual] = useState("");
+  const { guardando, error, enviar } = useEnvio();
+  const puede = perfil.cuentaGoogle || !!actual;
+
+  return (
+    <Marco
+      titulo="¿Eliminar tu cuenta?"
+      onClose={onClose}
+      puedeGuardar={puede}
+      guardando={guardando}
+      error={error}
+      textoGuardar="Eliminar mi cuenta"
+      peligro
+      onSubmit={() =>
+        enviar(async () => {
+          await eliminarCuenta(perfil, actual);
+          onListo();
+        }, "No se pudo eliminar la cuenta")
+      }
+    >
+      <p className="text-sm text-gray-700">
+        Tu cuenta se da de baja y se cierra la sesión. {perfil.esCliente ? "Tus pedidos y facturas anteriores se conservan." : "Tu historial de trabajo se conserva."}{" "}
+        Si te arrepentís, el administrador puede reactivarla.
+      </p>
+      {perfil.cuentaGoogle ? (
+        <p className="text-xs text-gray-500">Tu cuenta ingresa con Google, así que no hace falta contraseña.</p>
+      ) : (
+        <label className="block">
+          <span className={ETIQUETA}>Contraseña actual*</span>
+          <input type="password" value={actual} onChange={(e) => setActual(e.target.value)} autoComplete="current-password" className={CAMPO} />
+        </label>
+      )}
     </Marco>
   );
 };

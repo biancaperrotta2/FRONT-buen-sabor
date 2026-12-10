@@ -13,6 +13,10 @@ export interface PedidoFila {
   estadoPago: EstadoPagoApi;
   formaPago: FormaPagoApi;
   total: number;
+  // Para el tablero: "2 × Combo Clásico", aclaraciones y estados a los que se puede pasar.
+  productos: string[];
+  aclaraciones: string | null;
+  estadosPermitidos: EstadoPedidoApi[];
 }
 
 // Todo lo del diálogo de una orden (figuras 33 a 38).

@@ -16,6 +16,8 @@ import EncabezadoOrdenable from "../components/EncabezadoOrdenable";
 import Paginador from "../components/Paginador";
 import SnackBar from "../components/SnackBar";
 import DialogoEntrega, { textoCobro } from "../components/DialogoEntrega";
+import { BotonVista, useVista } from "../components/SelectorVista";
+import { FiClock, FiMapPin } from "react-icons/fi";
 
 const INTERVALO_ACTUALIZACION_MS = 15000;
 
@@ -148,6 +150,98 @@ const TablaEntregas = ({
   );
 };
 
+// Vista tablero de Entregas: pestañas de color ("Mis entregas" y "Para tomar") con una tarjeta por
+// orden: dirección, productos, cobro y las mismas acciones que la tabla.
+const TableroEntregas = ({
+  pestanas,
+  acciones,
+}: {
+  pestanas: { clave: string; titulo: string; color: string; filas: PedidoEntrega[]; vacio: string }[];
+  acciones: (clave: string, p: PedidoEntrega) => ReactNode;
+}) => {
+  const [activa, setActiva] = useState(pestanas[0].clave);
+  const [busqueda, setBusqueda] = useState("");
+  const actual = pestanas.find((p) => p.clave === activa) ?? pestanas[0];
+  const q = busqueda.trim().toLowerCase();
+  const lista = (q ? actual.filas.filter((p) => coincide(p, q)) : actual.filas)
+    .slice()
+    .sort((a, b) => a.horaEstimadaFinalizacion.localeCompare(b.horaEstimadaFinalizacion));
+
+  return (
+    <div>
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-3">
+        <div role="tablist" aria-label="Entregas" className="flex flex-1 gap-1">
+          {pestanas.map((p) => {
+            const sel = p.clave === actual.clave;
+            return (
+              <button
+                key={p.clave}
+                type="button"
+                role="tab"
+                aria-selected={sel}
+                onClick={() => setActiva(p.clave)}
+                className={`${p.color} flex-1 whitespace-nowrap rounded-t-lg px-3 text-xs font-bold uppercase tracking-wide text-white cursor-pointer ${sel ? "py-3 shadow-md" : "py-2 opacity-75 hover:opacity-100"}`}
+              >
+                {p.titulo}
+                <span className="ml-1.5 rounded-full bg-white/25 px-1.5 py-0.5 tabular-nums">{p.filas.length}</span>
+              </button>
+            );
+          })}
+        </div>
+        <input
+          type="search"
+          placeholder="Buscar..."
+          aria-label="Buscar por orden, dirección o cliente"
+          value={busqueda}
+          onChange={(e) => setBusqueda(e.target.value)}
+          className="w-full sm:w-64 border border-gray-300 bg-white rounded-full px-4 py-2 text-sm sm:mb-1"
+        />
+      </div>
+      <div className={`h-1 rounded-full ${actual.color} mb-4`} aria-hidden="true" />
+      {lista.length === 0 ? (
+        <p className="text-sm text-gray-500 bg-white border border-gray-200 rounded-xl px-6 py-8 text-center">
+          {q ? "No hay órdenes que coincidan con la búsqueda." : actual.vacio}
+        </p>
+      ) : (
+        <ul className="space-y-3">
+          {lista.map((p) => {
+            const aCobrar = p.formaPago === "EFECTIVO" && p.estadoPago !== "PAGADO";
+            return (
+              <li key={p.id} className="bg-white rounded-xl border border-gray-200 shadow-sm px-5 py-4 grid gap-4 md:grid-cols-[10rem_minmax(0,1fr)_13rem_auto] md:items-center">
+                <div>
+                  <p className="text-xl font-bold text-carbon">ORDEN #{p.id}</p>
+                  <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-gray-700">
+                    <FiClock aria-hidden="true" /> {p.horaEstimadaFinalizacion.slice(0, 5)} hs
+                  </p>
+                  {p.nombreCliente && <p className="mt-1 text-xs text-gray-500 truncate">{p.nombreCliente}</p>}
+                </div>
+                <div className="space-y-2 min-w-0">
+                  <p className="flex items-start gap-1.5 text-sm font-medium text-gray-800">
+                    <FiMapPin className="mt-0.5 shrink-0" aria-hidden="true" />
+                    <span>
+                      {p.domicilioSnapshot}
+                      {p.aclaracionDomicilio && <span className="block text-xs font-normal text-gray-500">{p.aclaracionDomicilio}</span>}
+                    </span>
+                  </p>
+                  <ul className="flex flex-wrap gap-1.5">
+                    {p.items.map((i, n) => (
+                      <li key={n} className="rounded-md border border-gray-200 bg-gray-50 px-2 py-1 text-xs text-gray-700">
+                        {i.cantidad} × {i.nombre}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <p className={`text-sm ${aCobrar ? "text-amber-800 font-semibold" : "text-gray-600"}`}>{textoCobro(p)}</p>
+                <div className="flex flex-wrap md:flex-col md:items-end gap-2">{acciones(actual.clave, p)}</div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+};
+
 // Página Entregas del repartidor (historia #2, figura 31).
 export const Repartidor = () => {
   const navigate = useNavigate();
@@ -161,6 +255,7 @@ export const Repartidor = () => {
   const [detalle, setDetalle] = useState<PedidoEntrega | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const cerrarAviso = useCallback(() => setAviso(null), []);
+  const [vista, setVista] = useVista("entregas");
 
   // El admin también entra a esta página, pero "mis entregas" es solo del repartidor.
   const esRepartidor = usuario?.rol === "REPARTIDOR";
@@ -216,6 +311,33 @@ export const Repartidor = () => {
     </button>
   );
 
+  const accionesMias = (p: PedidoEntrega) => (
+    <>
+      {/* Un efectivo se cobra antes de marcarlo entregado (si no, desaparece de la lista sin cobrar). */}
+      {p.formaPago === "EFECTIVO" && p.estadoPago !== "PAGADO"
+        ? botonPrincipal(p, "Confirmar cobro", () =>
+            ejecutar(p.id, () => confirmarCobroEfectivo(p.id), `Se confirmó el cobro de la orden #${p.id}`, "No pudimos confirmar el cobro.")
+          )
+        : botonPrincipal(p, "Marcar entregado", () =>
+            ejecutar(p.id, () => marcarEntregado(p.id), `La orden #${p.id} quedó entregada`, "No pudimos marcar el pedido como entregado.")
+          )}
+      {botonDetalle(p)}
+    </>
+  );
+  const accionesDisponibles = (p: PedidoEntrega) => (
+    <>
+      {botonPrincipal(p, "Tomar pedido", () =>
+        ejecutar(
+          p.id,
+          () => tomarPedido(p.id),
+          `Tomaste la orden #${p.id}: está en tus entregas en curso`,
+          "No pudimos asignarte este pedido. Puede que otro repartidor ya lo haya tomado."
+        )
+      )}
+      {botonDetalle(p)}
+    </>
+  );
+
   return (
     <div className="min-h-screen bg-gray-100">
       <header className="bg-carbon text-white border-b border-white/10 px-6 h-16 flex items-center justify-between">
@@ -249,25 +371,29 @@ export const Repartidor = () => {
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-8">
         {error && <p className="text-red-600 text-sm bg-red-50 border border-red-200 rounded-md p-3">{error}</p>}
 
+        <div className="flex justify-end">
+          <BotonVista vista={vista} onCambiar={setVista} />
+        </div>
+
+        {vista === "tablero" ? (
+          <TableroEntregas
+            pestanas={[
+              ...(esRepartidor
+                ? [{ clave: "mias", titulo: "Mis entregas", color: "bg-[#2f5d8a]", filas: entregas, vacio: "No tenés entregas en curso." }]
+                : []),
+              { clave: "disponibles", titulo: "Para tomar", color: "bg-pepino", filas: disponibles, vacio: "No hay pedidos esperando reparto por ahora." },
+            ]}
+            acciones={(clave, p) => (clave === "mias" ? accionesMias(p) : accionesDisponibles(p))}
+          />
+        ) : (
+        <>
         {esRepartidor && (
         <TablaEntregas
           titulo="Mis entregas en curso"
           filas={entregas}
           cargando={cargando}
           vacio="No tenés entregas en curso."
-          acciones={(p) => (
-            <>
-              {botonDetalle(p)}
-              {/* Un efectivo se cobra antes de marcarlo entregado (si no, desaparece de la lista sin cobrar). */}
-              {p.formaPago === "EFECTIVO" && p.estadoPago !== "PAGADO"
-                ? botonPrincipal(p, "Confirmar cobro", () =>
-                    ejecutar(p.id, () => confirmarCobroEfectivo(p.id), `Se confirmó el cobro de la orden #${p.id}`, "No pudimos confirmar el cobro.")
-                  )
-                : botonPrincipal(p, "Marcar entregado", () =>
-                    ejecutar(p.id, () => marcarEntregado(p.id), `La orden #${p.id} quedó entregada`, "No pudimos marcar el pedido como entregado.")
-                  )}
-            </>
-          )}
+          acciones={accionesMias}
         />
         )}
 
@@ -276,20 +402,10 @@ export const Repartidor = () => {
           filas={disponibles}
           cargando={cargando}
           vacio="No hay pedidos esperando reparto por ahora."
-          acciones={(p) => (
-            <>
-              {botonDetalle(p)}
-              {botonPrincipal(p, "Tomar pedido", () =>
-                ejecutar(
-                  p.id,
-                  () => tomarPedido(p.id),
-                  `Tomaste la orden #${p.id}: está en tus entregas en curso`,
-                  "No pudimos asignarte este pedido. Puede que otro repartidor ya lo haya tomado."
-                )
-              )}
-            </>
-          )}
+          acciones={accionesDisponibles}
         />
+        </>
+        )}
       </main>
 
       {detalle && <DialogoEntrega pedido={detalle} onClose={() => setDetalle(null)} />}

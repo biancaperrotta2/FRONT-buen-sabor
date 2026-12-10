@@ -86,3 +86,14 @@ export function cambiarContrasena(
     })
   );
 }
+
+// "Eliminar cuenta": baja lógica de la propia cuenta (no del administrador). Las cuentas de
+// Google confirman sin contraseña.
+export function eliminarCuenta(perfil: Perfil, contrasenaActual: string): Promise<void> {
+  const enviar = (firebaseIdToken: string | null) =>
+    apiFetchJson<void>("/perfil/eliminar", {
+      method: "POST",
+      body: JSON.stringify({ contrasenaActual: perfil.cuentaGoogle ? null : contrasenaActual, firebaseIdToken }),
+    });
+  return perfil.cuentaGoogle ? enviar(null) : conContrasena(perfil, contrasenaActual, enviar);
+}

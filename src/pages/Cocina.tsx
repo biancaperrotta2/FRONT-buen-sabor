@@ -6,12 +6,22 @@ import { GiForkKnifeSpoon } from "react-icons/gi";
 import { useAuth } from "../context/AuthContext";
 import DialogoOrden from "../components/DialogoOrden";
 import TablaPedidos from "../components/TablaPedidos";
+import TableroPedidos, { type PestanaTablero } from "../components/TableroPedidos";
+import { BotonVista, useVista } from "../components/SelectorVista";
 import SnackBar from "../components/SnackBar";
 import { Paginador } from "../components/Paginador";
 import { useTablaServidor } from "../hooks/useTablaServidor";
 import { listarCocinaTabla } from "../services/ordenesService";
 
 const INTERVALO_ACTUALIZACION_MS = 15000;
+
+const PESTANAS: PestanaTablero[] = [
+  { clave: "preparacion", titulo: "En preparación", estados: ["EN_PROCESO"], color: "bg-[#b8621b]" },
+  { clave: "demorados", titulo: "Demorados", estados: ["DEMORADO"], color: "bg-ketchup" },
+];
+
+const cargarTablero = async (busqueda: string) =>
+  (await listarCocinaTabla({ busqueda, pagina: 0, tamanio: 100, ordenarPor: null, direccion: null })).contenido;
 
 // Página Cocina (enunciado, historia #7, figura 36): tabla de los pedidos en proceso y demorados,
 // con búsqueda, paginado y orden por columna; el diálogo de cada uno permite pasarlo a Demorado
@@ -22,6 +32,8 @@ export const Cocina = () => {
   const tabla = useTablaServidor(listarCocinaTabla);
   const [abierta, setAbierta] = useState<number | null>(null);
   const [mensaje, setMensaje] = useState<string | null>(null);
+  const [vista, setVista] = useVista("cocina");
+  const [version, setVersion] = useState(0);
 
   useEffect(() => {
     const intervalo = setInterval(tabla.recargar, INTERVALO_ACTUALIZACION_MS);
@@ -66,7 +78,16 @@ export const Cocina = () => {
         </div>
       </header>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="flex items-center gap-2 text-xl text-gray-700">
+            <GiForkKnifeSpoon aria-hidden="true" /> Cocina
+          </h2>
+          <BotonVista vista={vista} onCambiar={setVista} />
+        </div>
+        {vista === "tablero" ? (
+          <TableroPedidos pestanas={PESTANAS} cargar={cargarTablero} onVer={setAbierta} onMensaje={setMensaje} version={version} />
+        ) : (
         <section className="bg-white rounded-xl shadow-sm border border-gray-200">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-6 py-4 border-b border-gray-200">
             <h2 className="flex items-center gap-2 text-xl text-gray-700">
@@ -116,6 +137,7 @@ export const Cocina = () => {
             </div>
           )}
         </section>
+        )}
       </div>
 
       {abierta !== null && (
@@ -126,6 +148,7 @@ export const Cocina = () => {
           onActualizado={(m) => {
             setMensaje(m);
             tabla.recargar();
+            setVersion((v) => v + 1);
             // Al pasar a Listo sale de cocina: se cierra el diálogo.
             setAbierta(null);
           }}

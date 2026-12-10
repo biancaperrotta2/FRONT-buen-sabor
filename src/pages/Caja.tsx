@@ -7,6 +7,8 @@ import { ApiError } from "../api/client";
 import { Modal } from "../components/Modal";
 import DialogoOrden, { ETIQUETA_ESTADO } from "../components/DialogoOrden";
 import TablaPedidos from "../components/TablaPedidos";
+import TableroPedidos, { type PestanaTablero } from "../components/TableroPedidos";
+import { BotonVista, useVista } from "../components/SelectorVista";
 import SnackBar from "../components/SnackBar";
 import { Paginador } from "../components/Paginador";
 import { useTablaServidor } from "../hooks/useTablaServidor";
@@ -22,6 +24,23 @@ import { nombrePasarela } from "../utils/formaPago";
 const INTERVALO_ACTUALIZACION_MS = 15000;
 
 const ESTADOS: EstadoPedidoApi[] = ["PENDIENTE", "EN_PROCESO", "DEMORADO", "PREPARADO", "EN_CAMINO", "ENTREGADO", "CANCELADO"];
+
+const PESTANAS: PestanaTablero[] = [
+  { clave: "pendientes", titulo: "Pendientes", estados: ["PENDIENTE"], color: "bg-ketchup" },
+  { clave: "cocina", titulo: "En cocina", estados: ["EN_PROCESO", "DEMORADO"], color: "bg-[#b8621b]" },
+  { clave: "listos", titulo: "Listos", estados: ["PREPARADO"], color: "bg-pepino" },
+  { clave: "camino", titulo: "En camino", estados: ["EN_CAMINO"], color: "bg-[#2f5d8a]" },
+  { clave: "entregados", titulo: "Entregados", estados: ["ENTREGADO"], color: "bg-mostaza-oscura" },
+  { clave: "cancelados", titulo: "Cancelados", estados: ["CANCELADO"], color: "bg-gray-500" },
+];
+
+// Cada estado por separado (las últimas 30 de cada uno alcanzan para el tablero; la tabla tiene todo).
+const cargarTablero = async (busqueda: string) => {
+  const paginas = await Promise.all(
+    ESTADOS.map((e) => listarOrdenes({ busqueda, pagina: 0, tamanio: 30, ordenarPor: null, direccion: null }, e))
+  );
+  return paginas.flatMap((p) => p.contenido);
+};
 
 // Página Órdenes del cajero (enunciado, historia #3, figura 32): todas las órdenes en una tabla
 // con filtro por estado, búsqueda, paginado y orden por columna; el diálogo de cada orden tiene
@@ -42,6 +61,8 @@ export const Caja = () => {
   const [paraDevolver, setParaDevolver] = useState<PedidoCaja[]>([]);
   const [aMarcarDevuelto, setAMarcarDevuelto] = useState<PedidoCaja | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [vista, setVista] = useVista("ordenes");
+  const [version, setVersion] = useState(0);
 
   const cargarDevoluciones = useCallback(() => {
     reintegrosPendientes().then(setParaDevolver).catch(() => setParaDevolver([]));
@@ -137,6 +158,16 @@ export const Caja = () => {
           </section>
         )}
 
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="flex items-center gap-2 text-xl text-gray-700">
+            <FiFileText aria-hidden="true" /> Órdenes
+          </h2>
+          <BotonVista vista={vista} onCambiar={setVista} />
+        </div>
+
+        {vista === "tablero" ? (
+          <TableroPedidos pestanas={PESTANAS} cargar={cargarTablero} onVer={setAbierta} onMensaje={setMensaje} version={version} />
+        ) : (
         <section className="bg-white rounded-xl shadow-sm border border-gray-200">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 px-6 py-4 border-b border-gray-200">
             <h2 className="flex items-center gap-2 text-xl text-gray-700">
@@ -202,6 +233,7 @@ export const Caja = () => {
             </div>
           )}
         </section>
+        )}
       </div>
 
       {abierta !== null && (
@@ -213,6 +245,7 @@ export const Caja = () => {
             setMensaje(m);
             tabla.recargar();
             cargarDevoluciones();
+            setVersion((v) => v + 1);
           }}
         />
       )}
