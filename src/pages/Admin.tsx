@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import * as XLSX from "xlsx";
 import {
@@ -14,6 +14,7 @@ import {
 import HeaderAdmin from "../components/HeaderAdmin";
 import SideBar from "../components/SideBar";
 import InterruptorLocal from "../components/InterruptorLocal";
+import { descargarPdfGrafico, type OpcionesPdf } from "../utils/exportarPdf";
 import { ApiError } from "../api/client";
 import {
   ingresosPorPeriodo,
@@ -73,7 +74,34 @@ const exportarExcel = (nombreArchivo: string, filas: Record<string, unknown>[]) 
   XLSX.writeFile(libro, `${nombreArchivo}.xlsx`);
 };
 
+// Redondea el stock (viene en kg/l con decimales de punto flotante, p. ej. 2.9700000000000006).
+const cant = (n: number) => Math.round(n * 1000) / 1000;
+
+const pesos = (n: number) => "$" + Math.round(n).toLocaleString("es-AR");
+
+// Botón "Exportar a PDF" de cada gráfico (al lado de "Exportar a Excel").
+const BotonPdf = ({ deshabilitado, opciones }: { deshabilitado: boolean; opciones: () => OpcionesPdf }) => {
+  const [generando, setGenerando] = useState(false);
+  return (
+    <button
+      className="cursor-pointer rounded-md px-4 py-1.5 text-sm text-white bg-red-700 hover:bg-red-600 disabled:opacity-50"
+      disabled={deshabilitado || generando}
+      onClick={() => {
+        setGenerando(true);
+        descargarPdfGrafico(opciones())
+          .catch(() => alert("No se pudo generar el PDF."))
+          .finally(() => setGenerando(false));
+      }}
+    >
+      {generando ? "Generando..." : "Exportar a PDF"}
+    </button>
+  );
+};
+
 export const Admin = () => {
+  const graficoStock = useRef<HTMLDivElement>(null);
+  const graficoVentas = useRef<HTMLDivElement>(null);
+  const graficoIngresos = useRef<HTMLDivElement>(null);
   // --- Gráfico Stock ---
   const [stockCategoria, setStockCategoria] = useState<CategoriaStockApi>("INSUMOS");
   const [stockNivel, setStockNivel] = useState<NivelStockApi>("AGOTADO");
@@ -195,7 +223,7 @@ export const Admin = () => {
                       "stock",
                       stockData.map((a) => ({
                         Nombre: a.nombre,
-                        "Stock actual": a.stockActual,
+                        "Stock actual": cant(a.stockActual),
                         "Stock mínimo": a.stockMinimo,
                         "Stock máximo": a.stockMaximo,
                         Nivel: NIVEL_LABEL[a.nivel],
@@ -205,6 +233,17 @@ export const Admin = () => {
                 >
                   Exportar a Excel
                 </button>
+                <BotonPdf
+                  deshabilitado={stockData.length === 0}
+                  opciones={() => ({
+                    nombreArchivo: "stock",
+                    titulo: "Stock",
+                    subtitulo: `${CATEGORIA_LABEL[stockCategoria]} · ${NIVEL_LABEL[stockNivel]}`,
+                    grafico: graficoStock.current,
+                    columnas: ["Nombre", "Stock actual", "Stock mínimo", "Stock máximo", "Nivel"],
+                    filas: stockData.map((a) => [a.nombre, cant(a.stockActual), cant(a.stockMinimo), cant(a.stockMaximo), NIVEL_LABEL[a.nivel]]),
+                  })}
+                />
               </div>
             </div>
 
@@ -216,6 +255,7 @@ export const Admin = () => {
               </p>
             )}
             {stockData.length > 0 && (
+              <div ref={graficoStock}>
               <ResponsiveContainer width="100%" height={280}>
                 <BarChart data={stockData}>
                   <CartesianGrid strokeDasharray="3 3" />
@@ -225,6 +265,7 @@ export const Admin = () => {
                   <Bar dataKey="stockActual" name="Stock actual" fill={NIVEL_COLOR[stockNivel]} />
                 </BarChart>
               </ResponsiveContainer>
+              </div>
             )}
           </div>
 
@@ -260,6 +301,17 @@ export const Admin = () => {
                   >
                     Exportar a Excel
                   </button>
+                  <BotonPdf
+                    deshabilitado={rankingData.length === 0}
+                    opciones={() => ({
+                      nombreArchivo: "mas_vendidos",
+                      titulo: "Más vendidos",
+                      subtitulo: `Período: ${PERIODO_LABEL[ventasPeriodo]}`,
+                      grafico: graficoVentas.current,
+                      columnas: ["Producto", "Cantidad vendida"],
+                      filas: rankingData.map((r) => [r.nombreArticulo, r.cantidadVendida]),
+                    })}
+                  />
                 </div>
               </div>
 
@@ -269,6 +321,7 @@ export const Admin = () => {
                 <p className="text-gray-500 text-sm">No se vendió nada en este período.</p>
               )}
               {rankingData.length > 0 && (
+                <div ref={graficoVentas}>
                 <ResponsiveContainer width="100%" height={260}>
                   <BarChart data={rankingData} layout="vertical" margin={{ left: 24 }}>
                     <CartesianGrid strokeDasharray="3 3" />
@@ -278,6 +331,7 @@ export const Admin = () => {
                     <Bar dataKey="cantidadVendida" name="Cantidad vendida" fill="#d99a0f" />
                   </BarChart>
                 </ResponsiveContainer>
+                </div>
               )}
             </div>
 
@@ -312,18 +366,40 @@ export const Admin = () => {
                   >
                     Exportar a Excel
                   </button>
+                  <BotonPdf
+                    deshabilitado={ingresosSerie.length === 0}
+                    opciones={() => ({
+                      nombreArchivo: "ingresos",
+                      titulo: "Ingresos",
+                      subtitulo: `Período: ${PERIODO_LABEL[ingresosPeriodo]}`,
+                      grafico: graficoIngresos.current,
+                      resumen: resumen
+                        ? [
+                            { etiqueta: "Órdenes", valor: String(resumen.cantidadOrdenes) },
+                            { etiqueta: "Total vendido", valor: pesos(resumen.totalIngresos) },
+                            { etiqueta: "Ganancia", valor: pesos(resumen.ganancia) },
+                          ]
+                        : undefined,
+                      columnas: ["Período", "Total"],
+                      filas: ingresosSerie.map((i) => [i.periodo, pesos(i.total)]),
+                    })}
+                  />
                 </div>
               </div>
 
               {resumen && (
-                <div className="flex gap-6 pb-4">
+                <div className="flex flex-wrap gap-x-8 gap-y-3 pb-4">
                   <div>
-                    <p className="text-2xl font-bold">{resumen.cantidadOrdenes}</p>
+                    <p className="text-2xl font-bold tabular-nums">{resumen.cantidadOrdenes}</p>
                     <p className="text-xs text-gray-500 uppercase">Órdenes</p>
                   </div>
                   <div>
-                    <p className="text-2xl font-bold">${resumen.totalIngresos.toLocaleString("es-AR")}</p>
-                    <p className="text-xs text-gray-500 uppercase">Ganancias</p>
+                    <p className="text-2xl font-bold tabular-nums">{pesos(resumen.totalIngresos)}</p>
+                    <p className="text-xs text-gray-500 uppercase">Total vendido</p>
+                  </div>
+                  <div title="Total vendido menos el costo de los productos vendidos">
+                    <p className="text-2xl font-bold tabular-nums">{pesos(resumen.ganancia)}</p>
+                    <p className="text-xs text-gray-500 uppercase">Ganancia</p>
                   </div>
                 </div>
               )}
@@ -334,6 +410,7 @@ export const Admin = () => {
                 <p className="text-gray-500 text-sm">No hubo ingresos en este período.</p>
               )}
               {ingresosSerie.length > 0 && (
+                <div ref={graficoIngresos}>
                 <ResponsiveContainer width="100%" height={220}>
                   <BarChart data={ingresosSerie}>
                     <CartesianGrid strokeDasharray="3 3" />
@@ -344,6 +421,7 @@ export const Admin = () => {
                     <Bar dataKey="total" name="Ingresos" fill="#433b33" />
                   </BarChart>
                 </ResponsiveContainer>
+                </div>
               )}
             </div>
           </div>

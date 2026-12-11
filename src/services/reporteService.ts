@@ -80,6 +80,8 @@ export function stockPorNivel(
 export interface ResumenIngresos {
   cantidadOrdenes: number;
   totalIngresos: number;
+  costoTotal: number;
+  ganancia: number;
 }
 
 export function resumenIngresos(desde: string, hasta: string): Promise<ResumenIngresos> {
