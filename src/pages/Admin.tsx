@@ -29,6 +29,7 @@ import {
   type ResumenIngresos,
 } from "../services/reporteService";
 
+// Panel del administrador con los gráficos
 type Periodo = "DIARIO" | "SEMANAL" | "MENSUAL" | "ANUAL";
 
 const PERIODO_LABEL: Record<Periodo, string> = {
@@ -57,7 +58,6 @@ const CATEGORIA_LABEL: Record<CategoriaStockApi, string> = {
 
 const aFechaISO = (fecha: Date) => fecha.toISOString().slice(0, 10);
 
-// Diario: solo hoy. Semanal/Mensual/Anual: los últimos N días hasta hoy.
 const rangoPorPeriodo = (periodo: Periodo): { desde: string; hasta: string } => {
   const hasta = new Date();
   const desde = new Date();
@@ -74,12 +74,10 @@ const exportarExcel = (nombreArchivo: string, filas: Record<string, unknown>[]) 
   XLSX.writeFile(libro, `${nombreArchivo}.xlsx`);
 };
 
-// Redondea el stock (viene en kg/l con decimales de punto flotante, p. ej. 2.9700000000000006).
 const cant = (n: number) => Math.round(n * 1000) / 1000;
 
 const pesos = (n: number) => "$" + Math.round(n).toLocaleString("es-AR");
 
-// Botón "Exportar a PDF" de cada gráfico (al lado de "Exportar a Excel").
 const BotonPdf = ({ deshabilitado, opciones }: { deshabilitado: boolean; opciones: () => OpcionesPdf }) => {
   const [generando, setGenerando] = useState(false);
   return (
@@ -102,20 +100,17 @@ export const Admin = () => {
   const graficoStock = useRef<HTMLDivElement>(null);
   const graficoVentas = useRef<HTMLDivElement>(null);
   const graficoIngresos = useRef<HTMLDivElement>(null);
-  // --- Gráfico Stock ---
   const [stockCategoria, setStockCategoria] = useState<CategoriaStockApi>("INSUMOS");
   const [stockNivel, setStockNivel] = useState<NivelStockApi>("AGOTADO");
   const [stockData, setStockData] = useState<ArticuloStock[]>([]);
   const [stockCargando, setStockCargando] = useState(true);
   const [stockError, setStockError] = useState<string | null>(null);
 
-  // --- Gráfico Más vendidos ---
   const [ventasPeriodo, setVentasPeriodo] = useState<Periodo>("DIARIO");
   const [rankingData, setRankingData] = useState<RankingProducto[]>([]);
   const [rankingCargando, setRankingCargando] = useState(true);
   const [rankingError, setRankingError] = useState<string | null>(null);
 
-  // --- Gráfico Ingresos ---
   const [ingresosPeriodo, setIngresosPeriodo] = useState<Periodo>("DIARIO");
   const [ingresosSerie, setIngresosSerie] = useState<IngresoPeriodo[]>([]);
   const [resumen, setResumen] = useState<ResumenIngresos | null>(null);
@@ -188,7 +183,6 @@ export const Admin = () => {
             </Link>
           </div>
 
-          {/* Gráfico Stock */}
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
               <h2 className="text-lg font-semibold">Stock</h2>
@@ -270,7 +264,6 @@ export const Admin = () => {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Gráfico Más vendidos */}
             <div className="bg-white rounded-lg shadow p-6">
               <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
                 <h2 className="text-lg font-semibold">Más vendidos</h2>
@@ -335,7 +328,6 @@ export const Admin = () => {
               )}
             </div>
 
-            {/* Gráfico Ingresos */}
             <div className="bg-white rounded-lg shadow p-6">
               <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
                 <h2 className="text-lg font-semibold">Ingresos</h2>

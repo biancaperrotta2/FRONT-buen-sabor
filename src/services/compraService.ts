@@ -1,7 +1,5 @@
 import { apiFetchJson } from "../api/client";
 
-// Sección "Compras" (solo admin): una compra a proveedor con varios insumos. Cada renglón suma
-// stock y actualiza el costo igual que "Añadir existencia".
 export interface ItemCompra {
   existenciaId: number;
   insumoId: number;
@@ -34,14 +32,16 @@ export interface NuevaCompra {
 export interface InsumoParaCompra {
   id: number;
   denominacion: string;
-  unidad: string; // abreviatura de la unidad elegida (ej. "gr")
-  precioCompra: number | null; // último costo, por unidad base
+  unidad: string;
+  precioCompra: number | null;
 }
 
+// Función para listar compras
 export function listarCompras(): Promise<Compra[]> {
   return apiFetchJson<Compra[]>("/compras");
 }
 
+// Función para registrar compra
 export function registrarCompra(compra: NuevaCompra): Promise<Compra> {
   return apiFetchJson<Compra>("/compras", { method: "POST", body: JSON.stringify(compra) });
 }
@@ -53,7 +53,6 @@ interface InsumoFila {
   unidadMedida: { abreviatura: string | null; denominacion: string | null } | null;
 }
 
-// Insumos activos para el selector del formulario, por nombre.
 export async function insumosParaCompra(): Promise<InsumoParaCompra[]> {
   const lista = await apiFetchJson<InsumoFila[]>("/insumos/activos");
   return lista

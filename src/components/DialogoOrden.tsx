@@ -39,13 +39,9 @@ const pesos = (monto: number) => `$${monto.toLocaleString("es-AR")}`;
 
 interface Props {
   idPedido: number;
-  // "caja": Órdenes (cajero/admin), con Envío, Pago, acciones de cobro y pestaña Factura.
-  // "cocina": solo Cliente, Estado y Productos (figuras 37 y 38).
   modo: "caja" | "cocina";
   onClose: () => void;
-  // Se llama después de cualquier cambio, para que la tabla se recargue.
   onActualizado: (mensaje: string) => void;
-  // Pestaña con la que abre (la página Facturas lo abre en "factura", figura 43).
   pestaniaInicial?: "detalles" | "productos" | "factura";
 }
 
@@ -63,7 +59,6 @@ const Pastilla = ({ texto }: { texto: string }) => (
   <span className="inline-block border border-gray-400 rounded-full px-3 py-0.5 text-sm text-gray-700">{texto}</span>
 );
 
-// Producto del pedido; en un combo se listan debajo los productos que incluye.
 const FilaProducto = ({ item, nivel = 0 }: { item: ItemCocina & { imagenUrl?: string | null }; nivel?: number }) => {
   const [verPreparacion, setVerPreparacion] = useState(false);
   const imagen = urlDeImagen(item.imagenUrl ?? null);
@@ -103,7 +98,6 @@ const FilaProducto = ({ item, nivel = 0 }: { item: ItemCocina & { imagenUrl?: st
   );
 };
 
-// Diálogo de una orden (enunciado, historias #4 a #6 y #8 a #9, figuras 33 a 38).
 const DialogoOrden = ({ idPedido, modo, onClose, onActualizado, pestaniaInicial = "detalles" }: Props) => {
   const [pedido, setPedido] = useState<PedidoGestion | null>(null);
   const [pestania, setPestania] = useState<Pestania>(pestaniaInicial);
@@ -136,10 +130,8 @@ const DialogoOrden = ({ idPedido, modo, onClose, onActualizado, pestaniaInicial 
       .catch(() => setFacturaHtml(""));
   }, [pestania, pedido, facturaHtml]);
 
-  // Un efectivo se cobra antes de entregarlo en el mostrador (si no, desaparece de la lista sin cobrar).
   const faltaCobrarEfectivo = pedido?.formaPago === "EFECTIVO" && pedido.estadoPago !== "PAGADO";
   const opciones = (pedido?.estadosPermitidos ?? []).filter((e) => !(e === "ENTREGADO" && faltaCobrarEfectivo))
-    // En el orden del recorrido del pedido (Cancelado al final).
     .sort((x, y) => ORDEN_ESTADOS.indexOf(x) - ORDEN_ESTADOS.indexOf(y));
 
   const ejecutar = async (accion: () => Promise<unknown>, mensaje: string) => {
@@ -261,7 +253,6 @@ const DialogoOrden = ({ idPedido, modo, onClose, onActualizado, pestaniaInicial 
                             <iframe
                               title={`Mapa de ${pedido.direccionEnvio}`}
                               src={`https://www.google.com/maps?q=${encodeURIComponent(
-                                // El punto que marcó el cliente si lo hay; si no, la dirección escrita.
                                 pedido.latitudEntrega != null && pedido.longitudEntrega != null
                                   ? `${pedido.latitudEntrega},${pedido.longitudEntrega}`
                                   : `${pedido.direccionEnvio}, Mendoza, Argentina`

@@ -9,6 +9,7 @@ import {
   type OrdenCriptoSimulada,
 } from "../services/pedidoService";
 
+// Pago con cripto simulado
 const MONEDAS: { valor: MonedaCripto; nombre: string }[] = [
   { valor: "USDT", nombre: "Tether (USDT)" },
   { valor: "USDC", nombre: "USD Coin (USDC)" },
@@ -22,9 +23,6 @@ const ESTADO_TERMINADO: Record<string, string> = {
   canceled: "Esta orden de pago fue cancelada.",
 };
 
-// Página de pago de la pasarela cripto simulada (cripto.proveedor=simulado en el backend). Hace
-// las veces de la página de una pasarela real: el cliente elige la moneda y simula el resultado.
-// No mueve dinero: lo dice bien visible para que nadie lo confunda con un pago real.
 export const PagoCriptoSimulado = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -39,8 +37,6 @@ export const PagoCriptoSimulado = () => {
       .catch((e) => setError(e instanceof ApiError ? e.message : "No pudimos cargar la orden de pago."));
   }, [id]);
 
-  // Al terminar se vuelve a la pantalla de resultado (la misma que Mercado Pago), que verifica el
-  // estado real del pedido en el backend.
   const simular = async (accion: () => Promise<OrdenCriptoSimulada>, destino: "successUrl" | "cancelUrl") => {
     setProcesando(true);
     setError(null);

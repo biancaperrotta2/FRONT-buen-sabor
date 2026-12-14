@@ -102,7 +102,6 @@ export const Promociones = () => {
   const [vistaPrevia, setVistaPrevia] = useState<string | null>(null);
   const [procesando, setProcesando] = useState<number | null>(null);
 
-  // Buscador de ítems (productos + insumos) para armar el combo.
   const [busquedaItem, setBusquedaItem] = useState("");
   const [resultadosItem, setResultadosItem] = useState<ItemBuscable[]>([]);
   const [buscandoItem, setBuscandoItem] = useState(false);
@@ -129,7 +128,6 @@ export const Promociones = () => {
         ]);
         if (cancelado) return;
         setResultadosItem([
-          // Los desactivados no se ofrecen para armar combos.
           ...productos.contenido.filter((p) => p.activo !== false).map((p) => ({ ...p, tipo: "Producto" as const })),
           ...insumos.contenido.filter((i) => i.activo !== false).map((i) => ({ ...i, tipo: "Insumo" as const })),
         ]);

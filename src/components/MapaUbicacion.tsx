@@ -7,11 +7,8 @@ export interface Coordenadas {
   longitud: number;
 }
 
-// Centro de Mendoza: donde arranca el mapa si la dirección todavía no tiene punto marcado.
 const CENTRO_MENDOZA: [number, number] = [-32.8895, -68.8458];
 
-// Mapa de OpenStreetMap donde el cliente toca su casa (figura 14, "Coordenadas"). Se marca con un
-// círculo (no con el ícono de Leaflet, que con Vite pierde sus imágenes).
 export const MapaUbicacion = ({
   valor,
   onCambiar,
@@ -50,7 +47,6 @@ const AlTocar = ({ onCambiar }: { onCambiar: (c: Coordenadas) => void }) => {
   return null;
 };
 
-// Si el punto cambia desde afuera (botón "Ubicar dirección" o "Usar mi ubicación"), el mapa lo sigue.
 const Seguir = ({ valor }: { valor: Coordenadas | null }) => {
   const mapa = useMap();
   useEffect(() => {
@@ -62,11 +58,8 @@ const Seguir = ({ valor }: { valor: Coordenadas | null }) => {
   return null;
 };
 
-// 6 decimales ≈ 10 cm: de sobra para encontrar una casa.
 const redondear = (n: number) => Math.round(n * 1_000_000) / 1_000_000;
 
-// Busca la dirección escrita en OpenStreetMap (Nominatim) para poner el punto cerca; el cliente
-// después lo corrige tocando el mapa. null si no la encuentra.
 export async function buscarDireccion(texto: string): Promise<Coordenadas | null> {
   const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ar&q=${encodeURIComponent(texto)}`;
   const res = await fetch(url, { headers: { "Accept-Language": "es" } });

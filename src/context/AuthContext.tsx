@@ -10,6 +10,7 @@ import {
 import { useLocation } from "react-router-dom";
 import { iniciarSesionConFirebase } from "../services/authFirebaseService";
 
+// Sesión del usuario
 interface Usuario {
   nombre: string;
   usuario: string;
@@ -19,14 +20,9 @@ interface Usuario {
 interface AuthContextProps {
   usuario: Usuario | null;
   cargando: boolean;
-  // Devuelven el Usuario recién logueado (no solo lo guardan en el contexto): el
-  // llamador a veces necesita el rol al instante, ej. para redirigir según el rol
-  // sin esperar al próximo render.
   login: (email: string, password: string) => Promise<Usuario>;
   loginConFirebase: (email: string, password: string) => Promise<Usuario>;
   loginConGoogle: (idToken: string) => Promise<Usuario>;
-  // destino: a dónde mandar si la página actual es protegida (ProtectedRoute lo usa en vez de
-  // /login, así "Cerrar sesión" no termina en el login por la carrera con el navigate).
   logout: (destino?: string) => void;
   destinoTrasLogout: string | null;
 }
@@ -38,8 +34,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [cargando, setCargando] = useState(true);
   const [destinoTrasLogout, setDestinoTrasLogout] = useState<string | null>(null);
 
-  // El destino solo vale para la página donde se cerró la sesión: al cambiar de ruta se olvida,
-  // así entrar después a una ruta protegida sin sesión sigue llevando al login.
   const { pathname } = useLocation();
   useEffect(() => {
     setDestinoTrasLogout(null);
@@ -71,9 +65,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return usuarioLogueado;
   };
 
-  // Se usa cuando el login normal falla para un usuario que reseteó su
-  // contraseña con "¿Olvidaste tu contraseña?" (esa contraseña nueva vive en
-  // Firebase, no en nuestra base, hasta que inicie sesión al menos una vez así).
   const loginConFirebase = async (email: string, password: string) => {
     const token = await iniciarSesionConFirebase(email, password);
     guardarToken(token);
@@ -84,8 +75,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return usuarioLogueado;
   };
 
-  // El idToken lo entrega Google Identity Services en el navegador (no es nuestro JWT);
-  // el backend lo verifica contra Google y devuelve nuestro propio token, igual que /login.
   const loginConGoogle = async (idToken: string) => {
     const data = await apiFetchJson<{ token: string }>("/login/google", {
       method: "POST",

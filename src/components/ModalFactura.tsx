@@ -18,14 +18,12 @@ import {
   type PreferenciaPago,
 } from "../services/pedidoService";
 
-// Mismo límite que valida el backend (PedidoRequest.aclaraciones).
 const MAX_ACLARACIONES = 255;
 
 interface Props {
   onClose: () => void;
 }
 
-// Función para obtener el precio unitario
 const obtenerPrecioUnitario = (item: any): number => {
   if ("precioPromocional" in item && typeof item.precioPromocional === "number") {
     return item.precioPromocional;
@@ -60,8 +58,6 @@ export const ModalFactura = ({ onClose }: Props) => {
     obtenerLocal().then(setLocal).catch(() => setLocal(null));
   }, []);
 
-  // El pedido ya existe aunque esto falle (ej. la pasarela no responde): por eso es aparte y se puede
-  // reintentar desde el mismo diálogo sin crear otro pedido.
   const prepararPagoCripto = async (idPedido: number) => {
     try {
       setPagoCripto(await crearPagoCripto(idPedido));
@@ -78,7 +74,6 @@ export const ModalFactura = ({ onClose }: Props) => {
     }
 
     setProcesando(true);
-    // Local cerrado (figura 24): se avisa y no se crea el pedido. El backend lo valida igual.
     try {
       const estado = await obtenerLocal();
       setLocal(estado);
@@ -88,7 +83,7 @@ export const ModalFactura = ({ onClose }: Props) => {
         return;
       }
     } catch {
-      // Si no se pudo consultar, decide el backend al crear el pedido.
+      // si falla, lo valida el backend
     }
     try {
       await sincronizarCarrito(
@@ -123,8 +118,6 @@ export const ModalFactura = ({ onClose }: Props) => {
     }
   };
 
-  // Pedido ya creado y pagado en efectivo (o pendiente de pago en el local): se muestra
-  // la confirmación con los datos reales que devolvió el backend.
   if (pedidoCreado && pedidoCreado.formaPago === "EFECTIVO") {
     return (
       <ModalConfirmacionOrden

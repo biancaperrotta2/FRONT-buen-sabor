@@ -1,15 +1,12 @@
 interface Props {
-  pagina: number; // 0-based
+  pagina: number;
   totalPaginas: number;
   totalElementos: number;
   tamanio: number;
   onCambiarPagina: (pagina: number) => void;
-  // Sobre fondo oscuro (catálogo del cliente); las tablas de admin usan el claro.
   oscuro?: boolean;
 }
 
-// Ir a primera / anterior / siguiente / última página, más el conteo "x-y de z" que
-// pide la consigna de referencia para las tablas de admin.
 export const Paginador = ({ pagina, totalPaginas, totalElementos, tamanio, onCambiarPagina, oscuro = false }: Props) => {
   if (totalElementos === 0) {
     return null;

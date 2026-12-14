@@ -3,7 +3,7 @@ import { ArticuloManufacturado } from "../classes/ArticuloManufacturadoClass";
 import { ArticuloInsumo } from "../classes/ArticuloInsumoClass";
 import { Promocion } from "../classes/PromocionClass";
 import { useCarrito } from "../context/CarritoContext";
-import { useAuth } from "../context/AuthContext";  // <-- Importamos useAuth
+import { useAuth } from "../context/AuthContext";
 import { urlDeImagen } from "../utils/imagen";
 import { MdAdd, MdRemove } from "react-icons/md";
 
@@ -22,7 +22,7 @@ const DetalleProductoModal: React.FC<DetalleProductoProps> = ({
 }) => {
   const [cantidad, setCantidad] = useState(1);
   const { agregarAlCarrito } = useCarrito();
-  const { usuario } = useAuth(); // <-- Obtenemos usuario
+  const { usuario } = useAuth();
 
   useEffect(() => {
     if (visible) setCantidad(1);
@@ -70,7 +70,6 @@ const DetalleProductoModal: React.FC<DetalleProductoProps> = ({
 
           <div className="flex items-center justify-between">
             <span className="text-sm mr-3">Cantidad</span>
-            {/* Igual que en el carrito: solo − y +, nunca menos de 1. */}
             <div className="flex items-center gap-3" role="group" aria-label="Cantidad">
               <button
                 type="button"

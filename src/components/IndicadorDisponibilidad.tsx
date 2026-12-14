@@ -1,6 +1,3 @@
-// "Disponibilidad" con colores (enunciado: tablas de Catálogo, Semielaborados e Insumos). La regla
-// la calcula el backend (NivelStock): rojo en el mínimo o por debajo, amarillo en el primer cuarto
-// entre mínimo y máximo, verde de ahí para arriba; un producto toma el color de su peor ingrediente.
 export type NivelStock = "SUFICIENTE" | "ULTIMAS" | "AGOTADO";
 
 export const NIVEL_STOCK: Record<NivelStock, { texto: string; color: string; explicacion: string }> = {
@@ -11,8 +8,6 @@ export const NIVEL_STOCK: Record<NivelStock, { texto: string; color: string; exp
 
 const SIN_RECETA = { texto: "Sin receta", color: "bg-gray-300", explicacion: "No tiene ingredientes cargados: no controla stock" };
 
-// Círculo de color + texto (no solo el color, para que se entienda sin distinguir colores).
-// nivel null = producto sin receta.
 export const IndicadorDisponibilidad = ({ nivel, sinReceta = false }: { nivel: NivelStock | null | undefined; sinReceta?: boolean }) => {
   const datos = nivel ? NIVEL_STOCK[nivel] : sinReceta ? SIN_RECETA : null;
   if (!datos) return <span className="text-gray-400">—</span>;

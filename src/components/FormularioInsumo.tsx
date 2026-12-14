@@ -16,9 +16,6 @@ import { urlDeImagen } from "../utils/imagen";
 const CLASE_INPUT =
   "border border-gray-300 rounded-lg px-3 py-2 shadow-sm focus:outline-none focus:ring-2 focus:ring-green-400";
 
-// El stock se guarda siempre en la unidad base (Kilos/Litros/Unidad), pero el admin lo tipea
-// y lo ve en la unidad que el insumo tiene elegida. Sin convertir, cambiar de Kilos a Gramos
-// sin retocar el número reinterpretaría el mismo valor como 1000 veces más stock del real.
 const factorDe = (unidad: UnidadMedida | null) => factorDeUnidad(unidad?.denominacion);
 
 export interface InsumoRecord {
@@ -62,7 +59,6 @@ interface Props {
   categorias: Categoria[];
   onSubmit: (insumo: InsumoDto) => void | Promise<void>;
   onCancel: () => void;
-  // Foto que el insumo ya tiene (al editar); null si no tiene o es un alta.
   imagenUrlInicial: string | null;
 }
 
@@ -95,8 +91,6 @@ export const FormularioInsumo = ({
   onCancel,
   imagenUrlInicial,
 }: Props) => {
-  // Se decide al abrir el formulario: un insumo con margen cargado se edita por margen;
-  // uno nuevo arranca por margen; uno con solo precio (margen vacío o 0) por precio.
   const [modoPrecio, setModoPrecio] = useState<"margen" | "precio">(() =>
     margen === "" ? (precioVenta === "" ? "margen" : "precio") : margen > 0 ? "margen" : "precio"
   );
@@ -110,11 +104,9 @@ export const FormularioInsumo = ({
       ? null
       : Math.round(((precioVenta - precioCompra) / precioCompra) * 10000) / 100;
 
-  // Crear unidades de medida nuevas es solo del admin; el cocinero elige entre las existentes.
   const { usuario } = useAuth();
   const esAdmin = usuario?.rol === "ADMIN";
 
-  // Foto (mismo flujo que Productos): se elige acá y se sube recién al guardar.
   const [imagenUrl, setImagenUrl] = useState<string | null>(imagenUrlInicial);
   const [archivoFoto, setArchivoFoto] = useState<File | null>(null);
   const [vistaPrevia, setVistaPrevia] = useState<string | null>(null);
@@ -126,7 +118,6 @@ export const FormularioInsumo = ({
     setArchivoFoto(null);
   };
 
-  // Paso 2: si hay una imagen y no carga, no deja seguir.
   const [estadoImagen, setEstadoImagen] = useState<EstadoImagen>(imagenUrlInicial ? "ok" : "sin-imagen");
   const [guardando, setGuardando] = useState(false);
 
@@ -135,8 +126,6 @@ export const FormularioInsumo = ({
     setImagenUrl(null);
   };
 
-  // Para elaborar -> categorías de insumos (Lácteos...). Se vende directo -> categorías de
-  // productos (Bebidas...), que es donde aparece en el menú del cliente.
   const tipoCategoria = esParaElaborar ? "INSUMO" : "PRODUCTO";
 
   const handleCambiarParaElaborar = (valor: boolean) => {
@@ -161,13 +150,11 @@ export const FormularioInsumo = ({
 
   const { cargarSubcategorias } = useCategoria();
   const principales = categorias.filter((c) => !c.categoriaPadre && c.tipo === tipoCategoria);
-  // Al editar, la categoría guardada puede ser una subcategoría: su padre es la principal.
   const [idPrincipal, setIdPrincipal] = useState<number | "">(categoria?.categoriaPadre?.id ?? categoria?.id ?? "");
   const [subcategorias, setSubcategorias] = useState<Categoria[]>([]);
 
   useEffect(() => {
     if (idPrincipal !== "") cargarSubcategorias(idPrincipal).then(setSubcategorias);
-    // Solo al abrir: después cada cambio de principal carga sus subcategorías.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -209,7 +196,6 @@ export const FormularioInsumo = ({
       denominacion,
       precioVenta: precioVentaFinal,
       precioCompra: Number(precioCompra),
-      // Con margen el backend calcula el precio; sin margen usa el precio ingresado.
       margen: modoPrecio === "margen" ? Number(margen) : null,
       stockActual: Number(stockActual),
       stockMinimo: Number(stockMinimo),
@@ -362,9 +348,6 @@ export const FormularioInsumo = ({
                       value={unidadMedida?.denominacion || ""}
                       onChange={(e) => {
                         const selected = listaUnidades.find((u) => u.denominacion === e.target.value) || null;
-                        // Convierte el stock ya cargado a la nueva unidad (ej. 1.85 Kilos -> 1850
-                        // Gramos) para que siga representando la misma cantidad real. Si no se
-                        // reconoce alguna de las dos unidades, no se toca nada.
                         const factorViejo = factorDe(unidadMedida);
                         const factorNuevo = factorDe(selected);
                         if (factorViejo !== null && factorNuevo !== null && factorViejo !== factorNuevo) {

@@ -1,8 +1,5 @@
 import type { CategoriaPadreDto } from "../pages/Categorias";
 
-// PRODUCTO: lo que ve el cliente en el menú ("Catálogo"). INSUMO: materia prima agrupada por
-// tipo de ingrediente (Lácteos, Carnes...). SEMIELABORADO: preparaciones de la cocina (masas,
-// medallones). Cada formulario solo ofrece las de su tipo.
 export type TipoCategoria = "PRODUCTO" | "INSUMO" | "SEMIELABORADO";
 
 export const NOMBRE_TIPO_CATEGORIA: Record<TipoCategoria, string> = {
@@ -16,7 +13,6 @@ export class Categoria {
     denominacion: string;
     categoriaPadre: CategoriaPadreDto | null;
     tipo: TipoCategoria;
-    // Ícono de la categoría (se muestra en los chips del catálogo); null si no tiene.
     imagenUrl: string | null;
 
     constructor(

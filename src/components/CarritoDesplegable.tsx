@@ -21,8 +21,6 @@ const obtenerPrecio = (item: ArticuloManufacturado | ArticuloInsumo | Promocion)
 
 const pesos = (monto: number) => `$${monto.toLocaleString("es-AR")}`;
 
-// Carrito de compras (figura 20 del enunciado): ítems con +/-, forma de entrega, hora estimada,
-// dirección (con "Cambiar") o "¿Cómo llegar?" al local, totales, "Continuar" y "Cancelar el pedido".
 const CarritoDesplegable = () => {
   const navigate = useNavigate();
   const [showFactura, setShowFactura] = useState(false);
@@ -50,8 +48,6 @@ const CarritoDesplegable = () => {
     obtenerLocal().then(setLocal).catch(() => setLocal(null));
   }, []);
 
-  // Con delivery y sin dirección elegida todavía, se toma la primera guardada (el cliente la
-  // cambia con "Cambiar"). Sin direcciones guardadas, el botón abre el formulario para agregar.
   useEffect(() => {
     if (tipoEntrega !== "delivery" || domicilioSeleccionado) return;
     misDomicilios()
@@ -61,8 +57,6 @@ const CarritoDesplegable = () => {
       .catch(() => {});
   }, [tipoEntrega, domicilioSeleccionado, setDomicilioSeleccionado]);
 
-  // Hora estimada con la fórmula del enunciado (la calcula el backend para lo que hay en el
-  // carrito); se recalcula al cambiar productos, cantidades o forma de entrega.
   const firmaCarrito = productos.map((p) => `${p.item.id}x${p.cantidad}`).join(",") + "|" + tipoEntrega;
   useEffect(() => {
     if (productos.length === 0) {
@@ -78,7 +72,6 @@ const CarritoDesplegable = () => {
         .catch(() => setHoraEstimada(null));
     }, 300);
     return () => clearTimeout(temporizador);
-    // firmaCarrito resume productos y tipoEntrega
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [firmaCarrito]);
 
@@ -89,8 +82,6 @@ const CarritoDesplegable = () => {
 
   return (
     <div className="fixed right-6 top-20 bg-gray-50 rounded-xl p-6 w-[340px] max-w-[calc(100vw-2rem)] h-[560px] max-h-[calc(100vh-6rem)] shadow-lg text-black z-50 flex flex-col">
-      {/* Fuera de la rama vacío/con-productos: crear el pedido vacía el carrito, y si el
-          modal viviera adentro de esa rama se desmontaría a mitad de la confirmación. */}
       {showFactura && <ModalFactura onClose={() => setShowFactura(false)} />}
       {cambiandoDireccion && (
         <CambiarDireccionModal
@@ -100,7 +91,6 @@ const CarritoDesplegable = () => {
         />
       )}
 
-      {/* Confirmación dentro del propio panel. */}
       {confirmarCancelacion && (
         <div
           className="absolute inset-0 z-10 bg-white/95 rounded-xl flex flex-col items-center justify-center p-6 text-center"
@@ -145,7 +135,6 @@ const CarritoDesplegable = () => {
         </div>
       ) : (
         <>
-          {/* Ítems y entrega scrollean acá adentro; el resumen de abajo queda siempre fijo. */}
           <div className="flex-1 min-h-0 overflow-y-auto pr-1 scrollbar-thin">
             <h2 className="text-lg font-semibold text-gray-700 mb-3">Mi Orden</h2>
             <div className="space-y-3 mb-5">
@@ -258,7 +247,6 @@ const CarritoDesplegable = () => {
             </div>
           </div>
 
-          {/* RESUMEN Y ACCIONES */}
           <div className="mt-auto pt-4">
             <div className="flex justify-between text-sm text-gray-700">
               <span>Subtotal:</span>

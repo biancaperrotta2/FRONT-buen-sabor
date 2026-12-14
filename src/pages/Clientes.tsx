@@ -16,7 +16,6 @@ import {
 } from "../services/clienteService";
 import DialogoCliente from "../components/DialogoCliente";
 
-// Columnas del Excel de Clientes: las de la tabla más lo que gastó (pedidos entregados).
 const entregados = (c: Cliente) => c.pedidos.filter((p) => p.estadoPedido === "ENTREGADO");
 const COLUMNAS_EXCEL_CLIENTES: ColumnaExcel<Cliente>[] = [
   { titulo: "Nombre", valor: (c) => c.nombre, ancho: 18 },
@@ -45,14 +44,12 @@ export const Clientes = () => {
     recargar,
   } = useTablaServidor<Cliente>(listarClientes);
 
-  // Todas las filas que coinciden con la búsqueda y el orden actuales, no solo esta página.
   const exportarExcel = async () => {
     const todos = await traerTodas(listarClientes, { busqueda: busquedaAplicada, ordenarPor, direccion });
     descargarExcel("clientes", COLUMNAS_EXCEL_CLIENTES, todos, "Clientes");
   };
 
   const [error, setError] = useState<string | null>(null);
-  // Diálogo Cliente (historia #12): se abre con "Ver detalle" o con clic en la fila.
   const [clienteAbierto, setClienteAbierto] = useState<Cliente | null>(null);
   const [clienteADesactivar, setClienteADesactivar] = useState<Cliente | null>(null);
 
@@ -207,7 +204,6 @@ export const Clientes = () => {
                 onCambiarPagina={setPagina}
               />
             )}
-            {/* "Exportar a Excel" en la esquina inferior izquierda de la tabla (enunciado). */}
             <div className="px-6 py-3 border-t">
               <BotonExportarExcel exportar={exportarExcel} deshabilitado={!datos || datos.totalElementos === 0} />
             </div>

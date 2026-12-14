@@ -14,10 +14,6 @@ import { useTrasIngreso } from "../hooks/useTrasIngreso";
 
 type Campo = "nombreCompleto" | "telefono" | "email" | "password";
 
-// Registro de clientes (historia #4, figuras 6 y 7): Nombre completo, Teléfono, Email y
-// Contraseña. "Registrarme" queda deshabilitado mientras algún campo sea inválido. Al registrarse
-// se inicia la sesión, se avisa con una alerta y se abre "Agregá una dirección de envío" con el
-// botón "¡Empezar a comprar!" (la X lo saltea y va al catálogo con retiro en el local).
 const RegistroFormulario: FC = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
@@ -68,8 +64,6 @@ const RegistroFormulario: FC = () => {
         }),
       });
     } catch (err) {
-      // 409 = email ya registrado; 400 = algún dato no pasó la validación del servidor: ahí el
-      // mensaje del backend dice qué corregir. Lo demás es una falla para reintentar más tarde.
       if (err instanceof ApiError && (err.status === 409 || err.status === 400)) {
         setError(`No se pudo completar el registro: ${err.message}`);
       } else {
@@ -79,7 +73,6 @@ const RegistroFormulario: FC = () => {
       return;
     }
     try {
-      // La cuenta ya existe: se inicia la sesión con lo que acaba de escribir.
       await login(email, valores.password);
       setAviso("¡Te registraste con éxito!");
       setPedirDireccion(true);

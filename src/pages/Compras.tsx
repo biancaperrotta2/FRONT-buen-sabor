@@ -8,10 +8,6 @@ import { insumosParaCompra, listarCompras, registrarCompra, type Compra, type In
 import { unidadBase } from "../utils/unidades";
 import { descargarExcel, fechaExcel, type ColumnaExcel } from "../utils/excel";
 
-// Sección "Compras" del panel: lo que llega de un proveedor se carga de una vez, con varios
-// insumos. Cada renglón suma al stock y actualiza el costo del insumo igual que "Añadir
-// existencia" de la ficha (donde también se puede corregir o borrar cada carga).
-
 const hoyIso = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -20,7 +16,6 @@ const pesos = (n: number) => `$${Number(n).toLocaleString("es-AR", { maximumFrac
 const numero = (n: number) => Number(n).toLocaleString("es-AR", { maximumFractionDigits: 3 });
 const fecha = (iso: string) => iso.slice(0, 10).split("-").reverse().join("/");
 
-// Una compra se exporta con un renglón por insumo.
 type RenglonExcel = { compra: Compra; item: Compra["items"][number] };
 const COLUMNAS_EXCEL: ColumnaExcel<RenglonExcel>[] = [
   { titulo: "Compra", valor: (r) => r.compra.id, ancho: 8 },
@@ -254,7 +249,6 @@ const FormularioCompra = ({ onClose, onGuardada }: { onClose: () => void; onGuar
     const cant = Number(r.cantidad);
     const costo = Number(r.costo);
     if (!ins || !(cant > 0) || !(costo > 0)) return 0;
-    // El costo es por unidad base (kg / l): una cantidad en gr o ml se pasa a esa unidad.
     const factor = unidadBase(ins.unidad) !== ins.unidad ? 1 / 1000 : 1;
     return cant * factor * costo;
   };

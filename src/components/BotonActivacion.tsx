@@ -3,8 +3,6 @@ import { createPortal } from "react-dom";
 import { MdClose } from "react-icons/md";
 import { mensajeDeError } from "../api/client";
 
-// Botón "Desactivar" / "Activar" de las tablas de Productos e Insumos (baja lógica), con
-// confirmación. Si el backend lo rechaza (ej. está en un combo activo) el motivo se ve en el diálogo.
 export const BotonActivacion = ({
   nombre,
   activo,

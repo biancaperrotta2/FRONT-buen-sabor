@@ -15,19 +15,16 @@ import { InputNumerico } from "./InputNumerico";
 import { urlDeImagen } from "../utils/imagen";
 import { unidadBase } from "../utils/unidades";
 
-// Lo mínimo del insumo que necesitan la tabla y el formulario.
 export interface InsumoParaExistencia {
   id: number;
   denominacion: string;
   imagenUrl: string | null;
-  unidad: string; // abreviatura de la unidad elegida (ej. "gr")
-  unidadBase: string; // en la que se expresa el costo (ej. "kg")
+  unidad: string;
+  unidadBase: string;
 }
 
 const POR_PAGINA = 5;
 
-// Fecha LOCAL (toISOString es UTC: a la noche en Argentina ya sería "mañana" y el backend
-// rechaza una compra futura).
 const hoyISO = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -36,17 +33,13 @@ const fecha = (iso: string) => iso.split("-").reverse().join("/");
 const numero = (n: number) => n.toLocaleString("es-AR", { maximumFractionDigits: 3 });
 const pesos = (n: number) => `$${n.toLocaleString("es-AR", { maximumFractionDigits: 2 })}`;
 
-// ---------- Sección "Existencias" del detalle de insumo (figura 66) ----------
-
 export const SeccionExistenciasInsumo = ({
   insumo,
   onCambio,
 }: {
   insumo: InsumoParaExistencia;
-  // El stock y el precio de costo del insumo cambian: el detalle y la tabla se recargan.
   onCambio: () => void;
 }) => {
-  // El cocinero ve las existencias pero no las carga, corrige ni borra (enunciado: solo el admin).
   const { usuario } = useAuth();
   const esAdmin = usuario?.rol === "ADMIN";
   const [filas, setFilas] = useState<ExistenciaInsumo[] | null>(null);
@@ -247,9 +240,6 @@ export const SeccionExistenciasInsumo = ({
   );
 };
 
-// ---------- "Añadir existencia" desde la fila de la tabla de Insumos ----------
-// La fila no trae la abreviatura de la unidad: se pide el detalle y después se abre el formulario.
-
 export const AnadirExistenciaDesdeFila = ({
   idInsumo,
   onClose,
@@ -287,8 +277,6 @@ export const AnadirExistenciaDesdeFila = ({
     document.getElementById("modal-root")!
   );
 };
-
-// ---------- Diálogo "Añadir existencia" / "Editar existencia" (figura 67) ----------
 
 export const FormularioExistenciaInsumo = ({
   insumo,

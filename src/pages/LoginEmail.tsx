@@ -8,8 +8,6 @@ import { validarContrasenaIngreso, validarEmail } from "../utils/validaciones";
 import CampoFormulario from "../components/CampoFormulario";
 import { useTrasIngreso } from "../hooks/useTrasIngreso";
 
-// Ingreso con email y contraseña (historia #5, figura 8). Lo usan clientes y empleados: el
-// empleado va a su panel, el cliente ve "¡Bienvenido!" para elegir la dirección de envío.
 const LoginEmail: FC = () => {
   const navigate = useNavigate();
   const { usuario, cargando: cargandoSesion, login, loginConFirebase } = useAuth();
@@ -35,15 +33,11 @@ const LoginEmail: FC = () => {
     try {
       trasIngresar(await login(email.trim(), password));
     } catch (err) {
-      // 403 = credenciales correctas pero cuenta desactivada: no hay nada que reintentar.
       if (err instanceof ApiError && err.status === 403) {
         setError(err.message);
         setCargando(false);
         return;
       }
-      // Si el login normal falla, puede ser un usuario que reseteó su contraseña con Firebase
-      // (esa contraseña ya no está en nuestra base): se reintenta por ese camino antes de
-      // mostrar el error final.
       try {
         trasIngresar(await loginConFirebase(email.trim(), password));
       } catch {
@@ -58,13 +52,11 @@ const LoginEmail: FC = () => {
     }
   };
 
-  // Un empleado con la sesión ya abierta no necesita volver a loguearse.
   const panel = !cargandoSesion ? panelDelRol(usuario?.rol) : null;
   if (panel) return <Navigate to={panel} replace />;
 
   return (
     <div className="flex min-h-screen">
-      {/* Imagen lado izquierdo */}
       <div className="w-1/2 hidden lg:flex relative">
         <img src="assets/img/burgerRegistro.jpg" alt="Hamburguesa" className="w-full h-full object-cover" />
         <div className="absolute inset-0 bg-black/50 z-10" />
@@ -76,7 +68,6 @@ const LoginEmail: FC = () => {
         </div>
       </div>
 
-      {/* Formulario lado derecho */}
       <div className="w-full lg:w-1/2 flex items-center justify-center px-6 sm:px-12 py-12">
         <div className="max-w-md w-full space-y-6">
           <h2 className="text-2xl font-bold text-gray-900 leading-snug">

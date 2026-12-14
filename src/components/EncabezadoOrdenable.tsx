@@ -6,12 +6,9 @@ interface Props {
   ordenarPor: string | null;
   direccion: Direccion;
   onClick: (campo: string) => void;
-  // Relleno horizontal: las tablas con muchas columnas usan "px-3" para que entren las acciones.
   relleno?: string;
 }
 
-// <th> clicable que cicla entre sin ordenar -> ascendente -> descendente -> sin ordenar,
-// mostrando una flechita solo cuando esta columna es la que está activa.
 export const EncabezadoOrdenable = ({ campo, etiqueta, ordenarPor, direccion, onClick, relleno = "px-6" }: Props) => {
   const activo = ordenarPor === campo;
   return (

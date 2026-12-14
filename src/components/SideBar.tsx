@@ -9,8 +9,6 @@ const estiloLink = ({ isActive }: { isActive: boolean }) =>
             : 'text-white/75 hover:bg-white/5 hover:text-white'
     }`;
 
-// El cocinero también usa el panel: Cocina y los artículos (Productos, Semielaborados e Insumos,
-// enunciado: "tiene el control de los artículos"). El resto es de administración.
 const SECCIONES_ADMIN = [
     { ruta: '/admin', texto: 'Inicio' },
     { ruta: '/ventas-del-dia', texto: 'Ventas del día' },

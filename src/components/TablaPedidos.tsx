@@ -18,7 +18,6 @@ const formatearFecha = (fecha: string) => {
   return `${dia}/${mes}/${anio}`;
 };
 
-// Minutos que faltan para la hora estimada (los pedidos de cocina son del día).
 const minutosRestantes = (hora: string) => {
   const ahora = new Date();
   const [h, m] = hora.split(":").map(Number);
@@ -37,7 +36,6 @@ const Pastilla = ({ texto, alerta = false }: { texto: string; alerta?: boolean }
   </span>
 );
 
-// Tabla de Órdenes / Cocina (figuras 32 y 36): clic en la fila o en "Ver detalle" abre el diálogo.
 const TablaPedidos = ({ filas, modo, ordenarPor, direccion, alClickearColumna, onVer }: Props) => (
   <div className="overflow-x-auto">
     <table className="w-full text-sm text-left text-gray-700">

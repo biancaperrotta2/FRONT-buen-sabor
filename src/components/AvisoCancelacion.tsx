@@ -6,10 +6,6 @@ import { Modal } from "./Modal";
 
 const CADA_MS = 30000;
 
-// Enunciado (sección 2): si el cajero rechaza la orden, "el sistema envía un mensaje al cliente
-// indicando que su orden ha sido cancelada". Mientras el cliente usa la app se consultan sus
-// pedidos cada 30 s (y al cambiar de página); un pedido cancelado que todavía no vio aparece en
-// este aviso hasta que lo cierra.
 const AvisoCancelacion = () => {
   const { usuario } = useAuth();
   const location = useLocation();
@@ -22,7 +18,6 @@ const AvisoCancelacion = () => {
     misPedidos()
       .then((pedidos) => setPendientes(pedidos.filter((p) => p.avisoCancelacionPendiente)))
       .catch(() => {
-        /* sin conexión: se vuelve a intentar en la próxima consulta */
       });
   }, []);
 
@@ -44,7 +39,7 @@ const AvisoCancelacion = () => {
     try {
       await marcarAvisoCancelacionVisto(pedido.id);
     } catch {
-      /* si falla, el aviso vuelve a aparecer en la próxima consulta */
+      // si falla se vuelve a mostrar después
     } finally {
       setCerrando(false);
       setPendientes((prev) => prev.filter((p) => p.id !== pedido.id));

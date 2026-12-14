@@ -24,6 +24,7 @@ import type { ArticuloManufacturado } from "../classes/ArticuloManufacturadoClas
 import type { ArticuloInsumo } from "../classes/ArticuloInsumoClass";
 import type { Promocion } from "../classes/PromocionClass";
 
+// Mis órdenes del cliente
 type ArticuloMenu = ArticuloManufacturado | ArticuloInsumo | Promocion;
 
 const ESTADO_LABEL: Record<EstadoPedidoApi, string> = {
@@ -53,13 +54,9 @@ const ESTADO_PAGO_LABEL: Record<EstadoPagoApi, string> = {
   REINTEGRADO: "Pago devuelto",
 };
 
-// Enunciado, historia #11: "Órdenes pasadas" son las finalizadas o canceladas; el resto, pendientes.
 const ESTADOS_PASADOS: EstadoPedidoApi[] = ["ENTREGADO", "CANCELADO"];
 
 type Pestania = "pendientes" | "pasadas";
-// Enunciado, historia #11: "Ordenar por" con las mismas formas que el catálogo: por precio, por
-// nombre, por tiempo de preparación o predeterminado. Una orden no tiene nombre propio: se usa el
-// de su primer producto. El tiempo es la hora estimada de entrega o retiro.
 type Orden = "recientes" | "precio-asc" | "precio-desc" | "nombre-asc" | "nombre-desc" | "tiempo-asc" | "tiempo-desc";
 
 const OPCIONES_ORDEN: { valor: Orden; etiqueta: string }[] = [
@@ -75,10 +72,8 @@ const OPCIONES_ORDEN: { valor: Orden; etiqueta: string }[] = [
 const nombreDe = (d: PedidoResumen["detalles"][number]) =>
   d.nombreArticulo ?? d.articuloManufacturado?.denominacion ?? "Producto";
 const nombreDeOrden = (p: PedidoResumen) => (p.detalles[0] ? nombreDe(p.detalles[0]) : "");
-// Fecha + hora estimada, para que una orden de otro día no se mezcle por la hora sola.
 const momentoEstimado = (p: PedidoResumen) => `${p.fechaPedido}T${p.horaEstimadaFinalizacion ?? "00:00:00"}`;
 
-// El id crece con cada pedido; sirve de desempate y de orden predeterminado (más recientes).
 const comparar = (orden: Orden) => (a: PedidoResumen, b: PedidoResumen) => {
   let r = 0;
   switch (orden) {
@@ -112,7 +107,6 @@ const formatearFecha = (fecha: string) => {
 const formatearHora = (hora: string | null) => (hora ? hora.slice(0, 5) : "—");
 const pesos = (monto: number) => `$${monto.toLocaleString("es-AR")}`;
 
-// Como la figura 25: "1 - Empanada de carne, 1 - Papas grandes, 1 - Coca Cola 500ml".
 const listarProductos = (pedido: PedidoResumen) =>
   pedido.detalles.map((d) => `${d.cantidad} - ${nombreDe(d)}`).join(", ");
 
@@ -137,7 +131,6 @@ export const MisPedidos = () => {
   const [orden, setOrden] = useState<Orden>("recientes");
   const [detalle, setDetalle] = useState<PedidoResumen | null>(null);
   const [abriendoFactura, setAbriendoFactura] = useState<number | null>(null);
-  // Retomar el pago de Mercado Pago si el cliente cerró el diálogo de pago al confirmar la orden.
   const [preferenciaId, setPreferenciaId] = useState<string | null>(null);
   const [preparandoPago, setPreparandoPago] = useState(false);
   const [errorPago, setErrorPago] = useState<string | null>(null);
@@ -151,8 +144,6 @@ export const MisPedidos = () => {
     setPreparandoPago(true);
     setErrorPago(null);
     try {
-      // Antes de abrir otro pago, se consulta a Mercado Pago: si el cliente ya pagó y el aviso
-      // todavía no llegó, la orden se marca pagada y no se le cobra dos veces.
       const verificacion = await verificarPagoMercadoPago(idPedido);
       if (verificacion.estadoPago === "PAGADO") {
         const actualizar = (p: PedidoResumen) => (p.id === idPedido ? { ...p, estadoPago: "PAGADO" as EstadoPagoApi } : p);
@@ -169,8 +160,6 @@ export const MisPedidos = () => {
     }
   };
 
-  // "Repetir orden": mientras busca en el menú, el aviso si algo ya no está, y la confirmación
-  // si el carrito ya tenía productos.
   const [repitiendo, setRepitiendo] = useState<number | null>(null);
   const [noRepetible, setNoRepetible] = useState<{ pedido: PedidoResumen; faltan: string[] } | null>(null);
   const [aReemplazar, setAReemplazar] = useState<{ pedido: PedidoResumen; items: { item: ArticuloMenu; cantidad: number }[] } | null>(null);
@@ -200,8 +189,6 @@ export const MisPedidos = () => {
     navigate("/menupage");
   };
 
-  // Busca cada producto del pedido en el menú de hoy (con su precio y stock actuales). Si alguno
-  // ya no se vende o no tiene stock, la orden no se repite (enunciado, criterio 7).
   const handleRepetir = async (pedido: PedidoResumen) => {
     setRepitiendo(pedido.id);
     setError(null);
@@ -321,7 +308,6 @@ export const MisPedidos = () => {
                 {visibles.map((pedido) => {
                   const entregado = pedido.estadoPedido === "ENTREGADO";
                   return (
-                    // Toda la tarjeta abre el detalle (criterio 8); con teclado, Enter o espacio.
                     <div
                       key={pedido.id}
                       role="button"
@@ -389,7 +375,6 @@ export const MisPedidos = () => {
         )}
       </div>
 
-      {/* Detalle del pedido (criterio 8, figuras 28 y 29) */}
       <Modal isOpen={detalle !== null} onClose={() => setDetalle(null)} titulo="Detalle de pedido" className="max-w-lg">
         {detalle && (
           <div className="text-sm space-y-4">
@@ -478,7 +463,6 @@ export const MisPedidos = () => {
         )}
       </Modal>
 
-      {/* La orden no se puede repetir (criterio 7) */}
       <Modal isOpen={noRepetible !== null} onClose={() => setNoRepetible(null)} titulo="No se puede repetir esta orden">
         {noRepetible && (
           <div className="space-y-4 text-sm">
@@ -508,7 +492,6 @@ export const MisPedidos = () => {
         )}
       </Modal>
 
-      {/* El carrito ya tenía productos */}
       <Modal isOpen={aReemplazar !== null} onClose={() => setAReemplazar(null)} titulo="¿Reemplazar tu carrito?">
         {aReemplazar && (
           <div className="space-y-4 text-sm">
@@ -533,7 +516,6 @@ export const MisPedidos = () => {
           </div>
         )}
       </Modal>
-      {/* Pie de página en todas las páginas del cliente (historia #3.1). */}
       <div className="mt-auto">
         <Footer />
       </div>

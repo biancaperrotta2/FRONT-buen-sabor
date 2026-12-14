@@ -2,8 +2,6 @@ import { useState } from "react";
 import { MdFileDownload } from "react-icons/md";
 import { mensajeDeError } from "../api/client";
 
-// Botón "Exportar a Excel" de las tablas de admin (esquina inferior izquierda, historias #11,
-// #13 y #15). `exportar` trae los datos y descarga el archivo; acá solo se maneja el estado.
 export const BotonExportarExcel = ({ exportar, deshabilitado }: { exportar: () => Promise<void>; deshabilitado?: boolean }) => {
   const [exportando, setExportando] = useState(false);
   const [error, setError] = useState<string | null>(null);

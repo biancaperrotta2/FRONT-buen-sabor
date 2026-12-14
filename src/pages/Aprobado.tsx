@@ -27,9 +27,6 @@ const CONTENIDO: Record<Exclude<Resultado, "verificando">, { emoji: string; titu
   },
 };
 
-// Mercado Pago vuelve acá agregando ?external_reference=<id del pedido>. En vez de confiar en la
-// ruta (/pago/exito, /pendiente, /error) o en los parámetros, le pregunta al backend cómo salió el
-// pago de verdad; eso además actualiza el pedido aunque el aviso automático (webhook) no llegue.
 export const Aprobado = () => {
   const location = useLocation();
   const [resultado, setResultado] = useState<Resultado>("verificando");

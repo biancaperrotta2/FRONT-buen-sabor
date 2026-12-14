@@ -3,7 +3,7 @@ import { ArticuloInsumo } from "../classes/ArticuloInsumoClass";
 import { Categoria, type TipoCategoria } from "../classes/CategoriaClass";
 import { UnidadMedida } from "../classes/UnidadMedidaClass";
 
-// Desactivar / Activar desde la tabla de Insumos (baja lógica).
+// Función para cambiar activo insumo
 export function cambiarActivoInsumo(id: number, activar: boolean): Promise<void> {
   return apiFetchJson<void>(`/insumos/${id}/${activar ? "activar" : "desactivar"}`, { method: "PATCH" });
 }
@@ -17,8 +17,7 @@ interface InsumoMenuApi {
   disponible?: boolean;
 }
 
-// Público: insumos que se venden directo (ej. gaseosas) para el menú del cliente. El backend
-// no expone costo ni stock en esta vista, así que esos campos quedan en 0.
+// Función para listar insumos vendibles
 export async function listarInsumosVendibles(): Promise<ArticuloInsumo[]> {
   const data = await apiFetchJson<InsumoMenuApi[]>("/insumos/vendibles");
   return data.map((i) => {

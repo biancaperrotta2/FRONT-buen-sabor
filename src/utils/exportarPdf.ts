@@ -1,13 +1,9 @@
-// Exporta un gráfico del panel a PDF: encabezado, la imagen del gráfico (recharts dibuja en SVG) y la tabla de datos.
-// jsPDF se carga recién al hacer clic, para no sumar peso a la carga inicial del panel.
-
+// Exportar gráficos a PDF
 export interface OpcionesPdf {
   nombreArchivo: string;
   titulo: string;
   subtitulo?: string;
-  /** Contenedor del gráfico; se toma el primer <svg> de recharts que tenga adentro. */
   grafico?: HTMLElement | null;
-  /** Números destacados que se muestran arriba del gráfico (por ejemplo Órdenes, Total vendido). */
   resumen?: { etiqueta: string; valor: string }[];
   columnas: string[];
   filas: (string | number)[][];
@@ -19,7 +15,6 @@ async function svgAPng(svg: SVGSVGElement): Promise<{ url: string; ancho: number
   copia.setAttribute("xmlns", "http://www.w3.org/2000/svg");
   copia.setAttribute("width", String(width));
   copia.setAttribute("height", String(height));
-  // Como imagen suelta no tiene acceso a las fuentes de la página: se fija una sans-serif para que no salga en Times.
   copia.setAttribute("font-family", "Helvetica, Arial, sans-serif");
   copia.querySelectorAll("text").forEach((t) => t.setAttribute("font-family", "Helvetica, Arial, sans-serif"));
   const texto = new XMLSerializer().serializeToString(copia);
@@ -45,7 +40,6 @@ export async function descargarPdfGrafico(o: OpcionesPdf): Promise<void> {
   const margen = 15;
   const util = anchoPagina - margen * 2;
 
-  // Encabezado con la marca
   doc.setFillColor(28, 25, 23);
   doc.rect(0, 0, anchoPagina, 22, "F");
   doc.setTextColor(255, 255, 255);
@@ -87,7 +81,6 @@ export async function descargarPdfGrafico(o: OpcionesPdf): Promise<void> {
     y += 17;
   }
 
-  // El gráfico es el <svg> más grande: la leyenda de recharts también usa svg.recharts-surface (íconos de 14 px).
   const svg = [...(o.grafico?.querySelectorAll<SVGSVGElement>("svg.recharts-surface") ?? [])]
     .map((s) => ({ s, r: s.getBoundingClientRect() }))
     .sort((a, b) => b.r.width * b.r.height - a.r.width * a.r.height)[0]?.s;

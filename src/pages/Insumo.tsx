@@ -46,13 +46,11 @@ export interface InsumoDto {
   esParaElaborar: boolean;
   unidadMedida: UnidadMedida;
   categoria: Categoria;
-  // Foto ya subida (o la que tenía); archivoFoto es una nueva elegida que se sube al guardar.
   imagenUrl?: string | null;
   archivoFoto?: File | null;
 }
 
 export const Insumos = () => {
-  // El cocinero usa esta pantalla, pero eliminar y cargar existencias es solo del admin (enunciado).
   const { usuario } = useAuth();
   const esAdmin = usuario?.rol === "ADMIN";
   const {
@@ -78,7 +76,6 @@ export const Insumos = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modoEdicion, setModoEdicion] = useState(false);
   const [errorGuardado, setErrorGuardado] = useState<string | null>(null);
-  // Snack bar al guardar (enunciado: "Se ha guardado con éxito" / "Ha ocurrido un error, y no se pudo guardar").
   const [avisoGuardado, setAvisoGuardado] = useState<string | null>(null);
   const cerrarAvisoGuardado = useCallback(() => setAvisoGuardado(null), []);
   const [confirmacionUnidad, setConfirmacionUnidad] = useState<ConfirmacionUnidad | null>(null);
@@ -87,7 +84,6 @@ export const Insumos = () => {
     null
   );
 
-  // Estados controlados para el formulario
   const [denominacion, setDenominacion] = useState("");
   const [precioCompra, setPrecioCompra] = useState<number | "">("");
   const [precioVenta, setPrecioVenta] = useState<number | "">("");
@@ -99,7 +95,6 @@ export const Insumos = () => {
   const [unidadMedida, setUnidadMedida] = useState<UnidadMedida | null>(null);
   const [categoria, setCategoria] = useState<Categoria | null>(null);
 
-  // Cuando abro el modal para crear
   const handleAbrirModal = () => {
     setModoEdicion(false);
     setInsumoEnEdicion(null);
@@ -107,15 +102,11 @@ export const Insumos = () => {
     setIsModalOpen(true);
   };
 
-  // Cuando abro el modal para editar un insumo
-  // Diálogo "Detalle insumo" (figura 66); su "Editar insumo" abre el mismo formulario de edición.
   const [enDetalle, setEnDetalle] = useState<ArticuloInsumo | null>(null);
-  // "Añadir existencia" (figura 67) directo desde la fila: registra una compra y suma al stock.
 
   const handleEditar = (insumo: ArticuloInsumo) => {
     setModoEdicion(true);
     setInsumoEnEdicion(insumo);
-    // Cargar los datos del insumo en los campos
     setDenominacion(insumo.denominacion);
     setPrecioCompra(insumo.precioCompra);
     setPrecioVenta(insumo.precioVenta);
@@ -138,7 +129,7 @@ export const Insumos = () => {
     setStockActual("");
     setStockMinimo("");
     setStockMaximo("");
-    setEsParaElaborar(true); // la mayoría de los insumos son ingredientes
+    setEsParaElaborar(true);
     setUnidadMedida(null);
     setCategoria(null);
   };
@@ -153,8 +144,6 @@ export const Insumos = () => {
 
   const guardar = async (dto: InsumoDto) => {
     try {
-      // La foto se sube recién al guardar (cancelar no deja archivos sueltos en Cloudinary). Si
-      // el guardado falla y se reintenta con el mismo archivo, se reusa la URL ya subida.
       let insumoDto: InsumoDto = dto;
       if (dto.archivoFoto) {
         const yaSubida = fotoSubidaRef.current?.archivo === dto.archivoFoto ? fotoSubidaRef.current.url : null;
@@ -175,8 +164,6 @@ export const Insumos = () => {
     }
   };
 
-  // Cambiar la unidad de un insumo usado en recetas hace que el backend convierta esas
-  // cantidades (250 g -> 0,25 kg). Antes de guardar se muestra qué se va a ajustar.
   const handleGuardar = async (insumoDto: InsumoDto) => {
     setErrorGuardado(null);
     if (modoEdicion && insumoEnEdicion?.id !== undefined) {
@@ -223,7 +210,6 @@ export const Insumos = () => {
 
   const formatear = (n: number) => n.toLocaleString("es-AR", { maximumFractionDigits: 6 });
 
-  // Eliminar pide confirmación (historia #25.4): antes borraba con un solo clic.
   const [aEliminar, setAEliminar] = useState<ArticuloInsumo | null>(null);
   const confirmarEliminar = async () => {
     if (!aEliminar?.id) return;

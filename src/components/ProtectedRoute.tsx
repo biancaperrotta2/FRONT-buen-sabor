@@ -5,13 +5,9 @@ import { ApiError, apiFetchJson } from "../api/client";
 
 interface Props {
   children: ReactNode;
-  // Si se omite, solo exige estar logueado (comportamiento previo). Si se pasa, además
-  // exige que el rol del usuario esté en la lista, confirmado contra el backend.
   roles?: string[];
 }
 
-// "sinConexion": el servidor no respondió (caído o reiniciándose). No es lo mismo que no tener
-// permiso: antes se trataba igual y la página volvía al inicio sin avisar.
 type Verificacion = "verificando" | "permitido" | "denegado" | "sinConexion";
 
 export const ProtectedRoute = ({ children, roles }: Props) => {
@@ -23,8 +19,6 @@ export const ProtectedRoute = ({ children, roles }: Props) => {
   const rolesClave = roles?.join(",") ?? "";
   const [intento, setIntento] = useState(0);
 
-  // El rol del token se decodifica en el navegador sin verificar la firma, así que
-  // se puede fabricar. Para rutas con rol, el rol real se consulta al backend.
   useEffect(() => {
     if (!rolesClave || !usuario) return;
     let cancelado = false;

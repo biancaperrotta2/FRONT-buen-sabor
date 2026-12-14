@@ -11,7 +11,6 @@ import {
 } from "../services/categoriaService";
 import { subirImagen, TAMANIO_MAXIMO_IMAGEN_MB, TIPOS_IMAGEN_PERMITIDOS } from "../services/imagenService";
 
-// Chip de subcategoría: id = ya guardada; sin id = nueva (se crea al guardar).
 interface Chip {
   id?: number;
   nombre: string;
@@ -20,9 +19,6 @@ interface Chip {
 
 const MAX_NOMBRE = 60;
 
-// Diálogo "Añadir Categoría" / "Modificar Categoría" (historia #30, figuras 69 y 70): ícono,
-// denominación, tipo, si es pública y subcategorías como chips (se escribe y Enter; la X de una
-// subcategoría ya guardada pide confirmación y la elimina en el momento).
 export const DialogoCategoria = ({
   categoria,
   onClose,
@@ -30,7 +26,6 @@ export const DialogoCategoria = ({
 }: {
   categoria: CategoriaAdmin | null;
   onClose: () => void;
-  // ok = true si se guardó todo; el mensaje va al snack bar de la página.
   onGuardado: (ok: boolean, mensaje?: string) => void;
 }) => {
   const edicion = categoria !== null;
@@ -50,7 +45,6 @@ export const DialogoCategoria = ({
   const [error, setError] = useState<string | null>(null);
   const [errorChip, setErrorChip] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
-  // Id de una categoría nueva ya creada en un intento anterior que falló a mitad de camino.
   const [idGuardado, setIdGuardado] = useState<number | null>(null);
 
   useEffect(() => {
@@ -110,7 +104,6 @@ export const DialogoCategoria = ({
     }
   };
 
-  // La X de una subcategoría ya guardada la elimina en el momento (criterio 3), con confirmación.
   const confirmarBorrarChip = async () => {
     if (!chipABorrar?.id) return;
     try {
@@ -140,14 +133,12 @@ export const DialogoCategoria = ({
         denominacion: denominacion.trim(),
         idCategoriaPadre: null,
         tipo,
-        // "Pública" solo tiene sentido en el catálogo; las demás quedan como estaban.
         publico: tipo === "PRODUCTO" ? publico : undefined,
         imagenUrl: icono,
       };
       const id = idGuardado ?? (edicion ? categoria.id : (await crearCategoria(datos)).id);
       if (edicion || idGuardado !== null) await actualizarCategoria(id, datos);
       setIdGuardado(id);
-      // Cada chip se marca como guardado apenas se guarda: si algo falla, el reintento no lo duplica.
       const lista = [...chips];
       try {
         for (let i = 0; i < lista.length; i++) {

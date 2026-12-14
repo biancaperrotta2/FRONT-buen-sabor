@@ -1,6 +1,3 @@
-// Tipos y helpers compartidos por toda tabla de admin con búsqueda + paginado + orden
-// real de backend (Spring Pageable). "pagina" es 0-based, igual que Spring Data.
-
 export interface PageResponse<T> {
   contenido: T[];
   pagina: number;

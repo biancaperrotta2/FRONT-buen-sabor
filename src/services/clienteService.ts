@@ -12,10 +12,12 @@ export interface Cliente {
   pedidos: PedidoResumen[];
 }
 
+// Función para listar clientes
 export function listarClientes(params: ParametrosTabla): Promise<PageResponse<Cliente>> {
   return apiFetchJson<PageResponse<Cliente>>(`/clientes?${construirQueryTabla(params)}`);
 }
 
+// Función para desactivar cliente
 export function desactivarCliente(id: number): Promise<void> {
   return apiFetchJson<void>(`/clientes/${id}`, { method: "DELETE" });
 }

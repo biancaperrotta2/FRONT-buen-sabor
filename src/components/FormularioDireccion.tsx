@@ -11,9 +11,6 @@ import {
 } from "../services/pedidoService";
 import { buscarDireccion, MapaUbicacion, type Coordenadas } from "./MapaUbicacion";
 
-// Diálogo "Agregar dirección" / "Editar dirección" (historia #7, figuras 14 y 15). Lo usan
-// "Mis direcciones" y el carrito. El botón "Guardar" queda deshabilitado mientras falte algo
-// obligatorio, y cada campo inválido dice por qué (criterio 8).
 export const FormularioDireccion = ({
   inicial,
   onClose,
@@ -25,8 +22,6 @@ export const FormularioDireccion = ({
   inicial: Domicilio | null;
   onClose: () => void;
   onGuardado: (domicilio: Domicilio) => void;
-  // Después del registro (historia #4, figura 7) se usa como "Agregá una dirección de envío" con
-  // el botón "¡Empezar a comprar!" y sin "Cancelar" (se cierra con la X).
   titulo?: string;
   textoGuardar?: string;
   mostrarCancelar?: boolean;

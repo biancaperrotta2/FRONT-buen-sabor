@@ -1,9 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
-// Diálogo de confirmación del enunciado ("se abrirá un diálogo de confirmación. Si el usuario hace
-// click en el botón “Sí” del diálogo, entonces se eliminará el registro"), en lugar de la ventanita
-// nativa del navegador. onConfirmar puede ser async: mientras corre, los botones se deshabilitan.
 export const DialogoConfirmar = ({
   titulo,
   children,

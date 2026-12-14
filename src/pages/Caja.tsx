@@ -21,6 +21,7 @@ import {
 } from "../services/pedidoService";
 import { nombrePasarela } from "../utils/formaPago";
 
+// Pantalla de órdenes del cajero
 const INTERVALO_ACTUALIZACION_MS = 15000;
 
 const ESTADOS: EstadoPedidoApi[] = ["PENDIENTE", "EN_PROCESO", "DEMORADO", "PREPARADO", "EN_CAMINO", "ENTREGADO", "CANCELADO"];
@@ -34,7 +35,6 @@ const PESTANAS: PestanaTablero[] = [
   { clave: "cancelados", titulo: "Cancelados", estados: ["CANCELADO"], color: "bg-gray-500" },
 ];
 
-// Cada estado por separado (las últimas 30 de cada uno alcanzan para el tablero; la tabla tiene todo).
 const cargarTablero = async (busqueda: string) => {
   const paginas = await Promise.all(
     ESTADOS.map((e) => listarOrdenes({ busqueda, pagina: 0, tamanio: 30, ordenarPor: null, direccion: null }, e))
@@ -42,16 +42,11 @@ const cargarTablero = async (busqueda: string) => {
   return paginas.flatMap((p) => p.contenido);
 };
 
-// Página Órdenes del cajero (enunciado, historia #3, figura 32): todas las órdenes en una tabla
-// con filtro por estado, búsqueda, paginado y orden por columna; el diálogo de cada orden tiene
-// el cambio de estado y las acciones de cobro.
 export const Caja = () => {
   const navigate = useNavigate();
   const { usuario, logout } = useAuth();
 
   const [estado, setEstado] = useState<EstadoPedidoApi | "">("");
-  // El hook guarda la función de carga de la primera vez; el filtro se lee de una ref para que
-  // siempre use el estado elegido.
   const estadoRef = useRef(estado);
   estadoRef.current = estado;
   const tabla = useTablaServidor((params) => listarOrdenes(params, estadoRef.current));

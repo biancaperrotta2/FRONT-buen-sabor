@@ -8,10 +8,6 @@ import FormularioDireccion from "./FormularioDireccion";
 const etiqueta = (d: Domicilio) =>
   `${d.alias ? `${d.alias} · ` : ""}${d.calle} ${d.numero}${d.piso ? `, piso ${d.piso}` : ""}${d.departamento ? ` ${d.departamento}` : ""} (${d.ciudad})`;
 
-// Diálogo "¡Bienvenido!" (historia #5, criterios 8 y 9, figura 9): después de iniciar sesión, el
-// cliente elige su dirección de envío y "¡Empezar a comprar!" lo lleva al catálogo con el carrito
-// en delivery a esa dirección. Si no tiene direcciones, puede cargar una. La X lo saltea: va al
-// catálogo con "Retiro en el local".
 export const DialogoBienvenida = ({ onTerminar }: { onTerminar: () => void }) => {
   const idSelect = useId();
   const { setDomicilioSeleccionado, setTipoEntrega } = useCarrito();

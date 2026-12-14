@@ -1,6 +1,3 @@
-// Pantalla de inicio de cada empleado (enunciado, historia "Iniciar sesión"): Repartidor →
-// Entregas, Cajero → Órdenes, Cocinero → Cocina, Administrador → Administración. Un cliente (o
-// cualquier otro rol) no tiene panel propio y sigue a la tienda.
 const PANEL_POR_ROL: Record<string, string> = {
   ADMIN: "/admin",
   CAJERO: "/caja",

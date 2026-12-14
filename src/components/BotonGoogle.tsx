@@ -5,10 +5,6 @@ import { ApiError } from "../api/client";
 const GOOGLE_SCRIPT_SRC = "https://accounts.google.com/gsi/client";
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
-// Una sola promesa compartida a nivel de módulo: si el efecto corre dos veces (React StrictMode
-// en desarrollo monta/desmonta/remonta cada componente) la segunda llamada no debe creer que el
-// script ya cargó solo porque la etiqueta <script> ya existe en el DOM — puede estar todavía en
-// camino. Todos esperan a la misma promesa, que se resuelve recién con el load real del script.
 let promesaCargaGoogle: Promise<void> | null = null;
 const cargarScriptGoogle = (): Promise<void> => {
   if (promesaCargaGoogle) return promesaCargaGoogle;
@@ -36,8 +32,6 @@ const cargarScriptGoogle = (): Promise<void> => {
 
 type UsuarioLogueado = Awaited<ReturnType<ReturnType<typeof useAuth>["loginConGoogle"]>>;
 
-// Botón oficial de Google (Google no permite estilizarlo libremente). Sirve para ingresar y para
-// registrarse: si la cuenta no existe, el backend la crea como cliente.
 export const BotonGoogle = ({
   texto = "continue_with",
   onExito,
@@ -50,7 +44,6 @@ export const BotonGoogle = ({
   const { loginConGoogle } = useAuth();
   const contenedorRef = useRef<HTMLDivElement>(null);
   const [errorCarga, setErrorCarga] = useState<string | null>(null);
-  // Callbacks en refs: Google guarda el callback del initialize y no hay que reinicializar si cambian.
   const onExitoRef = useRef(onExito);
   const onErrorRef = useRef(onError);
   onExitoRef.current = onExito;

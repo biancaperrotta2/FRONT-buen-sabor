@@ -1,3 +1,4 @@
+// Llamadas al backend con el token
 export const API_BASE = "http://localhost:8080";
 
 const TOKEN_KEY = "buensabor_token";
@@ -13,7 +14,7 @@ export const clearToken = (): void => {
 };
 
 export interface JwtPayload {
-  sub: string; // usuario
+  sub: string;
   id: number;
   rol: string;
   exp: number;
@@ -50,15 +51,9 @@ export const mensajeDeError = (error: unknown): string => {
   return "No se pudo completar la operación. Revisá tu conexión e intentá de nuevo.";
 };
 
-/**
- * Wrapper de fetch que agrega el header Authorization cuando hay sesión
- * iniciada, y tira ApiError con el texto del backend cuando la respuesta
- * no es ok (para poder mostrar el mensaje real en vez de un "failed to fetch").
- */
 export const apiFetch = async (path: string, options: RequestInit = {}): Promise<Response> => {
   const token = getToken();
   const headers = new Headers(options.headers);
-  // Con FormData el navegador arma el Content-Type (multipart + boundary); no hay que pisarlo.
   if (!headers.has("Content-Type") && options.body && !(options.body instanceof FormData)) {
     headers.set("Content-Type", "application/json");
   }
@@ -68,8 +63,6 @@ export const apiFetch = async (path: string, options: RequestInit = {}): Promise
 
   const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
 
-  // Token vencido, o cuenta desactivada mientras tenía la sesión abierta: se cierra la
-  // sesión y se manda a iniciar sesión (el propio /login puede responder 401 y no cuenta).
   if (res.status === 401 && token && !path.startsWith("/login")) {
     clearToken();
     window.location.assign("/login");
@@ -84,7 +77,7 @@ export const apiFetch = async (path: string, options: RequestInit = {}): Promise
         mensaje = `${mensaje}: ${Object.values(cuerpo.errores).join(". ")}`;
       }
     } catch {
-      // el backend no devolvió JSON, nos quedamos con el mensaje genérico
+      // si no viene JSON queda el mensaje genérico
     }
     throw new ApiError(res.status, mensaje);
   }

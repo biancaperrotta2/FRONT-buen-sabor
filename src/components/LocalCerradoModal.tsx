@@ -7,7 +7,6 @@ interface Props {
   onClose: () => void;
 }
 
-// Figura 24 del enunciado: el local está cerrado y los pedidos quedan deshabilitados hasta que abra.
 const LocalCerradoModal = ({ horarioApertura, onClose }: Props) =>
   createPortal(
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-[10000] px-4">

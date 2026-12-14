@@ -7,17 +7,13 @@ export const MenuPage = () => {
     <div className="w-full">
       <Header />
 
-      {/* CONTENIDO DEBAJO DEL HEADER */}
       <section className="pt-24 relative min-h-screen bg-carbon">
-        {/* Capa oscura */}
 
-        {/* Contenido principal: buscador, categorías y grilla (ver ContenedorMenu) */}
         <div className="relative z-10">
           <ContenedorMenu />
         </div>
       </section>
 
-      {/* Opcionalmente el Footer debajo */}
       <Footer />
     </div>
   );

@@ -53,8 +53,6 @@ const ESTADO_LOTE: Record<EstadoLote, { texto: string; clase: string }> = {
   DESCARTADO: { texto: "Dado de baja", clase: "bg-gray-100 text-gray-500 line-through" },
 };
 
-// Fecha LOCAL (no toISOString, que es UTC: a la noche en Argentina ya sería "mañana" y el
-// backend rechaza una elaboración futura).
 const hoyISO = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -107,8 +105,6 @@ interface FormLote {
 
 export const Semielaborados = () => {
   const { usuario } = useAuth();
-  // Admin y cocinero ven y editan semielaborados; cargar, corregir, borrar o dar de baja lotes
-  // es solo del admin (enunciado #23).
   const esAdmin = usuario?.rol === "ADMIN";
   const { categorias } = useCategoria();
   const categoriasInsumo = categorias.filter((c) => c.tipo === "SEMIELABORADO" && !c.categoriaPadre);
@@ -119,12 +115,10 @@ export const Semielaborados = () => {
   } = useTablaServidor<SemielaboradoFila>(listarSemielaboradosAdmin);
   const filas = datos?.contenido ?? [];
 
-  // --- Formulario de alta/edición ---
   const [mostrarForm, setMostrarForm] = useState(false);
   const [editandoId, setEditandoId] = useState<number | null>(null);
   const [form, setForm] = useState<FormSemi>(FORM_INICIAL);
   const [errorForm, setErrorForm] = useState<string | null>(null);
-  // Snack bar al guardar (enunciado: "Se ha guardado con éxito" / "Ha ocurrido un error, y no se pudo guardar").
   const [avisoGuardado, setAvisoGuardado] = useState<string | null>(null);
   const cerrarAvisoGuardado = useCallback(() => setAvisoGuardado(null), []);
   const [guardando, setGuardando] = useState(false);
@@ -135,10 +129,8 @@ export const Semielaborados = () => {
   const [buscandoInsumo, setBuscandoInsumo] = useState(false);
   const fotoMostrada = vistaPrevia ?? urlDeImagen(form.imagenUrl);
   const unidadForm = UNIDADES.find((u) => u.valor === form.unidadMedida)!;
-  // Paso 2 del asistente: si hay una imagen y no carga, no deja seguir.
   const [estadoImagen, setEstadoImagen] = useState<EstadoImagen>("sin-imagen");
 
-  // --- Detalle con lotes ---
   const [detalle, setDetalle] = useState<SemielaboradoDetalle | null>(null);
   const [lotes, setLotes] = useState<Lote[]>([]);
   const [errorDetalle, setErrorDetalle] = useState<string | null>(null);
@@ -158,7 +150,6 @@ export const Semielaborados = () => {
         const r = await apiFetchJson<{ contenido: InsumoBuscado[] }>(
           `/insumos/all?busqueda=${encodeURIComponent(busquedaInsumo)}&page=0&size=8`
         );
-        // Los insumos desactivados no se ofrecen para recetas nuevas.
         if (!cancelado) setResultadosInsumo(r.contenido.filter((i) => (i as { activo?: boolean }).activo !== false));
       } catch {
         if (!cancelado) setResultadosInsumo([]);
@@ -289,7 +280,6 @@ export const Semielaborados = () => {
     }
   };
 
-  // Confirmaciones con el diálogo del enunciado ("¿…? Sí / No") en vez de la ventanita del navegador.
   const [confirmacion, setConfirmacion] = useState<{ titulo: string; texto: string; accion: () => Promise<void> } | null>(null);
   const confirmar = (titulo: string, texto: string, accion: () => Promise<void>) => setConfirmacion({ titulo, texto, accion });
 
@@ -305,7 +295,6 @@ export const Semielaborados = () => {
     }
   };
 
-  // --- Detalle y lotes ---
   const abrirDetalle = async (id: number) => {
     try {
       const [s, l] = await Promise.all([obtenerSemielaborado(id), listarLotes(id)]);
@@ -397,7 +386,6 @@ export const Semielaborados = () => {
     }
   };
 
-  // Vista previa de lo que se va a descontar (o devolver) de cada insumo al guardar el lote.
   const previsualizacionLote = (() => {
     if (!detalle || !formLote || formLote.cantidad === "" || formLote.cantidad <= 0) return null;
     const anterior = formLote.idLote !== null ? lotes.find((l) => l.id === formLote.idLote)?.cantidad ?? 0 : 0;
@@ -497,7 +485,6 @@ export const Semielaborados = () => {
                       <button className="cursor-pointer bg-blue-500 hover:bg-blue-600 text-white px-2 py-1.5 text-[13px] rounded" onClick={() => abrirEdicion(s.id)}>
                         Editar
                       </button>
-                      {/* "Hacer público / Hacer privado" (historia #21.5): un semielaborado desactivado no se ofrece para recetas nuevas. */}
                       <BotonActivacion nombre={s.denominacion} activo={s.activo !== false} cambiar={(activar) => cambiarActivoProducto(s.id, activar)} onListo={recargar} />
                       {esAdmin && (
                         <button className="cursor-pointer bg-red-500 hover:bg-red-600 text-white px-2 py-1.5 text-[13px] rounded" onClick={() => eliminar(s)}>
@@ -517,7 +504,6 @@ export const Semielaborados = () => {
             )}
           </div>
 
-          {/* ---------- Alta / edición ---------- */}
           <Modal
             isOpen={mostrarForm}
             onClose={() => setMostrarForm(false)}
@@ -697,7 +683,6 @@ export const Semielaborados = () => {
             />
           </Modal>
 
-          {/* ---------- Detalle con lotes ---------- */}
           <Modal isOpen={detalle !== null} onClose={() => setDetalle(null)} className="max-w-4xl w-full">
             {detalle && (
               <div className="p-2">
@@ -806,7 +791,6 @@ export const Semielaborados = () => {
             )}
           </Modal>
 
-          {/* ---------- Alta / corrección de lote ---------- */}
           <Modal isOpen={formLote !== null} onClose={() => setFormLote(null)} className="max-w-lg w-full">
             {formLote && detalle && (
               <div className="p-2">

@@ -5,7 +5,6 @@ interface Props {
   onCerrar: () => void;
 }
 
-// Aviso breve abajo de la pantalla (enunciado: Snack Bar "Se ha actualizado el estado").
 const SnackBar = ({ mensaje, onCerrar }: Props) => {
   useEffect(() => {
     if (!mensaje) return;

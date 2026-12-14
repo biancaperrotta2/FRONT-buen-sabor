@@ -5,8 +5,6 @@ import SnackBar from "./SnackBar";
 
 const hora = (h: string) => h.slice(0, 5);
 
-// Panel de Administración: abre el local fuera de horario (por ejemplo, para una demostración)
-// o lo devuelve a su horario normal. Queda guardado hasta que se vuelva a cambiar.
 const InterruptorLocal = () => {
   const [local, setLocal] = useState<Local | null>(null);
   const [error, setError] = useState<string | null>(null);

@@ -37,7 +37,6 @@ export const AppRoutes = () => {
     <CategoriaProvider>
       <InsumosProvider>
         <ProductosProvider>
-          {/* Un solo carrito para toda la app: antes cada página tenía el suyo y se perdía al navegar. */}
           <CarritoProvider>
           <Routes>
             <Route path="/"
@@ -57,7 +56,6 @@ export const AppRoutes = () => {
                   element={<ProtectedRoute><MisPedidos /></ProtectedRoute>} />
             <Route path="/mis-direcciones"
                   element={<ProtectedRoute roles={["CLIENTE"]}><MisDirecciones /></ProtectedRoute>} />
-            {/* Cualquier usuario logueado: cliente (historia #6) o empleado (historia #31). */}
             <Route path="/mi-perfil"
                   element={<ProtectedRoute><MiPerfil /></ProtectedRoute>} />
             <Route path="/repartidor"
@@ -79,7 +77,6 @@ export const AppRoutes = () => {
             <Route path="/compras" element={<ProtectedRoute roles={["ADMIN"]}><Compras /></ProtectedRoute>} />
             <Route path="*" element={<div>Ruta no encontrada</div>} />
           </Routes>
-          {/* Aviso al cliente cuando le cancelan una orden (se muestra en cualquier página). */}
           <AvisoCancelacion />
           </CarritoProvider>
         </ProductosProvider>

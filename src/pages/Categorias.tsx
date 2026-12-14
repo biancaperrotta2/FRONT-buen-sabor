@@ -17,7 +17,6 @@ import {
 } from "../services/categoriaService";
 import { mensajeDeError } from "../api/client";
 
-// Tipos que siguen usando otros formularios (Insumo, contexto de categorías).
 export interface CategoriaDto {
   id?: number;
   denominacion: string;
@@ -55,8 +54,6 @@ const Publica = ({ c }: { c: CategoriaAdmin }) =>
     </span>
   );
 
-// Página Categorías (historia #29, figura 68): filtro por tipo, búsqueda, orden, paginado, ícono
-// y si es pública. Clic en la fila (o "Ver detalle") abre el detalle.
 export const Categorias = () => {
   const { cargarCategorias } = useCategoria();
   const [tipo, setTipo] = useState<TipoCategoria | null>(null);
@@ -80,7 +77,6 @@ export const Categorias = () => {
     recargar();
   };
 
-  // Después de cualquier cambio: la tabla y las listas de categorías de los demás formularios.
   const refrescar = () => {
     recargar();
     cargarCategorias();
@@ -239,7 +235,6 @@ export const Categorias = () => {
         </main>
       </div>
 
-      {/* Detalle de una categoría (criterio 4). */}
       <Modal isOpen={detalle !== null} onClose={() => setDetalle(null)} titulo="Detalle de la categoría">
         {detalle && (
           <div className="space-y-4 text-sm text-left">

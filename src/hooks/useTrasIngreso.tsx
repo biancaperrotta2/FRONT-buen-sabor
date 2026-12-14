@@ -4,9 +4,6 @@ import DialogoBienvenida from "../components/DialogoBienvenida";
 import SnackBar from "../components/SnackBar";
 import { rutaInicioSegunRol } from "../utils/rutasPorRol";
 
-// Qué pasa después de un ingreso exitoso (historia #5, criterios 6, 8 y 9), igual en el ingreso
-// con email y con Google: un empleado va directo a su panel; un cliente ve la alerta de éxito y
-// el diálogo "¡Bienvenido!" para elegir la dirección, y de ahí pasa al catálogo.
 export const useTrasIngreso = () => {
   const navigate = useNavigate();
   const [bienvenida, setBienvenida] = useState(false);

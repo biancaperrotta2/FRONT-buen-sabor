@@ -13,16 +13,13 @@ const Login: FC = () => {
   const { trasIngresar, elementos } = useTrasIngreso();
   const [errorGoogle, setErrorGoogle] = useState<string | null>(null);
 
-  // Un empleado con la sesión ya abierta no necesita volver a loguearse.
   const panel = !cargandoSesion ? panelDelRol(usuario?.rol) : null;
   if (panel) return <Navigate to={panel} replace />;
 
   return (
     <div className="flex min-h-screen">
-      {/* Lado izquierdo */}
       <div className="w-1/2 hidden lg:flex items-center justify-center bg-black relative">
         <img src={"assets/img/burgerRegistro.jpg"} alt="Hamburguesa" className="w-full h-full object-cover" />
-        {/* Overlay oscuro */}
         <div className="absolute inset-0 bg-black/60 z-10" />
 
         <div className="absolute text-white text-center px-6 z-20">
@@ -33,7 +30,6 @@ const Login: FC = () => {
         </div>
       </div>
 
-      {/* Lado derecho */}
       <div className="w-full lg:w-1/2 flex items-center justify-center px-6 sm:px-12">
         <div className="max-w-md w-full space-y-6">
           <div>
@@ -48,7 +44,6 @@ const Login: FC = () => {
           </div>
 
           <div className="space-y-3">
-            {/* Google exige renderizar su propio botón oficial; por eso no comparte el estilo del resto. */}
             <BotonGoogle
               onExito={(u) => {
                 setErrorGoogle(null);

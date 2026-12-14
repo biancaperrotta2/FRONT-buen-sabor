@@ -6,7 +6,6 @@ import { esPagoOnline, nombreFormaPago } from "../utils/formaPago";
 
 const pesos = (n: number) => `$${n.toLocaleString("es-AR")}`;
 
-// Punto marcado por el cliente si lo hay; si no, la dirección escrita.
 const consultaMapa = (p: PedidoEntrega) =>
   p.latitud != null && p.longitud != null ? `${p.latitud},${p.longitud}` : `${p.domicilioSnapshot}, Mendoza, Argentina`;
 
@@ -41,8 +40,6 @@ const Seccion = ({ icono, titulo, children }: { icono: React.ReactNode; titulo: 
   </section>
 );
 
-// Diálogo "Ver detalle" de la página Entregas: a quién llamar, a dónde ir (con mapa y link a
-// Google Maps), cuánto cobrar y qué productos lleva.
 export const DialogoEntrega = ({ pedido, onClose }: { pedido: PedidoEntrega; onClose: () => void }) =>
   createPortal(
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[9999] px-4 py-6">

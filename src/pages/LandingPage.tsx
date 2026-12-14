@@ -8,7 +8,6 @@ import FranjaProductos from "../components/FranjaProductos";
 import { obtenerLocal, urlComoLlegar, type Local } from "../services/localService";
 import { CONTACTO } from "../utils/secciones";
 
-// Íconos de línea para los pasos de "¿Cómo funciona?".
 const ICONOS: Record<string, string> = {
   elegi: "M3 3h2l.4 2M7 13h10l4-8H5.4M7 13 5.4 5M7 13l-2.3 2.3c-.6.6-.2 1.7.7 1.7H17m0 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm-8 2a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z",
   entrega: "M13 16V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1m8-1a1 1 0 0 1-1 1H9m4-1V8a1 1 0 0 1 1-1h2.6a1 1 0 0 1 .7.3l3.4 3.4a1 1 0 0 1 .3.7V16a1 1 0 0 1-1 1h-1m-6-1a1 1 0 0 0 1 1h1M5 17a2 2 0 1 0 4 0m-4 0a2 2 0 1 1 4 0m6 0a2 2 0 1 0 4 0m-4 0a2 2 0 1 1 4 0",
@@ -32,7 +31,6 @@ export const LandingPage = () => {
     obtenerLocal().then(setLocal).catch(() => setLocal(null));
   }, []);
 
-  // Al llegar desde otra página con "/#seccion" (header o footer), bajar hasta esa sección.
   useEffect(() => {
     const id = location.hash.slice(1);
     if (!id) return;
@@ -42,7 +40,6 @@ export const LandingPage = () => {
 
   return (
     <div className="w-full">
-      {/* SECCION PRINCIPAL */}
       <section
         id="inicio"
         className="relative h-190 bg-fondo-principal bg-cover bg-center bg-no-repeat "
@@ -69,7 +66,6 @@ export const LandingPage = () => {
         </div>
       </section>
       <FranjaProductos />
-      {/* SECCION PROMOS Y BEBIDAS */}
       <section className="h-90 flex">
         <div className="relative w-1/2 bg-fondo-promo bg-cover bg-no-repeat bg-center">
           <div className="absolute inset-0 bg-black/45 z-0">
@@ -110,7 +106,6 @@ export const LandingPage = () => {
           </div>
         </div>
       </section>
-      {/* SECCION COMO FUNCIONA */}
       <section id="como-funciona" className="scroll-mt-24 bg-carbon py-24 px-4 flex flex-col items-center gap-14">
         <h2 className="titulo-cartel text-pan text-3xl md:text-4xl text-center">¿Cómo funciona?</h2>
         <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 max-w-6xl w-full">
@@ -135,9 +130,7 @@ export const LandingPage = () => {
           estiloBoton={"inline-flex items-center justify-center bg-mostaza text-carbon font-semibold py-3 px-8 rounded-full hover:bg-amber-300 transition-colors"}
         />
       </section>
-      {/* SECCION SOBRE NOSOTROS */}
       <section id="nosotros" className="scroll-mt-24 bg-carbon-claro">
-        {/* PARTE SOBRE EL LOCAL */}
         <div className="flex justify-center px-6 py-24">
           <div className="max-w-3xl flex flex-col items-center gap-8">
             <h2 className="titulo-cartel text-pan text-3xl md:text-5xl text-center">
@@ -155,7 +148,6 @@ export const LandingPage = () => {
             </p>
           </div>
         </div>
-        {/* PARTE MENU HAMBURGUESAS */}
         <div className="bg-carbon px-6 py-20 flex flex-col items-center gap-12">
           <div className="flex flex-col items-center gap-6 text-center">
             <h2 className="titulo-cartel text-pan text-3xl md:text-4xl">Nuestras hamburguesas<span className="text-mostaza">.</span></h2>
@@ -193,7 +185,6 @@ export const LandingPage = () => {
           ></CardLanding>
           </div>
         </div>
-        {/* PARTE SOBRE EL STAFF */}
         <div className="px-6 py-24 grid gap-12 lg:grid-cols-2 items-center max-w-6xl mx-auto">
           <div className="aspect-[16/10] w-full rounded-xl bg-fondo-staff bg-center bg-no-repeat bg-cover shadow-[0_18px_40px_-20px_rgba(0,0,0,0.6)]"></div>
           <div className="flex flex-col gap-5">
@@ -214,7 +205,6 @@ export const LandingPage = () => {
           </div>
         </div>
       </section>
-      {/* SECCION DONDE ESTAMOS */}
       <section id="donde-estamos" className="scroll-mt-24 bg-carbon py-24 px-4 flex flex-col items-center gap-12">
         <h2 className="titulo-cartel text-pan text-3xl md:text-4xl text-center">Dónde estamos<span className="text-mostaza">.</span></h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-8 max-w-4xl w-full text-pan">
@@ -272,7 +262,6 @@ export const LandingPage = () => {
           </div>
         </div>
       </section>
-      {/* SECCION PARA VOLVER ARRIBA */}
       <section className="py-10 flex justify-center items-center bg-carbon border-t border-white/10">
         <div>
           <Boton
@@ -282,7 +271,6 @@ export const LandingPage = () => {
           ></Boton>
         </div>
       </section>
-      {/* SECCION INFERIOR FOOTER */}
       <Footer />
     </div>
   );

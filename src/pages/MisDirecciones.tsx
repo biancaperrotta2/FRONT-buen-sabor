@@ -8,7 +8,6 @@ import SnackBar from "../components/SnackBar";
 import { mensajeDeError } from "../api/client";
 import { eliminarDomicilio, misDomicilios, type Domicilio } from "../services/pedidoService";
 
-// Ícono de la tarjeta según el alias, como en la figura 12 (Casa, Trabajo, Otro).
 const iconoDe = (alias: string | null) => {
   const a = (alias ?? "").toLowerCase();
   if (a.includes("casa") || a.includes("hogar")) return MdHome;
@@ -26,7 +25,6 @@ const lineaDe = (d: Domicilio) =>
     .filter(Boolean)
     .join(", ");
 
-// "Mis direcciones" (historia #7): tarjetas con Editar / Eliminar, estado vacío y diálogos.
 const MisDirecciones = () => {
   const [direcciones, setDirecciones] = useState<Domicilio[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -187,7 +185,6 @@ const MisDirecciones = () => {
         )}
 
       <SnackBar mensaje={snack} onCerrar={cerrarSnack} />
-      {/* Pie de página en todas las páginas del cliente (historia #3.1). */}
       <div className="mt-auto">
         <Footer />
       </div>

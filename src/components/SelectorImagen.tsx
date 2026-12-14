@@ -3,9 +3,6 @@ import { TAMANIO_MAXIMO_IMAGEN_MB, TIPOS_IMAGEN_PERMITIDOS } from "../services/i
 
 export type EstadoImagen = "sin-imagen" | "cargando" | "ok" | "error";
 
-// Paso "Especifica una imagen" de los asistentes de artículos: subir desde la computadora o pegar
-// una URL (https), con vista previa. Es opcional; si hay una imagen y no carga, avisa con
-// onEstado("error") para que el asistente no deje seguir.
 export const SelectorImagen = ({
   vista,
   onArchivo,
@@ -13,7 +10,6 @@ export const SelectorImagen = ({
   onQuitar,
   onEstado,
 }: {
-  // Lo que hay que mostrar: la vista previa del archivo elegido o la URL guardada/pegada.
   vista: string | null;
   onArchivo: (archivo: File) => void;
   onUrl: (url: string) => void;
@@ -28,7 +24,6 @@ export const SelectorImagen = ({
     const nuevo: EstadoImagen = vista ? "cargando" : "sin-imagen";
     setEstado(nuevo);
     onEstado(nuevo);
-    // onEstado es un setState del formulario: estable.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [vista]);
 

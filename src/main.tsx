@@ -4,7 +4,7 @@ import { BrowserRouter } from "react-router-dom";
 import "./index.css";
 import App from "./AppRoutes.tsx";
 import { initMercadoPago } from "@mercadopago/sdk-react";
-import { AuthProvider } from "./context/AuthContext"; // 👈 IMPORTANTE
+import { AuthProvider } from "./context/AuthContext";
 
 const publicKey = import.meta.env.VITE_MP_PUBLIC_KEY;
 

@@ -19,9 +19,9 @@ import DialogoEntrega, { textoCobro } from "../components/DialogoEntrega";
 import { BotonVista, useVista } from "../components/SelectorVista";
 import { FiClock, FiMapPin } from "react-icons/fi";
 
+// Pantalla del repartidor
 const INTERVALO_ACTUALIZACION_MS = 15000;
 
-// Búsqueda: número de orden, dirección, aclaración o cliente. Orden por columna.
 const coincide = (p: PedidoEntrega, q: string) =>
   String(p.id).includes(q) ||
   p.domicilioSnapshot.toLowerCase().includes(q) ||
@@ -34,8 +34,6 @@ const VALOR_ORDEN: Record<string, (p: PedidoEntrega) => string | number> = {
   cobro: (p) => (p.formaPago === "EFECTIVO" && p.estadoPago !== "PAGADO" ? p.total : 0),
 };
 
-// Tabla de entregas (figura 31): Orden, Dirección, Hora de entrega, Cobro y Acciones, con
-// "Buscar...", orden de 3 estados por columna y paginado.
 const TablaEntregas = ({
   titulo,
   filas,
@@ -69,7 +67,6 @@ const TablaEntregas = ({
           className="w-full sm:w-64 border rounded-md px-3 py-1.5 text-sm"
         />
       </div>
-      {/* En el celular, una tarjeta por orden (la tabla obligaría a deslizar para llegar a los botones). */}
       <ul className="sm:hidden divide-y">
         {t.visibles.length === 0 ? (
           <li className="px-4 py-6 text-center text-sm text-gray-500">
@@ -150,8 +147,6 @@ const TablaEntregas = ({
   );
 };
 
-// Vista tablero de Entregas: pestañas de color ("Mis entregas" y "Para tomar") con una tarjeta por
-// orden: dirección, productos, cobro y las mismas acciones que la tabla.
 const TableroEntregas = ({
   pestanas,
   acciones,
@@ -242,7 +237,6 @@ const TableroEntregas = ({
   );
 };
 
-// Página Entregas del repartidor (historia #2, figura 31).
 export const Repartidor = () => {
   const navigate = useNavigate();
   const { usuario, logout } = useAuth();
@@ -257,7 +251,6 @@ export const Repartidor = () => {
   const cerrarAviso = useCallback(() => setAviso(null), []);
   const [vista, setVista] = useVista("entregas");
 
-  // El admin también entra a esta página, pero "mis entregas" es solo del repartidor.
   const esRepartidor = usuario?.rol === "REPARTIDOR";
 
   const cargar = useCallback(async () => {
@@ -313,7 +306,6 @@ export const Repartidor = () => {
 
   const accionesMias = (p: PedidoEntrega) => (
     <>
-      {/* Un efectivo se cobra antes de marcarlo entregado (si no, desaparece de la lista sin cobrar). */}
       {p.formaPago === "EFECTIVO" && p.estadoPago !== "PAGADO"
         ? botonPrincipal(p, "Confirmar cobro", () =>
             ejecutar(p.id, () => confirmarCobroEfectivo(p.id), `Se confirmó el cobro de la orden #${p.id}`, "No pudimos confirmar el cobro.")

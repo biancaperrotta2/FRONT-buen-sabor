@@ -21,8 +21,6 @@ const fechaHora = (iso: string | null) =>
     ? new Date(iso).toLocaleString("es-AR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })
     : "Sin registro";
 
-// ---------- piezas comunes (encabezado con foto y tarjetas de la figura) ----------
-
 const Marco = ({
   titulo,
   onClose,
@@ -126,13 +124,10 @@ function useCarga<T>(cargar: () => Promise<T>) {
     cargar()
       .then(setDatos)
       .catch((e) => setError(e instanceof ApiError ? e.message : "No pudimos cargar el detalle."));
-    // se carga al abrir el diálogo y cada vez que se pide recargar
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [vez]);
   return { datos, error, recargar: () => setVez((v) => v + 1) };
 }
-
-// ---------- Detalle de producto (enunciado, historia #20, figura 53) ----------
 
 export const DetalleProductoAdmin = ({ id, onClose, onEditar }: { id: number; onClose: () => void; onEditar: () => void }) => {
   const { datos: p, error } = useCarga(() => obtenerProductoDetalle(id));
@@ -204,8 +199,6 @@ export const DetalleProductoAdmin = ({ id, onClose, onEditar }: { id: number; on
   );
 };
 
-// ---------- Detalle de insumo (enunciado, historia #27, figura 66) ----------
-
 export const DetalleInsumoAdmin = ({
   id,
   onClose,
@@ -215,7 +208,6 @@ export const DetalleInsumoAdmin = ({
   id: number;
   onClose: () => void;
   onEditar: () => void;
-  // Una existencia cambió el stock o el costo: la tabla de insumos se recarga.
   onCambio?: () => void;
 }) => {
   const { datos: i, error, recargar } = useCarga<InsumoDetalle>(() => obtenerInsumoDetalle(id));

@@ -3,14 +3,9 @@ import { useState, type ReactNode } from "react";
 export interface PasoAsistente {
   titulo: string;
   contenido: ReactNode;
-  // Por qué no se puede seguir (campos que faltan o están mal); null si el paso está completo.
   faltante: string | null;
 }
 
-// Formulario por pasos verticales (historias #19, #22 y #26; figuras 48 a 52, 55 a 58 y 62 a 65):
-// solo el paso actual está abierto, con "Volver" y "Siguiente" (deshabilitado mientras falte
-// algo); el último tiene "Guardar". Al editar, los datos ya están completos, así que se puede
-// tocar cualquier paso para ir directo; al crear, solo los pasos ya recorridos.
 export const AsistentePasos = ({
   pasos,
   edicion,
@@ -42,7 +37,6 @@ export const AsistentePasos = ({
         const completo = paso.faltante === null && (edicion || i < recorrido || (i <= recorrido && !abierto));
         return (
           <li key={paso.titulo} className="relative pl-9">
-            {/* línea que une los números */}
             {i < pasos.length - 1 && <span className="absolute left-[11px] top-7 bottom-[-4px] w-px bg-gray-300" aria-hidden="true" />}
             <span
               className={`absolute left-0 top-1 w-6 h-6 rounded-full text-xs font-semibold flex items-center justify-center ${

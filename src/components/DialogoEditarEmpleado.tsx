@@ -11,8 +11,6 @@ import {
   type RolApi,
 } from "../services/empleadoService";
 
-// Cargos que ofrece el enunciado (historia #16/#17). "Empleado" (genérico, de cuentas viejas) solo
-// aparece si es el cargo actual, para no forzar a cambiarlo al editar otra cosa.
 const CARGOS: { valor: RolApi; texto: string }[] = [
   { valor: "REPARTIDOR", texto: "Repartidor" },
   { valor: "CAJERO", texto: "Cajero" },
@@ -22,8 +20,6 @@ const CARGOS: { valor: RolApi; texto: string }[] = [
 const TELEFONO = /^\+?[0-9 ()-]{7,20}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// Diálogo "Editar Empleado" (historia #17, figura 46): cargo, email y teléfono con "Actualizar";
-// "Deshabilitar"/"Habilitar" para la baja lógica. Al terminar avisa con el mensaje del enunciado.
 export const DialogoEditarEmpleado = ({
   empleado,
   onClose,
@@ -38,10 +34,8 @@ export const DialogoEditarEmpleado = ({
   const [cargo, setCargo] = useState<RolApi>(empleado.cargo);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // Confirmación Sí/No antes de deshabilitar o habilitar la cuenta.
   const [confirmarBaja, setConfirmarBaja] = useState(false);
 
-  // La propia cuenta: no se puede cambiar el cargo ni deshabilitar (el backend también lo rechaza).
   const esPropia = decodeToken(getToken() ?? "")?.id === empleado.id;
 
   const errores = {

@@ -1,5 +1,6 @@
 import { Wallet } from '@mercadopago/sdk-react';
 
+// Botón de pago con Mercado Pago
 type MercadoPagoCheckoutType = {
     preferenceId: string;
 };

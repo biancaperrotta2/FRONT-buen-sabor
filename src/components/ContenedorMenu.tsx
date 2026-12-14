@@ -15,14 +15,8 @@ import { Promocion } from "../classes/PromocionClass";
 
 type ArticuloMenu = ArticuloManufacturado | ArticuloInsumo | Promocion;
 
-// Catálogo de venta (enunciado, historia #8, figuras 17 y 18): buscador, banner del 10% por
-// retiro, menú de categorías con subcategorías, "Ordenar por" y una grilla paginada de tarjetas
-// ("Sin stock" incluidas, deshabilitadas). Se filtra todo en el navegador: el menú completo ya
-// viene en tres listas chicas (platos, bebidas/insumos vendibles y promociones).
-
 type Orden = "predeterminado" | "precio-asc" | "precio-desc" | "nombre-asc" | "nombre-desc" | "tiempo-asc" | "tiempo-desc";
 
-// Las mismas opciones que la figura 18.
 const OPCIONES_ORDEN: { valor: Orden; etiqueta: string }[] = [
   { valor: "precio-asc", etiqueta: "Precio más bajo" },
   { valor: "precio-desc", etiqueta: "Precio más alto" },
@@ -48,7 +42,6 @@ const tiempoDe = (a: ArticuloMenu) => ("tiempoEstimado" in a ? a.tiempoEstimado 
 const descripcionDe = (a: ArticuloMenu) =>
   esPromocion(a) ? a.descripcionDescuento : "descripcion" in a ? a.descripcion : "";
 
-// Sin tildes ni mayúsculas, para que "pizza" encuentre "Pizzas" y "jamon" encuentre "Jamón".
 const normalizar = (texto: string) =>
   texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 
@@ -59,7 +52,6 @@ const ContenedorMenu = () => {
   const [insumosVendibles, setInsumosVendibles] = useState<ArticuloInsumo[]>([]);
   const [productoSeleccionado, setProductoSeleccionado] = useState<ArticuloMenu | null>(null);
   const [local, setLocal] = useState<Local | null>(null);
-  // Producto más vendido del último año: lleva la etiqueta "La más pedida".
   const [idMasPedido, setIdMasPedido] = useState<number | null>(null);
   const [verDescuento, setVerDescuento] = useState(false);
 
@@ -82,7 +74,6 @@ const ContenedorMenu = () => {
       .catch(() => null);
   }, []);
 
-  // Cualquier cambio de filtro u orden vuelve a la primera página.
   useEffect(() => {
     setPagina(0);
   }, [busqueda, orden, seleccion]);
@@ -92,15 +83,11 @@ const ContenedorMenu = () => {
     [productos, insumosVendibles]
   );
 
-  // Árbol de categorías: id -> {nombre, padre}. Las que vienen en el artículo pero no en la
-  // lista general (ej. desactivadas) se toman como raíz con su propio nombre.
   const arbol = useMemo(() => {
     const mapa = new Map<number, { nombre: string; padreId: number | null; icono: string | null }>();
     categorias.forEach((c) => {
       if (c.id != null) mapa.set(c.id, { nombre: c.denominacion, padreId: c.categoriaPadre?.id ?? null, icono: c.imagenUrl ?? null });
     });
-    // /categoria/all trae solo las principales: las subcategorías se completan con lo que dice cada
-    // artículo de su categoría y su padre (si no, una subcategoría aparecía como categoría principal).
     articulos.forEach((a) => {
       const cat = esPromocion(a) ? undefined : a.categoria;
       if (cat?.id != null && !mapa.has(cat.id)) {
@@ -110,7 +97,6 @@ const ContenedorMenu = () => {
     return mapa;
   }, [categorias, articulos]);
 
-  // Cadena de categorías de un artículo, de la raíz a la suya: [raíz, sub, ...].
   const cadenaDe = (a: ArticuloMenu): number[] => {
     const id = esPromocion(a) ? undefined : a.categoria?.id;
     if (id == null) return [ID_SIN_CATEGORIA];
@@ -130,7 +116,6 @@ const ContenedorMenu = () => {
 
   const etiquetasDe = (a: ArticuloMenu) => (esPromocion(a) ? ["Promoción"] : cadenaDe(a).map((id) => nombreCategoria(id, a)));
 
-  // Raíces y subcategorías que tienen al menos un artículo (no se muestran categorías vacías).
   const { raices, subcategoriasDe } = useMemo(() => {
     const raices = new Map<number, string>();
     const subs = new Map<number, Map<number, string>>();
@@ -148,7 +133,6 @@ const ContenedorMenu = () => {
       raices: ordenarPorNombre(raices),
       subcategoriasDe: (raizId: number) => ordenarPorNombre(subs.get(raizId) ?? new Map()),
     };
-    // cadenaDe/nombreCategoria dependen solo de "arbol"
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [articulos, arbol]);
 
@@ -166,7 +150,6 @@ const ContenedorMenu = () => {
     return cadena[0] === seleccion.raizId && (seleccion.subId == null || cadena.includes(seleccion.subId));
   };
 
-  // Predeterminado: promociones primero y después cada categoría (en orden alfabético).
   const posicionPredeterminada = (a: ArticuloMenu) =>
     esPromocion(a) ? -1 : raices.findIndex(([id]) => id === cadenaDe(a)[0]);
 
@@ -198,8 +181,6 @@ const ContenedorMenu = () => {
     grillaRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  // Menú de categorías: además del scroll normal, se puede arrastrar con el mouse (enunciado,
-  // criterio 3). Si hubo arrastre, el clic que lo termina no cuenta como selección.
   const barraRef = useRef<HTMLDivElement>(null);
   const arrastre = useRef({ activo: false, inicioX: 0, scrollInicial: 0, movido: false });
   const alPresionar = (e: React.MouseEvent) => {

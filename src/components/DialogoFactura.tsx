@@ -4,9 +4,6 @@ import { mensajeDeError } from "../api/client";
 import { obtenerVistaPreviaFactura } from "../services/ordenesService";
 import { abrirFacturaPdf } from "../services/facturaService";
 
-// Diálogo con la factura en pantalla (vista previa HTML del backend) y "Descargar PDF". Lo usan
-// el diálogo de Cliente (historia #12) y la página Facturas (historia #13). Se monta en
-// #modal-root por encima de otros diálogos.
 export const DialogoFactura = ({
   idFactura,
   titulo,

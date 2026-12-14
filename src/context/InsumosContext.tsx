@@ -1,7 +1,7 @@
 import React, { createContext, useContext } from "react";
 import { ArticuloInsumo } from "../classes/ArticuloInsumoClass";
 import type { UnidadMedida } from "../classes/UnidadMedidaClass";
-import { useInsumosApi } from "../hooks/useInsumosApi"; // Asegúrate de que el path sea correcto
+import { useInsumosApi } from "../hooks/useInsumosApi";
 import type { Direccion, PageResponse } from "../services/paginacion";
 import type { InsumoDto } from "../pages/Insumo";
 

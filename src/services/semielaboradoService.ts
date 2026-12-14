@@ -2,7 +2,6 @@ import { apiFetch, apiFetchJson } from "../api/client";
 import { construirQueryTabla, type PageResponse, type ParametrosTabla } from "./paginacion";
 
 export type NivelStock = "SUFICIENTE" | "ULTIMAS" | "AGOTADO";
-// Un semielaborado solo se mide en unidades base (ver ArticuloManufacturadoServiceImpl.unidadMedidaPara).
 export type UnidadSemielaborado = "KG" | "L" | "UNIDAD";
 
 export interface SemielaboradoFila {
@@ -24,7 +23,6 @@ export interface IngredienteDetalle {
   idComponente: number;
   nombreComponente: string;
   unidadComponente: string | null;
-  // Costo por unidad base (kg / l / unidad) del insumo.
   costoUnitarioComponente: number | null;
 }
 
@@ -38,7 +36,6 @@ export interface SemielaboradoDetalle {
   precioCosto: number | null;
   unidadMedida: string;
   unidadAbreviatura: string;
-  // El detalle (CategoriaFullResponse) trae el nombre como "nombre".
   categoria: { id: number; nombre?: string; denominacion?: string } | null;
   imagenes: { url: string }[];
   detalles: IngredienteDetalle[];
@@ -55,7 +52,6 @@ export interface Lote {
   costoUnitario: number | null;
   costoTotal: number | null;
   estado: EstadoLote;
-  // Todavía no se usó en pedidos: solo así se puede corregir o borrar (devuelve insumos).
   editable: boolean;
 }
 
@@ -68,14 +64,15 @@ export interface SemielaboradoDatos {
   idCategoria: number;
   categoriaDenominacion: string;
   imagenUrl: string | null;
-  // La receta está escrita para 1 unidad del semielaborado (1 kg, 1 l o 1 unidad).
   detalles: { idComponente: number; cantidad: number }[];
 }
 
+// Función para listar semielaborados admin
 export function listarSemielaboradosAdmin(params: ParametrosTabla): Promise<PageResponse<SemielaboradoFila>> {
   return apiFetchJson(`/articulo-manufacturado/semielaborados/admin?${construirQueryTabla(params)}`);
 }
 
+// Función para obtener semielaborado
 export function obtenerSemielaborado(id: number): Promise<SemielaboradoDetalle> {
   return apiFetchJson(`/articulo-manufacturado/${id}`);
 }
@@ -92,20 +89,22 @@ const aRequest = (d: SemielaboradoDatos) => ({
   articuloManufacturadoDetalles: d.detalles,
 });
 
+// Función para crear semielaborado
 export function crearSemielaborado(datos: SemielaboradoDatos): Promise<unknown> {
   return apiFetchJson("/articulo-manufacturado", { method: "POST", body: JSON.stringify(aRequest(datos)) });
 }
 
+// Función para actualizar semielaborado
 export function actualizarSemielaborado(id: number, datos: SemielaboradoDatos): Promise<unknown> {
   return apiFetchJson(`/articulo-manufacturado/${id}`, { method: "PUT", body: JSON.stringify(aRequest(datos)) });
 }
 
+// Función para eliminar semielaborado
 export async function eliminarSemielaborado(id: number): Promise<void> {
   await apiFetch(`/articulo-manufacturado/${id}`, { method: "DELETE" });
 }
 
-// --- Lotes (existencias) ---
-
+// Función para listar lotes
 export function listarLotes(idSemielaborado: number): Promise<Lote[]> {
   return apiFetchJson(`/articulo-manufacturado/${idSemielaborado}/existencias`);
 }
@@ -116,6 +115,7 @@ export interface LoteDatos {
   fechaVencimiento: string;
 }
 
+// Función para crear lote
 export function crearLote(idSemielaborado: number, datos: LoteDatos): Promise<Lote> {
   return apiFetchJson(`/articulo-manufacturado/${idSemielaborado}/existencias`, {
     method: "POST",
@@ -123,6 +123,7 @@ export function crearLote(idSemielaborado: number, datos: LoteDatos): Promise<Lo
   });
 }
 
+// Función para editar lote
 export function editarLote(idLote: number, datos: LoteDatos): Promise<Lote> {
   return apiFetchJson(`/articulo-manufacturado/existencias/${idLote}`, {
     method: "PUT",
@@ -130,10 +131,12 @@ export function editarLote(idLote: number, datos: LoteDatos): Promise<Lote> {
   });
 }
 
+// Función para eliminar lote
 export async function eliminarLote(idLote: number): Promise<void> {
   await apiFetch(`/articulo-manufacturado/existencias/${idLote}`, { method: "DELETE" });
 }
 
+// Función para descartar lote
 export function descartarLote(idLote: number): Promise<Lote> {
   return apiFetchJson(`/articulo-manufacturado/existencias/${idLote}/descartar`, { method: "PATCH" });
 }

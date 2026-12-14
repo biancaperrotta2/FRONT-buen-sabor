@@ -123,7 +123,6 @@ export function useInsumosApi() {
     };
 }
 
-// El backend espera "categoria.idCategoriaPadre", el front lo maneja como "categoriaPadreId"
 function traducirParaBackend(insumo: InsumoRecord) {
     return {
         denominacion: insumo.denominacion,
@@ -135,7 +134,6 @@ function traducirParaBackend(insumo: InsumoRecord) {
         stockMaximo: insumo.stockMaximo,
         esParaElaborar: insumo.esParaElaborar,
         unidadMedida: insumo.unidadMedida,
-        // Lista completa de fotos deseada: [] quita la que hubiera (ver ImagenesArticulo).
         imagenes: insumo.imagenUrl ? [{ denominacion: insumo.denominacion, url: insumo.imagenUrl }] : [],
         categoria: {
             denominacion: insumo.categoria.denominacion,

@@ -1,9 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Direccion } from "../services/paginacion";
 
-// Igual que useTablaServidor (búsqueda en vivo, orden de 3 estados por columna y paginado) pero
-// sobre una lista que ya está en el navegador. Para listas chicas que se refrescan solas, como las
-// de la página Entregas (historia #2).
 export const useTablaLocal = <T>(
   filas: T[],
   {
@@ -35,12 +32,10 @@ export const useTablaLocal = <T>(
       });
     }
     return lista;
-    // coincide y valorOrden son funciones estables por página; no hace falta recalcular por ellas.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filas, busqueda, ordenarPor, direccion]);
 
   const totalPaginas = Math.max(1, Math.ceil(filtradas.length / tamanio));
-  // Si la lista se achica (se tomó o entregó un pedido), no quedarse en una página vacía.
   useEffect(() => {
     if (pagina > totalPaginas - 1) setPagina(totalPaginas - 1);
   }, [pagina, totalPaginas]);

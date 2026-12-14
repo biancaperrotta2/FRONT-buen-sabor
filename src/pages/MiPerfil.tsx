@@ -19,7 +19,6 @@ const TELEFONO = /^\+?[0-9 ()-]{7,20}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MSJ_TELEFONO = "Solo números, espacios, guiones y un + al inicio (7 a 20 caracteres)";
 
-// Pantalla de inicio de cada rol, para el botón "Volver" del perfil de un empleado.
 const INICIO_POR_ROL: Record<string, string> = {
   ADMIN: "/admin",
   COCINERO: "/cocina",
@@ -29,9 +28,6 @@ const INICIO_POR_ROL: Record<string, string> = {
 
 type Dialogo = "email" | "contrasena" | "telefono" | "eliminar" | null;
 
-// "Mi perfil". Cliente (historia #6): edita nombre, apellido y teléfono con "Guardar cambios";
-// email y contraseña por diálogo. Empleado (historias #31 a #33): ve nombre y email; cambia
-// teléfono y contraseña por diálogo.
 const MiPerfil = () => {
   const navigate = useNavigate();
   const { usuario, logout } = useAuth();
@@ -171,8 +167,6 @@ const MiPerfil = () => {
   );
 };
 
-// ---------- piezas ----------
-
 const ETIQUETA = "block text-xs text-gray-500";
 const CAMPO = "w-full border-b border-gray-400 focus:border-gray-800 outline-none py-1 text-sm bg-transparent";
 
@@ -183,7 +177,6 @@ const ErrorCampo = ({ texto }: { texto: string | null }) =>
     </p>
   ) : null;
 
-// Campo de solo lectura con botón "Editar" a la derecha (figuras 10 y 71).
 const CampoConEditar = ({
   etiqueta,
   valor,
@@ -326,8 +319,6 @@ const VistaEmpleado = ({ perfil, onDialogo }: { perfil: Perfil; onDialogo: (d: D
     <p className="text-xs text-gray-500">El nombre y el email los cambia el administrador desde Empleados.</p>
   </div>
 );
-
-// ---------- diálogos (figuras x, 11, 72 y 73) ----------
 
 const Marco = ({
   titulo,

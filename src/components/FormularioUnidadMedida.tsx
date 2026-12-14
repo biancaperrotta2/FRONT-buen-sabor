@@ -22,7 +22,7 @@ export const FormularioUnidadMedida = ({
         if (modoEdicion && unidadEnEdicion) {
             setDenominacion(unidadEnEdicion.denominacion || '')
         } else {
-            setDenominacion('') // Limpia al abrir en modo creación
+            setDenominacion('')
         }
     }, [modoEdicion, unidadEnEdicion])
 

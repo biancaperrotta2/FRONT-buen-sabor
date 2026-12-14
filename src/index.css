@@ -2,16 +2,12 @@
 @import "@fontsource/boldonse";
 @import "@fontsource-variable/outfit";
 
-/*
-  Identidad de El Buen Sabor: carbón de parrilla, mostaza/cheddar, ketchup, pepino y papel kraft.
-  Las escalas estándar de Tailwind (gray, zinc, amber, yellow, red, green, blue) se redefinen acá
-  para que todo el sistema tome la paleta desde un solo lugar.
-*/
+/* Colores y fuentes del sistema */
 @theme {
   --font-sans: "Outfit Variable", system-ui, "Segoe UI", sans-serif;
   --font-display: "Boldonse", "Arial Black", sans-serif;
 
-  /* Colores con nombre de marca */
+  /* Colores de la marca */
   --color-carbon: #1c1815;
   --color-carbon-claro: #2a2420;
   --color-mostaza: #f2b52c;
@@ -20,12 +16,12 @@
   --color-pepino: #567f2c;
   --color-kraft: #f6efe2;
   --color-crema: #fbf7f0;
-  /* Texto principal sobre fondos oscuros (pan tostado) */
+  /* Texto claro */
   --color-pan: #f5e6d3;
 
   --color-black: #14110f;
 
-  /* Carbón cálido (reemplaza grises neutros) */
+  /* Grises */
   --color-gray-50: #faf6ef;
   --color-gray-100: #f3ece0;
   --color-gray-200: #e7ddcc;
@@ -50,7 +46,7 @@
   --color-zinc-900: #1c1815;
   --color-zinc-950: #131110;
 
-  /* Mostaza / cheddar (reemplaza ámbar y amarillo) */
+  /* Amarillos */
   --color-amber-50: #fff8e7;
   --color-amber-100: #fdedc2;
   --color-amber-200: #fadc8a;
@@ -74,7 +70,7 @@
   --color-yellow-800: #774e11;
   --color-yellow-900: #5f3f13;
 
-  /* Ketchup (reemplaza rojo) */
+  /* Rojos */
   --color-red-50: #fdf2ef;
   --color-red-100: #fbdfd8;
   --color-red-200: #f5bcae;
@@ -87,7 +83,7 @@
   --color-red-900: #5a1a13;
   --color-red-950: #320b07;
 
-  /* Pepino (reemplaza verde) */
+  /* Verdes */
   --color-green-50: #f3f7ec;
   --color-green-100: #e2ecd0;
   --color-green-200: #c6d9a3;
@@ -99,7 +95,7 @@
   --color-green-800: #35501e;
   --color-green-900: #2b411a;
 
-  /* Denim apagado para estados informativos (reemplaza azul) */
+  /* Azules */
   --color-blue-50: #eef3f7;
   --color-blue-100: #d9e4ee;
   --color-blue-200: #b6cadc;
@@ -123,7 +119,7 @@
     font-family: var(--font-sans);
     caret-color: var(--color-amber-600);
   }
-  /* Títulos de pantallas y paneles: Outfit. Boldonse se usa a propósito (.titulo-cartel) en el lado del cliente. */
+  /* Títulos */
   h1,
   h2,
   h3 {
@@ -141,7 +137,7 @@
   a {
     text-underline-offset: 3px;
   }
-  /* Precios y cantidades alineados en tablas y listados */
+  /* Números en tablas */
   td,
   .tabular-nums {
     font-variant-numeric: tabular-nums;
@@ -169,7 +165,7 @@
     -webkit-appearance: none;
     margin: 0;
   }
-  /* Títulos de cartel: Boldonse en mayúsculas (es ancha y pesada: usar tamaños menores que con una condensada) */
+  /* Títulos grandes del lado del cliente */
   .titulo-cartel {
     font-family: var(--font-display);
     font-weight: 400;
@@ -178,7 +174,7 @@
     line-height: 1.32;
     text-wrap: balance;
   }
-  /* Franja con texto en movimiento del inicio */
+  /* Franja animada del inicio */
   .franja-movimiento {
     animation: franja 38s linear infinite;
   }
@@ -189,7 +185,7 @@
   }
 }
 
-/* Barra de desplazamiento fina (carrito y listas) */
+/* Barra de desplazamiento */
 .scrollbar-thin::-webkit-scrollbar {
   width: 6px;
 }

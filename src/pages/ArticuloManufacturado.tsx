@@ -25,9 +25,6 @@ import IndicadorDisponibilidad from "../components/IndicadorDisponibilidad";
 import BotonActivacion from "../components/BotonActivacion";
 import { cambiarActivoProducto } from "../services/productoService";
 
-// Ítem candidato a ingrediente: solo insumos y semielaborados pueden formar parte de la
-// receta de un producto (nunca otro plato final ni una promoción — lo valida el backend en
-// ArticuloManufacturadoServiceImpl.construirDetalles).
 interface ItemIngrediente {
   id: number;
   denominacion: string;
@@ -59,11 +56,8 @@ const FORM_INICIAL: FormManufacturado = {
 };
 
 export const ArticuloManufacturados = () => {
-  // El cocinero añade, edita y activa/desactiva productos; eliminar es solo del admin.
   const { usuario } = useAuth();
   const esAdmin = usuario?.rol === "ADMIN";
-  // Las mutaciones siguen viviendo en el contexto (comparten los endpoints con el catálogo
-  // público); las filas de la tabla, en cambio, vienen del endpoint paginado dedicado al admin.
   const { agregarProducto, actualizarProducto, eliminarProducto } = useProductos();
   const { categorias } = useCategoria();
   const {
@@ -86,22 +80,18 @@ export const ArticuloManufacturados = () => {
   const [articuloEditandoId, setArticuloEditandoId] = useState<number | null>(null);
   const [form, setForm] = useState<FormManufacturado>(FORM_INICIAL);
   const [errorGuardado, setErrorGuardado] = useState<string | null>(null);
-  // Snack bar al guardar (enunciado: "Se ha guardado con éxito" / "Ha ocurrido un error, y no se pudo guardar").
   const [avisoGuardado, setAvisoGuardado] = useState<string | null>(null);
   const cerrarAvisoGuardado = useCallback(() => setAvisoGuardado(null), []);
   const [guardando, setGuardando] = useState(false);
   const [archivoNuevo, setArchivoNuevo] = useState<File | null>(null);
   const [vistaPrevia, setVistaPrevia] = useState<string | null>(null);
 
-  // Buscador de ingredientes (insumos + semielaborados) para armar la receta.
   const [busquedaIngrediente, setBusquedaIngrediente] = useState("");
   const [resultadosIngrediente, setResultadosIngrediente] = useState<ItemIngrediente[]>([]);
   const [buscandoIngrediente, setBuscandoIngrediente] = useState(false);
 
   const fotoMostrada = vistaPrevia ?? urlDeImagen(form.imagenUrl);
 
-  // Asistente: estado de la imagen (paso 2), categoría principal + subcategoría (paso 3) y
-  // "¿Desea publicarlo en el catálogo?" (paso 5 = producto activo, se ve en el menú).
   const [estadoImagen, setEstadoImagen] = useState<EstadoImagen>("sin-imagen");
   const [idPrincipal, setIdPrincipal] = useState<number | "">("");
   const [subcategorias, setSubcategorias] = useState<Categoria[]>([]);
@@ -141,7 +131,6 @@ export const ArticuloManufacturados = () => {
         if (cancelado) return;
         const textoBusqueda = busquedaIngrediente.trim().toLowerCase();
         setResultadosIngrediente([
-          // Los desactivados no se ofrecen para recetas nuevas (las que ya los usan siguen igual).
           ...insumos.contenido.filter((i) => i.activo !== false).map((i) => ({ ...i, esSemielaborado: false })),
           ...semielaborados
             .filter((s) => s.activo !== false && s.denominacion.toLowerCase().includes(textoBusqueda))
@@ -223,8 +212,6 @@ export const ArticuloManufacturados = () => {
     setMostrarModal(true);
   };
 
-  // La fila de la tabla no trae la preparación ni la foto: se pide el producto completo.
-  // Diálogo "Detalle Catálogo" (figura 53); su "Editar" abre el mismo formulario de edición.
   const [enDetalle, setEnDetalle] = useState<ArticuloManufacturadoModel | null>(null);
 
   const abrirModalEditar = async (articulo: ArticuloManufacturadoModel) => {
@@ -286,9 +273,6 @@ export const ArticuloManufacturados = () => {
     setErrorGuardado(null);
     setGuardando(true);
     try {
-      // La foto se sube recién al guardar (así cancelar no deja archivos sueltos en Cloudinary).
-      // Si el guardado del producto falla después, la URL queda en el formulario para reintentar
-      // sin volver a subirla.
       let imagenUrl = form.imagenUrl ?? null;
       if (archivoNuevo) {
         imagenUrl = await subirImagen(archivoNuevo);
@@ -311,7 +295,6 @@ export const ArticuloManufacturados = () => {
       } else {
         id = await agregarProducto(datos);
       }
-      // "¿Desea publicarlo en el catálogo?": un alta nace activa; solo se cambia si hace falta.
       if (id != null && publicar !== activoOriginal) {
         await cambiarActivoProducto(id, publicar);
       }
@@ -326,7 +309,6 @@ export const ArticuloManufacturados = () => {
     }
   };
 
-  // Eliminar con el diálogo de confirmación del enunciado (historia #18.4).
   const [aEliminar, setAEliminar] = useState<ArticuloManufacturadoModel | null>(null);
   const confirmarEliminar = async () => {
     if (aEliminar?.id == null) return;
@@ -413,7 +395,6 @@ export const ArticuloManufacturados = () => {
                     <td className="px-3 py-2">${articulo.precioVenta}</td>
                     <td className="px-3 py-2">{articulo.tiempoEstimado}</td>
                     <td className="px-3 py-2">
-                      {/* Color del peor ingrediente de la receta; sin receta no controla stock. */}
                       <IndicadorDisponibilidad nivel={articulo.nivelStock} sinReceta />
                     </td>
                     <td className="px-3 py-2">
@@ -649,7 +630,6 @@ export const ArticuloManufacturados = () => {
                   faltante: null,
                   contenido: (
                     <div className="space-y-3 text-sm">
-                      {/* Vista previa de la tarjeta tal como la ve el cliente en el catálogo. */}
                       <div className="w-60 rounded-xl border border-gray-200 overflow-hidden shadow-sm bg-white">
                         <div className="relative h-32 bg-gray-200">
                           {fotoMostrada && <img src={fotoMostrada} alt="" className="h-full w-full object-cover" />}

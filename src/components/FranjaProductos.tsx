@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 import { apiFetchJson } from "../api/client";
 
-// Franja mostaza del inicio con los nombres reales del menú pasando de derecha a izquierda.
-// Si el menú no se puede traer, muestra lo que el local hace siempre.
 const RESPALDO = ["Hamburguesas caseras", "Papas con cheddar", "Combos", "Bebidas frías", "Pan de elaboración propia"];
 
 export const FranjaProductos = () => {
@@ -18,7 +16,6 @@ export const FranjaProductos = () => {
     });
   }, []);
 
-  // Se repite dos veces para que la animación (translateX -50%) empalme sin salto.
   const tira = [...nombres, ...nombres];
   return (
     <div className="overflow-hidden bg-mostaza py-4" aria-label={`En el menú: ${nombres.join(", ")}`}>

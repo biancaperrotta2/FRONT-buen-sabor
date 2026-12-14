@@ -10,8 +10,6 @@ interface Props {
   onClose: () => void;
 }
 
-// Figura 21 del enunciado: "Cambiar dirección de envío" desde el carrito. La elección recién se
-// aplica con "Guardar"; "Añadir nueva dirección" es el formulario del propio selector.
 const CambiarDireccionModal = ({ actual, onGuardar, onClose }: Props) => {
   const [elegido, setElegido] = useState<Domicilio | null>(actual);
 

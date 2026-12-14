@@ -19,9 +19,6 @@ export interface ManufacturadoDto {
   unidadMedida: UnidadMedida | null;
   categoria: Categoria | null;
   imagenUrl?: string | null;
-  // Receta: los ingredientes (insumos o semielaborados) que se descuentan del stock en
-  // cada venta. Vacía por defecto (un producto sin receta cargada no descuenta stock
-  // de nada, ver CLAUDE.md "Receta de productos (ingredientes) — agregada 2026-09-24").
   detalles: DetalleManufacturadoDto[];
 }
 
@@ -113,7 +110,6 @@ export const ProductosProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       body: JSON.stringify(aRequest(nuevo)),
     });
     setProductos((prev) => [...prev, mapearFull(data)]);
-    // El id lo usa el asistente para aplicar "¿Desea publicarlo en el catálogo?" después del alta.
     return data.id as number;
   };
 

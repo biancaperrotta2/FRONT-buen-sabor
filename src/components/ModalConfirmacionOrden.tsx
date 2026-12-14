@@ -10,7 +10,6 @@ interface Props {
   pedido: PedidoCreado;
 }
 
-// El backend devuelve un LocalTime tipo "19:52:41.7861806"; solo interesa HH:mm.
 const formatearHora = (hora: string) => hora.slice(0, 5);
 const formatearFecha = (fecha: string) => {
   const [anio, mes, dia] = fecha.split("-");
@@ -18,7 +17,6 @@ const formatearFecha = (fecha: string) => {
 };
 const pesos = (monto: number) => `$${monto.toLocaleString("es-AR")}`;
 
-// Diálogo de orden recibida (figura 23 del enunciado): hora de entrega, datos de la orden y sus productos.
 const ModalConfirmacionOrden = ({ onClose, pedido }: Props) => {
   const [direccionLocal, setDireccionLocal] = useState<string | null>(null);
   const esDelivery = pedido.tipoEnvio === "DELIVERY";

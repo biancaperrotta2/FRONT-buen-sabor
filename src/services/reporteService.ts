@@ -54,8 +54,6 @@ export function stockBajo(): Promise<ArticuloStockBajo[]> {
   return apiFetchJson<ArticuloStockBajo[]>("/reportes/stock-bajo");
 }
 
-// --- Dashboard de Administración ---
-
 export type CategoriaStockApi = "INSUMOS" | "SEMIELABORADOS";
 export type NivelStockApi = "SUFICIENTE" | "ULTIMAS" | "AGOTADO";
 

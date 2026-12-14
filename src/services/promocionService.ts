@@ -13,7 +13,6 @@ export interface PromocionAdminRow {
   descripcionDescuento: string;
   urlImagen: string | null;
   activo: boolean;
-  // Solo en la lista pública del menú: false = sin stock de algo que incluye.
   disponible?: boolean;
 }
 
@@ -56,7 +55,7 @@ export interface PromocionRequestDto {
   imagenesUrls: string[];
 }
 
-// Promociones vigentes para el menú público del cliente.
+// Función para listar promociones vigentes
 export async function listarPromocionesVigentes(): Promise<Promocion[]> {
   const data = await apiFetchJson<PromocionAdminRow[]>("/promociones");
   return data.map((p) => {
@@ -77,15 +76,17 @@ export async function listarPromocionesVigentes(): Promise<Promocion[]> {
   });
 }
 
-// Para la tabla de admin "Promociones": búsqueda + paginado + orden.
+// Función para listar promociones admin
 export function listarPromocionesAdmin(params: ParametrosTabla): Promise<PageResponse<PromocionAdminRow>> {
   return apiFetchJson<PageResponse<PromocionAdminRow>>(`/promociones/admin?${construirQueryTabla(params)}`);
 }
 
+// Función para obtener promocion
 export function obtenerPromocion(id: number): Promise<PromocionFull> {
   return apiFetchJson<PromocionFull>(`/promociones/${id}`);
 }
 
+// Función para crear promocion
 export function crearPromocion(dto: PromocionRequestDto): Promise<PromocionFull> {
   return apiFetchJson<PromocionFull>("/promociones", {
     method: "POST",
@@ -93,6 +94,7 @@ export function crearPromocion(dto: PromocionRequestDto): Promise<PromocionFull>
   });
 }
 
+// Función para actualizar promocion
 export function actualizarPromocion(id: number, dto: PromocionRequestDto): Promise<PromocionFull> {
   return apiFetchJson<PromocionFull>(`/promociones/${id}`, {
     method: "PUT",
@@ -100,6 +102,7 @@ export function actualizarPromocion(id: number, dto: PromocionRequestDto): Promi
   });
 }
 
+// Función para cambiar estado habilitacion promocion
 export function cambiarEstadoHabilitacionPromocion(id: number): Promise<void> {
   return apiFetchJson<void>(`/promociones/${id}/habilitar`, { method: "PATCH" });
 }

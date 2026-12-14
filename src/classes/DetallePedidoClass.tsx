@@ -7,13 +7,13 @@ export class DetallePedido {
   id_detallePedido?: number;
   cantidad: number;
   totalArticulo: number;
-  articulo: ArticuloMenu; // relación directa al artículo pedido
+  articulo: ArticuloMenu;
 
 
   constructor(
     cantidad: number,
     totalArticulo: number,
-    articulo: ArticuloMenu, // relación directa al artículo pedido
+    articulo: ArticuloMenu,
     id_detallePedido?: number
   ) {
     this.id_detallePedido = id_detallePedido;

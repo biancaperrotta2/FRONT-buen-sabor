@@ -10,9 +10,6 @@ interface Props
 const aNumero = (texto: string): number | "" =>
   texto === "" || texto === "." ? "" : Number(texto);
 
-// Input numérico que deja el campo vacío mientras se escribe y no acumula ceros a la
-// izquierda ("013000" pasa a "13000"). Un <input type="number"> controlado con un número
-// no lo permite: React no pisa el texto "013000" porque Number("013000") === 13000.
 export const InputNumerico = ({ value, onChange, decimales = true, ...resto }: Props) => {
   const [texto, setTexto] = useState(value === "" ? "" : String(value));
 

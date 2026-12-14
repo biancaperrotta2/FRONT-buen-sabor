@@ -5,16 +5,12 @@ interface Props extends Omit<InputHTMLAttributes<HTMLInputElement>, "onChange"> 
   etiqueta: string;
   valor: string;
   onCambio: (valor: string) => void;
-  // Mensaje de error ya decidido por quien lo usa (se muestra recién cuando el campo se tocó).
   error: string | null;
   tocado: boolean;
   onTocar: () => void;
   obligatorio?: boolean;
 }
 
-// Campo de texto de registro/ingreso: etiqueta arriba, alerta debajo cuando es inválido
-// (historias #4 y #5, criterios "Validación de campos" y "Campos obligatorios"). Con
-// type="password" agrega el ícono del ojo para mostrar u ocultar lo escrito.
 export const CampoFormulario = ({
   etiqueta,
   valor,

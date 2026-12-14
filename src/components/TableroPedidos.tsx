@@ -5,26 +5,18 @@ import type { PedidoFila } from "../services/ordenesService";
 import { cambiarEstadoPedido, confirmarCobroEfectivo, type EstadoPedidoApi } from "../services/pedidoService";
 import { nombreFormaPago } from "../utils/formaPago";
 
-// Vista tablero de las pantallas de empleados (Órdenes y Cocina): una pestaña de color por estado
-// y una tarjeta por orden con sus productos, cobro, entrega y el botón de la acción siguiente.
-// Las acciones posibles las decide el backend por rol (estadosPermitidos); lo que necesita más
-// datos (rechazar con motivo, verificar un pago online) se hace desde el diálogo de la orden.
-
 export interface PestanaTablero {
   clave: string;
   titulo: string;
   estados: EstadoPedidoApi[];
-  // Clases de fondo de la pestaña (activa e inactiva usan el mismo color).
   color: string;
 }
 
 interface Props {
   pestanas: PestanaTablero[];
-  // Trae las órdenes de todas las pestañas (cada tarjeta va a la pestaña de su estado).
   cargar: (busqueda: string) => Promise<PedidoFila[]>;
   onVer: (idPedido: number) => void;
   onMensaje: (mensaje: string) => void;
-  // Cambia cuando otra parte de la pantalla modificó una orden (p. ej. el diálogo): recarga.
   version: number;
   intervaloMs?: number;
 }
@@ -33,7 +25,6 @@ const TERMINADOS: EstadoPedidoApi[] = ["ENTREGADO", "CANCELADO"];
 
 const pesos = (n: number) => `$${Number(n).toLocaleString("es-AR")}`;
 
-// Minutos que faltan para la hora estimada (negativo = atrasado).
 function minutosRestantes(fila: PedidoFila): number | null {
   if (!fila.horaEstimadaFinalizacion || !fila.fechaPedido) return null;
   const objetivo = new Date(`${fila.fechaPedido}T${fila.horaEstimadaFinalizacion}`);
@@ -58,7 +49,6 @@ const TableroPedidos = ({ pestanas, cargar, onVer, onMensaje, version, intervalo
       .catch((e) => setError(mensajeDeError(e)));
   }, [cargar, busqueda]);
 
-  // Búsqueda con una pequeña espera, refresco periódico y reloj de los minutos restantes.
   useEffect(() => {
     const t = setTimeout(recargar, 300);
     return () => clearTimeout(t);
@@ -81,7 +71,6 @@ const TableroPedidos = ({ pestanas, cargar, onVer, onMensaje, version, intervalo
         .sort((a, b) => {
           const ka = `${a.fechaPedido}T${a.horaEstimadaFinalizacion ?? ""}`;
           const kb = `${b.fechaPedido}T${b.horaEstimadaFinalizacion ?? ""}`;
-          // Las abiertas, la más urgente primero; las terminadas, la más reciente primero.
           return terminada ? kb.localeCompare(ka) || b.id - a.id : ka.localeCompare(kb) || a.id - b.id;
         });
     }

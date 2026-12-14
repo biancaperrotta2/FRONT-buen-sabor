@@ -13,6 +13,7 @@ import { Paginador } from "../components/Paginador";
 import { useTablaServidor } from "../hooks/useTablaServidor";
 import { listarCocinaTabla } from "../services/ordenesService";
 
+// Pantalla de cocina
 const INTERVALO_ACTUALIZACION_MS = 15000;
 
 const PESTANAS: PestanaTablero[] = [
@@ -23,9 +24,6 @@ const PESTANAS: PestanaTablero[] = [
 const cargarTablero = async (busqueda: string) =>
   (await listarCocinaTabla({ busqueda, pagina: 0, tamanio: 100, ordenarPor: null, direccion: null })).contenido;
 
-// Página Cocina (enunciado, historia #7, figura 36): tabla de los pedidos en proceso y demorados,
-// con búsqueda, paginado y orden por columna; el diálogo de cada uno permite pasarlo a Demorado
-// o Listo y muestra sus productos.
 export const Cocina = () => {
   const navigate = useNavigate();
   const { usuario, logout } = useAuth();
@@ -149,7 +147,6 @@ export const Cocina = () => {
             setMensaje(m);
             tabla.recargar();
             setVersion((v) => v + 1);
-            // Al pasar a Listo sale de cocina: se cierra el diálogo.
             setAbierta(null);
           }}
         />

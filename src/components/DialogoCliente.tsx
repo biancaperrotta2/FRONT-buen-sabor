@@ -28,8 +28,6 @@ export const ESTADO_PEDIDO_COLOR: Record<EstadoPedidoApi, string> = {
 
 const POR_PAGINA = 5;
 
-// fechaPedido viene como "2026-11-04" (o con hora "2026-11-04T19:30:00"): los primeros 10
-// caracteres alcanzan para comparar con los <input type="date">, que usan el mismo formato.
 const soloFecha = (f: string) => f.slice(0, 10);
 const formatearFecha = (f: string) => {
   const [anio, mes, dia] = soloFecha(f).split("-");
@@ -37,8 +35,6 @@ const formatearFecha = (f: string) => {
 };
 const pesos = (n: number) => `$${n.toLocaleString("es-AR")}`;
 
-// Diálogo Cliente (historia #12, figura 41): datos del cliente y sus órdenes, filtrables por un
-// rango de fechas (vacío = todo el historial). "Ver factura" abre la factura en otro diálogo.
 export const DialogoCliente = ({ cliente, onClose }: { cliente: Cliente; onClose: () => void }) => {
   const [desde, setDesde] = useState("");
   const [hasta, setHasta] = useState("");
@@ -54,7 +50,6 @@ export const DialogoCliente = ({ cliente, onClose }: { cliente: Cliente; onClose
       .sort((a, b) => (a.fechaPedido < b.fechaPedido ? 1 : a.fechaPedido > b.fechaPedido ? -1 : b.id - a.id));
   }, [cliente.pedidos, desde, hasta, rangoInvalido]);
 
-  // Al cambiar el filtro se vuelve a la primera página (la actual puede no existir más).
   useEffect(() => setPagina(0), [desde, hasta]);
 
   const totalPaginas = Math.max(1, Math.ceil(ordenes.length / POR_PAGINA));

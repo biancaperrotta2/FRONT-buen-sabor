@@ -10,9 +10,7 @@ export abstract class Articulo {
   unidadMedida: UnidadMedida;
   categoria: Categoria;
   imagen: string;
-  // Solo lo informa el menú público: false = sin stock para vender 1 (tarjeta "Sin stock").
   disponible: boolean = true;
-  // Tablas de admin: color de disponibilidad (null en un producto sin receta).
   nivelStock: NivelStock | null = null;
 
   constructor(

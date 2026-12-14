@@ -6,7 +6,6 @@ interface CategoriaDetalle {
   categoriaPadre: { id: number; denominacion: string } | null;
 }
 
-// GET /articulo-manufacturado/{id}: lo que usa el diálogo "Detalle Catálogo" (figura 53).
 export interface ProductoDetalle {
   id: number;
   denominacion: string;
@@ -20,17 +19,14 @@ export interface ProductoDetalle {
     cantidad: number;
     idComponente: number;
     nombreComponente: string;
-    // Unidad en que está escrita la cantidad (ej. "gr") y costo por unidad base (kg / l / unidad).
     unidadComponente: string | null;
     costoUnitarioComponente: number | null;
   }[];
   disponible: boolean | null;
   fechaModificacion: string | null;
-  // Color del peor ingrediente; null = sin receta.
   nivelStock: "SUFICIENTE" | "ULTIMAS" | "AGOTADO" | null;
 }
 
-// GET /insumos/{id}: lo que usa el diálogo "Detalle insumo" (figura 66).
 export interface InsumoDetalle {
   id: number;
   denominacion: string;
@@ -47,17 +43,16 @@ export interface InsumoDetalle {
   fechaModificacion: string | null;
 }
 
+// Función para obtener producto detalle
 export function obtenerProductoDetalle(id: number): Promise<ProductoDetalle> {
   return apiFetchJson(`/articulo-manufacturado/${id}`);
 }
 
+// Función para obtener insumo detalle
 export function obtenerInsumoDetalle(id: number): Promise<InsumoDetalle> {
   return apiFetchJson(`/insumos/${id}`);
 }
 
-// ---------- Existencias (compras) de un insumo: historias #27 y #28, figuras 66 y 67 ----------
-
-// cantidad en la unidad que el insumo tiene elegida (ej. gr); costoUnitario por unidad base (ej. $ x kg).
 export interface ExistenciaInsumo {
   id: number;
   fechaCompra: string;
@@ -75,18 +70,22 @@ export interface ExistenciaInsumoDatos {
   fechaVencimiento: string;
 }
 
+// Función para listar existencias insumo
 export function listarExistenciasInsumo(idInsumo: number): Promise<ExistenciaInsumo[]> {
   return apiFetchJson(`/insumos/${idInsumo}/existencias`);
 }
 
+// Función para crear existencia insumo
 export function crearExistenciaInsumo(idInsumo: number, datos: ExistenciaInsumoDatos): Promise<ExistenciaInsumo> {
   return apiFetchJson(`/insumos/${idInsumo}/existencias`, { method: "POST", body: JSON.stringify(datos) });
 }
 
+// Función para editar existencia insumo
 export function editarExistenciaInsumo(idExistencia: number, datos: ExistenciaInsumoDatos): Promise<ExistenciaInsumo> {
   return apiFetchJson(`/insumos/existencias/${idExistencia}`, { method: "PUT", body: JSON.stringify(datos) });
 }
 
+// Función para eliminar existencia insumo
 export function eliminarExistenciaInsumo(idExistencia: number): Promise<void> {
   return apiFetchJson(`/insumos/existencias/${idExistencia}`, { method: "DELETE" });
 }

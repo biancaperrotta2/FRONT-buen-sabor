@@ -16,7 +16,6 @@ export const Footer = () => {
 
   return (
     <footer>
-      {/* PARTE DE REDES */}
       <div className="bg-carbon py-14 flex justify-center gap-10 flex-col items-center">
         <button type="button" onClick={() => navigate(usuario ? "/menupage" : "/")} className="cursor-pointer" aria-label={usuario ? "El Buen Sabor, ir al catálogo" : "El Buen Sabor, ir al inicio"}>
           <Logo tono="oscuro" tamanio="lg" conBajada />
@@ -48,7 +47,6 @@ export const Footer = () => {
           ))}
         </div>
       </div>
-      {/* PARTE DE DERECHOS DE AUTOR */}
       <div className="bg-black py-5 flex justify-center items-center border-t border-white/5">
         <span className="text-xs text-white/50 tracking-wide">
           © 2026 El Buen Sabor · Hecho en Godoy Cruz, Mendoza

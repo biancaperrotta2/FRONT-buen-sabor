@@ -23,8 +23,6 @@ export const FormularioEmpleado = ({ onClose, onCreado }: Props) => {
   const [telefono, setTelefono] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  // Historia #16: la contraseña "se llenará con el número de teléfono ingresado". Se sigue llenando
-  // sola mientras no la escriban a mano; tiene un ojo para verla.
   const [passwordManual, setPasswordManual] = useState(false);
   const [verPassword, setVerPassword] = useState(false);
   const [rol, setRol] = useState<RolApi>("CAJERO");

@@ -9,13 +9,11 @@ import { nombreFormaPago } from "../utils/formaPago";
 import DialogoOrden from "../components/DialogoOrden";
 import SnackBar from "../components/SnackBar";
 
-// "2026-11-24" -> "24/11/2026"
 const formatearFecha = (fecha: string) => {
   const [anio, mes, dia] = fecha.slice(0, 10).split("-");
   return `${dia}/${mes}/${anio}`;
 };
 
-// Columnas del Excel de Facturas: las de la tabla más forma y estado de pago.
 const ESTADO_PAGO: Record<string, string> = {
   PENDIENTE: "Pendiente",
   PAGADO: "Pagado",
@@ -50,14 +48,11 @@ export const Facturas = () => {
     recargar,
   } = useTablaServidor<Factura>(listarFacturas);
 
-  // Todas las filas que coinciden con la búsqueda y el orden actuales, no solo esta página.
   const exportarExcel = async () => {
     const todas = await traerTodas(listarFacturas, { busqueda: busquedaAplicada, ordenarPor, direccion });
     descargarExcel("facturas", COLUMNAS_EXCEL_FACTURAS, todas, "Facturas");
   };
 
-  // Diálogo Factura (historia #14, figura 43): el diálogo de la orden abierto en la pestaña Factura.
-  // Se abre con "Ver factura" o con clic en la fila.
   const [pedidoAbierto, setPedidoAbierto] = useState<number | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const cerrarAviso = useCallback(() => setAviso(null), []);
@@ -148,7 +143,6 @@ export const Facturas = () => {
                 onCambiarPagina={setPagina}
               />
             )}
-            {/* "Exportar a Excel" en la esquina inferior izquierda de la tabla (enunciado). */}
             <div className="px-6 py-3 border-t">
               <BotonExportarExcel exportar={exportarExcel} deshabilitado={!datos || datos.totalElementos === 0} />
             </div>

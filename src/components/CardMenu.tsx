@@ -8,19 +8,14 @@ type ArticuloMenu = ArticuloManufacturado | ArticuloInsumo | Promocion;
 
 interface Props {
   producto: ArticuloMenu;
-  // Categoría (y subcategoría) que se muestra debajo del precio, como las etiquetas de la figura 17.
   etiquetas?: string[];
   onClick?: () => void;
-  // El más vendido del último año: lleva la etiqueta "La más pedida".
   masPedido?: boolean;
 }
 
-// Tarjeta del catálogo (figura 17): foto arriba con el tiempo de preparación encima, título,
-// descripción corta, precio y etiquetas. Sin stock: gris, con "SIN STOCK" y sin abrir el detalle.
 const CardMenu = ({ producto, etiquetas = [], onClick, masPedido = false }: Props) => {
   let precio = 0;
   let imagen: string | null | undefined = null;
-  // Solo los platos tienen tiempo de preparación (una bebida o una promo no lo informan).
   let tiempo = 0;
   let descripcion = "";
 
@@ -81,7 +76,6 @@ const CardMenu = ({ producto, etiquetas = [], onClick, masPedido = false }: Prop
     </>
   );
 
-  // Botón real (accesible con teclado) salvo que no tenga stock, que queda como tarjeta inerte.
   return sinStock ? (
     <div aria-disabled="true" aria-label={`${denominacion}, sin stock`} className="flex flex-col h-full overflow-hidden rounded-xl bg-carbon ring-1 ring-white/5 opacity-50 grayscale cursor-not-allowed">
       {contenido}

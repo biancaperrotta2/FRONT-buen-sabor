@@ -1,10 +1,10 @@
-import { Empresa } from "./EmpresaClass"; // Asegurate de crear esta clase también
+import { Empresa } from "./EmpresaClass";
 
 export class Sucursal {
   id?: number;
   nombre: string;
-  horaApertura: string; // formato "HH:mm:ss"
-  horaCierre: string; // formato "HH:mm:ss"
+  horaApertura: string;
+  horaCierre: string;
   empresa: Empresa;
   activo: boolean;
 

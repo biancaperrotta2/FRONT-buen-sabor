@@ -44,7 +44,6 @@ export const Empleados = () => {
     recargar,
   } = useTablaServidor<Empleado>(listarEmpleados);
 
-  // Todas las filas que coinciden con la búsqueda y el orden actuales, no solo esta página.
   const exportarExcel = async () => {
     const todos = await traerTodas(listarEmpleados, { busqueda: busquedaAplicada, ordenarPor, direccion });
     descargarExcel(
@@ -67,7 +66,6 @@ export const Empleados = () => {
   const [empleadoADesactivar, setEmpleadoADesactivar] = useState<Empleado | null>(null);
 
   const [empleadoAReactivar, setEmpleadoAReactivar] = useState<Empleado | null>(null);
-  // Diálogo "Editar Empleado" (figura 46) y su aviso.
   const [empleadoAEditar, setEmpleadoAEditar] = useState<Empleado | null>(null);
   const [snack, setSnack] = useState<string | null>(null);
   const cerrarSnack = useCallback(() => setSnack(null), []);
@@ -214,7 +212,6 @@ export const Empleados = () => {
                 onCambiarPagina={setPagina}
               />
             )}
-            {/* "Exportar a Excel" en la esquina inferior izquierda de la tabla (enunciado). */}
             <div className="px-6 py-3 border-t">
               <BotonExportarExcel exportar={exportarExcel} deshabilitado={!datos || datos.totalElementos === 0} />
             </div>

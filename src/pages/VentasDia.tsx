@@ -8,9 +8,6 @@ import { ventasDelDia, type VentasDia as Datos } from "../services/ventasService
 import { nombreFormaPago } from "../utils/formaPago";
 import { descargarExcel, type ColumnaExcel } from "../utils/excel";
 
-// Sección "Ventas del día" del panel: cómo viene el día (o un día anterior). Una venta es un
-// pedido entregado; los que siguen en curso y los cancelados se muestran aparte.
-
 const hoyIso = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -66,7 +63,6 @@ export const VentasDia = () => {
 
   useEffect(() => {
     cargar();
-    // Hoy se actualiza solo mientras la pantalla está abierta.
     if (fecha !== hoyIso()) return;
     const i = setInterval(cargar, 30000);
     return () => clearInterval(i);

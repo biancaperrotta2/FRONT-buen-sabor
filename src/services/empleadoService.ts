@@ -23,10 +23,12 @@ export interface NuevoEmpleado {
   rol: RolApi;
 }
 
+// Función para listar empleados
 export function listarEmpleados(params: ParametrosTabla): Promise<PageResponse<Empleado>> {
   return apiFetchJson<PageResponse<Empleado>>(`/empleados?${construirQueryTabla(params)}`);
 }
 
+// Función para crear empleado
 export function crearEmpleado(data: NuevoEmpleado): Promise<unknown> {
   return apiFetchJson("/empleados", {
     method: "POST",
@@ -34,11 +36,12 @@ export function crearEmpleado(data: NuevoEmpleado): Promise<unknown> {
   });
 }
 
-// Diálogo "Editar Empleado" (historia #17): cargo, email y teléfono.
+// Función para editar empleado
 export function editarEmpleado(id: number, datos: { email: string; telefono: string; rol: RolApi }): Promise<unknown> {
   return apiFetchJson(`/empleados/${id}`, { method: "PUT", body: JSON.stringify(datos) });
 }
 
+// Función para desactivar empleado
 export function desactivarEmpleado(id: number): Promise<void> {
   return apiFetchJson<void>(`/empleados/${id}`, { method: "DELETE" });
 }

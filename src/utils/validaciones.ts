@@ -1,7 +1,3 @@
-// Validaciones de los formularios de registro e ingreso (historias #4 y #5). Mismas reglas que el
-// backend (RegistroClienteRequest), así el botón se deshabilita antes de mandar algo inválido.
-// Cada función devuelve el mensaje a mostrar debajo del campo, o null si está bien.
-
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const TELEFONO = /^\+?[0-9 ()-]{7,20}$/;
 
@@ -28,8 +24,6 @@ export const validarEmail = (v: string): string | null => {
   return null;
 };
 
-// En el registro se exige el largo; al ingresar alcanza con que no esté vacía (las contraseñas
-// viejas pueden no cumplir la regla nueva).
 export const validarContrasenaNueva = (v: string): string | null => {
   if (!v) return "Completá tu contraseña";
   if (v.length < 6) return "Mínimo 6 caracteres";

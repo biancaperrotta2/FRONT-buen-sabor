@@ -2,8 +2,6 @@ import { useState } from "react";
 
 export type Vista = "tablero" | "tabla";
 
-// Tablero (por defecto) o tabla (la del enunciado, con paginado y orden por columna). Se recuerda
-// por pantalla en este navegador.
 export function useVista(clave: string): [Vista, (v: Vista) => void] {
   const [vista, setVista] = useState<Vista>(() => {
     try {
@@ -17,7 +15,7 @@ export function useVista(clave: string): [Vista, (v: Vista) => void] {
     try {
       localStorage.setItem(`buenSabor.vista.${clave}`, v);
     } catch {
-      // sin almacenamiento: solo dura mientras la página esté abierta
+      // sin localStorage
     }
   };
   return [vista, cambiar];
