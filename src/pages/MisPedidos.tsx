@@ -444,7 +444,7 @@ export const MisPedidos = () => {
                 (detalle.estadoPago === "PENDIENTE" || detalle.estadoPago === "RECHAZADO") && (
                   <div className="mt-3">
                     {preferenciaId ? (
-                      <MercadoPagoCheckout preferenceId={preferenciaId} />
+                      <MercadoPagoCheckout preferenceId={preferenciaId} idPedido={detalle.id} />
                     ) : (
                       <button
                         type="button"

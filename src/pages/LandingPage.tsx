@@ -79,7 +79,7 @@ export const LandingPage = () => {
                 <h2 className="titulo-cartel text-pan text-3xl md:text-4xl">Promos<span className="text-mostaza">.</span></h2>
                 <Boton
                   textoBoton={"Ver promos"}
-                  onClick={() => navigate("/menupage")}
+                  onClick={() => navigate("/menupage?categoria=promociones")}
                   estiloBoton={"inline-flex items-center justify-center text-pan font-semibold border border-pan/50 py-2.5 px-8 rounded-full hover:border-mostaza hover:text-mostaza transition-colors"}
                 />
               </div>
@@ -98,7 +98,7 @@ export const LandingPage = () => {
                 <h2 className="titulo-cartel text-pan text-3xl md:text-4xl">Bebidas<span className="text-mostaza">.</span></h2>
                 <Boton
                   textoBoton={"Ver bebidas"}
-                  onClick={() => navigate("/menupage")}
+                  onClick={() => navigate("/menupage?categoria=bebidas")}
                   estiloBoton={"inline-flex items-center justify-center text-pan font-semibold border border-pan/50 py-2.5 px-8 rounded-full hover:border-mostaza hover:text-mostaza transition-colors"}
                 />
               </div>

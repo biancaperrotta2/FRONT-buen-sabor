@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import CardMenu from "./CardMenu";
 import DetalleProductoModal from "./DetalleProductoModal";
 import { Modal } from "./Modal";
@@ -201,6 +202,25 @@ const ContenedorMenu = () => {
     if (arrastre.current.movido) return;
     setSeleccion(nueva);
   };
+
+  // si se entra desde el inicio con ?categoria=promociones o ?categoria=bebidas
+  const [params] = useSearchParams();
+  const categoriaPedida = params.get("categoria");
+  const aplicada = useRef<string | null>(null);
+  useEffect(() => {
+    if (!categoriaPedida || aplicada.current === categoriaPedida) return;
+    const normalizar = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    if (normalizar(categoriaPedida) === "promociones") {
+      if (!promociones.length) return;
+      setSeleccion({ tipo: "promociones" });
+    } else {
+      const raiz = raices.find(([, nombre]) => normalizar(nombre) === normalizar(categoriaPedida));
+      if (!raiz) return;
+      setSeleccion({ tipo: "categoria", raizId: raiz[0], subId: null });
+    }
+    aplicada.current = categoriaPedida;
+    grillaRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [categoriaPedida, promociones, raices]);
 
   const estiloChip = (activo: boolean) =>
     `shrink-0 px-4 py-2 rounded-full text-sm border transition select-none ${
